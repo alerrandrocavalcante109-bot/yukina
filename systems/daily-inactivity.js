@@ -10,7 +10,7 @@ const HOUR = 60 * 60 * 1000;
 const CHECK_INTERVAL = 5 * 60 * 1000;
 const INACTIVITY_LIMIT = 72 * HOUR;
 const SAO_PAULO_OFFSET = 3 * HOUR;
-
+const MENCAODAILY = "</daily:1562787384591126618>";
 const PLAN_DISCOUNTS = {
   starter: 0.37,
   plus: 0.41,
@@ -73,10 +73,10 @@ async function sendWarning(client, userId, balance) {
   await user.send({
     content:
       "🌙 **Aviso de inatividade — Yukina**\n\n" +
-      "Você está há 2 dias e 12 horas sem coletar seu **/daily**. " +
+      "Você está há 2 dias e 12 horas sem coletar sua recomoensa diária de kizunas**. " +
       "Daqui a 12 horas, se continuar sem coletar, poderá receber uma taxa de inatividade sobre suas Kizunas.\n\n" +
       "💰 **Saldo atual:** " + Math.floor(balance).toLocaleString("pt-BR") + " KZ\n" +
-      "🌸 Colete seu Daily antes do prazo para evitar a cobrança.",
+      "🌸 Colete seu Daily antes do prazo para evitar a cobrança. para fazer isso, basta usar ```Ydaily``` ou " + MENCAODAILY + " em um servidor onde eu estou.",
     allowedMentions: { parse: [] },
   });
 }
