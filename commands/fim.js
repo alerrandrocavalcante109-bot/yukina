@@ -1,6 +1,8 @@
 "use strict";
 
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } = require("discord.js");
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/fim");
 
 const MESSAGES = [
   "🌸 As pétalas de sakura começam a repousar lentamente, mas a lembrança deste encontro ainda floresce. Obrigada por cada participação, cada reação e cada instante compartilhado; a Yukina espera encontrar todos novamente em uma próxima aventura.",
@@ -65,18 +67,18 @@ function chooseChannels(guild, currentChannel) {
   return candidates.slice(0, Math.min(candidates.length, Math.random() < 0.5 ? 1 : 2));
 }
 
-async function run(channel, guild, reply) {
+async function run(channel, guild, reply, language) {
   if (!channel?.isTextBased?.() || !channel.send || !guild) return false;
-  const selected = chooseMessage();
+  const selected = { fallback: getMessage(language, "messages") };
   const chosenChannels = chooseChannels(guild, channel);
   const mentions = chosenChannels.length
     ? "\n\n**🌸 Se quiserem continuar a conversa, encontrem a Yukina por aqui:**\n" + chosenChannels.map(item => "・<#"+item.id+">").join("\n")
-    : "";
+    : getMessage(language, "mention");
   const embed = new EmbedBuilder()
     .setColor(0xDDA8C7)
-    .setTitle("🌸 Até nosso próximo encontro")
+    .setTitle(getMessage(language, "title"))
     .setDescription(selected.fallback.slice(0, 3500) + mentions)
-    .setFooter({ text: "Com carinho, Yukina ❄️" })
+    .setFooter({ text: getMessage(language, "footer") })
     .setTimestamp();
 
   try {
@@ -84,7 +86,7 @@ async function run(channel, guild, reply) {
     return true;
   } catch (error) {
     console.error("[Yukina fim] Falha ao enviar mensagem:", error);
-    await reply("🫧 Não consegui enviar a mensagem neste canal. Verifique minhas permissões de enviar mensagens e incorporar links.");
+    await reply(getMessage(language, "failed"));
     return false;
   }
 }
@@ -96,21 +98,23 @@ module.exports = {
     .setDMPermission(false),
   aliases: ["encerramento", "despedida"],
   async execute(interaction) {
-    if (!interaction.guild) return interaction.reply({ content: "❄️ Este comando só funciona em um servidor.", ephemeral: true });
+    const language = await getUserLanguage(interaction.user.id);
+    if (!interaction.guild) return interaction.reply({ content: getMessage(language, "guild"), ephemeral: true });
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages) &&
         !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-      return interaction.reply({ content: "🌙 Você precisa da permissão **Gerenciar mensagens** ou **Gerenciar servidor**.", ephemeral: true });
+      return interaction.reply({ content: getMessage(language, "permission"), ephemeral: true });
     }
     await interaction.deferReply({ ephemeral: true });
-    const sent = await run(interaction.channel, interaction.guild, content => interaction.editReply(content));
-    if (sent) return interaction.editReply("🌸 Mensagem de despedida enviada!");
+    const sent = await run(interaction.channel, interaction.guild, content => interaction.editReply(content), language);
+    if (sent) return interaction.editReply(getMessage(language, "success"));
   },
   async prefixExecute(message) {
-    if (!message.guild) return message.reply("❄️ Este comando só funciona em um servidor.");
+    const language = await getUserLanguage(message.author.id);
+    if (!message.guild) return message.reply(getMessage(language, "guild"));
     if (!message.member.permissions.has(PermissionFlagsBits.ManageMessages) &&
         !message.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-      return message.reply("🌙 Você precisa da permissão **Gerenciar mensagens** ou **Gerenciar servidor**.");
+      return message.reply(getMessage(language, "permission"));
     }
-    return run(message.channel, message.guild, content => message.reply(content));
+    return run(message.channel, message.guild, content => message.reply(content), language);
   }
 };
