@@ -1,6 +1,6 @@
 # Progresso de internacionalização — Yukina
 
-Última atualização: 2026-11-27
+Última atualização: 2026-11-29
 
 ## Escopo
 Tradução manual das respostas e interações dos comandos para os 25 idiomas definidos em `systems/idioma/index.js`. Preservar lógica, permissões, aliases e comportamento. Não reintroduzir IA, banco/empréstimos ou Waifu.
@@ -23,10 +23,10 @@ Tradução manual das respostas e interações dos comandos para os 25 idiomas d
 - [~] `commands/usuario.js`: informações do usuário, embed, status, cargos, erros, uso fora de servidor e prompt localizados via `locales/usuario.js` (25 idiomas). Metadados/descrições do slash ainda em português.
 - [~] `commands/drop.js`: mensagens de DM, permissões, duração, ganhadores, prêmio, canal, sucesso, erro e prefixo localizados via `locales/drop.js` (25 idiomas). Descrição/metadados ainda pendentes.
 - [~] `commands/drop-controle.js`: permissões, configuração, pausa/retomada, estatísticas, histórico, falhas de pagamento, recompensas pendentes e embeds localizados via `locales/drop-controle.js` (25 idiomas). Descrição/opções do Slash ainda em português.
-- [~] `commands/enigma.js`: respostas de rodada ativa, início, dica, tempo, encerramento, vencedor, falha e uso fora de servidor localizadas via `locales/enigma.js` nos 25 idiomas. A dica interna dos enigmas permanece em português por ser conteúdo fixo do banco de enigmas e precisa de uma etapa própria caso também seja traduzida. Descrição/metadados do Slash ainda em português; sem teste no Discord ou deploy Render.
+- [~] `commands/enigma.js`: respostas de rodada ativa, início, dica, tempo, encerramento, vencedor, falha e uso fora de servidor localizadas via `locales/enigma.js` nos 25 idiomas. A dica interna dos enigmas permanece em português por ser conteúdo fixo do banco de enigmas e precisa de uma etapa própria caso também seja traduzida. Descrição/metadados do Slash ainda em português; sem teste no Discord ou deploy Render.\n- [~] `commands/fim.js`: mensagens de servidor, permissões, título, despedida, rodapé, canais sugeridos, falha e sucesso localizados via `locales/fim.js` nos 25 idiomas. Mantidos aliases, seleção aleatória, filtros de canais, permissões e comportamento Slash/prefixo. Descrição/metadados do Slash ainda em português; sem teste no Discord ou deploy Render.
 
 ## Pendentes
-Todos os demais comandos e fluxos ainda precisam ser auditados individualmente, incluindo mensagens de erro/sucesso, confirmações, embeds, botões, selects, modais, handlers e textos enviados por sistemas acionados pelos comandos. Próximo conjunto sugerido: `expedicao.js`, seguido de `fim.js`, `mensagens.js`, `mines.js`, `pay.js`, `perfil.js`, `plano-atribuir.js`, `rank.js`, `roleta.js`, `say.js`, `ship.js`, `silenciar-membro.js`, `slow.js`, `ticket.js`, `traduzir-mensagem.js`, `transferencias.js`, `usuario.js`, `work.js` e a auditoria dos componentes/handlers.
+Todos os demais comandos e fluxos ainda precisam ser auditados individualmente, incluindo mensagens de erro/sucesso, confirmações, embeds, botões, selects, modais, handlers e textos enviados por sistemas acionados pelos comandos. Próximo conjunto sugerido: `mensagens.js`, seguido de `mines.js`, `pay.js`, `perfil.js`, `plano-atribuir.js`, `rank.js`, `roleta.js`, `say.js`, `ship.js`, `silenciar-membro.js`, `slow.js`, `ticket.js`, `traduzir-mensagem.js`, `transferencias.js`, `usuario.js`, `work.js` e a auditoria dos componentes/handlers.
 
 ## Validação
 Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminhos, sintaxe JS e cobertura de respostas. Testes de runtime/Discord e deploy Render só podem ser marcados como concluídos quando realmente executados e confirmados.
@@ -46,3 +46,4 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - A dica fixa de cada enigma continua em português; a tradução desse conteúdo interno fica registrada como pendência específica.
 - Commits: `a0a33d3` e `b44dc3`.
 - Validação realizada por revisão estática dos imports, placeholders e cobertura dos 25 códigos; não houve teste de runtime no Discord nem confirmação de deploy Render.
+\n\n## Histórico desta etapa — fim\n- Criado `systems/idioma/locales/fim.js` com traduções manuais para os 25 idiomas, incluindo mensagens de despedida, título, rodapé, permissões, servidor, falha, sucesso e canais sugeridos.\n- Integrado `commands/fim.js` com preferência individual de idioma em Slash e prefixo, preservando aliases, seleção aleatória, filtros de canais, permissões e respostas ephemeral.\n- Descrição/metadados do Slash ainda permanecem em português.\n- Validação estática realizada por revisão de imports, chaves e cobertura dos 25 códigos; não houve teste de runtime no Discord nem confirmação de deploy Render.\n- Commits: `78b028f` e `5f2b71d`.\n
