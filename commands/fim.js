@@ -72,8 +72,8 @@ async function run(channel, guild, reply, language) {
   const selected = { fallback: getMessage(language, "messages") };
   const chosenChannels = chooseChannels(guild, channel);
   const mentions = chosenChannels.length
-    ? "\n\n**🌸 Se quiserem continuar a conversa, encontrem a Yukina por aqui:**\n" + chosenChannels.map(item => "・<#"+item.id+">").join("\n")
-    : getMessage(language, "mention");
+    ? getMessage(language, "mention") + chosenChannels.map(item => "・<#"+item.id+">").join("\n")
+    : "";
   const embed = new EmbedBuilder()
     .setColor(0xDDA8C7)
     .setTitle(getMessage(language, "title"))
