@@ -50,7 +50,7 @@ function format(value) {
 function parseDuration(input) {
   if (input == null || String(input).trim() === "") return DEFAULT_PROPOSAL_MS;
   const raw = String(input).trim().toLowerCase().replace(",", ".");
-  const match = raw.match(/^(\\d+(?:\\.\\d+)?)(s|m|h|d)$/);
+  const match = raw.match(/^(\d+(?:\.\d+)?)(s|m|h|d)$/);
   if (!match) return NaN;
   const units = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
   const duration = Number(match[1]) * units[match[2]];
