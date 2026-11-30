@@ -47,6 +47,18 @@ async function getCollections() {
 function format(value) {
   return Math.floor(Number(value) || 0).toLocaleString("pt-BR");
 }
+function parseDuration(input) {
+  if (input == null || String(input).trim() === "") return DEFAULT_PROPOSAL_MS;
+  const raw = String(input).trim().toLowerCase().replace(",", ".");
+  const match = raw.match(/^(\\d+(?:\\.\\d+)?)(s|m|h|d)$/);
+  if (!match) return NaN;
+  const units = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
+  const duration = Number(match[1]) * units[match[2]];
+  return Number.isSafeInteger(Math.floor(duration)) && duration >= 1000 && duration <= 7 * 24 * 60 * 60 * 1000
+    ? Math.floor(duration)
+    : NaN;
+}
+
 function parseAmount(input, availableBalance, recipientCount) {
   const raw = String(input ?? "").trim().toLowerCase().replace(/,/g, ".");
   if (raw === "all" || raw === "half") {
@@ -430,36 +442,48 @@ async function handleButton(interaction) {
 
 module.exports = {
   data: new SlashCommandBuilder()
-    .setName("pay")
-    .setDescription("Transfira Kizunas para um ou mais membros (confirmação das duas partes).")
-    .addStringOption(option =>
-      option.setName("valor").setDescription("Valor (ex: 1500, 1.5k, 2m, all, half)").setRequired(true)
-    )
-    .addUserOption(option =>
-      option.setName("usuario").setDescription("Destinatário").setRequired(true)
-    )
-    .addUserOption(option =>
-      option.setName("usuario2").setDescription("Segundo destinatário (opcional)").setRequired(false)
-    )
-    .addUserOption(option =>
-      option.setName("usuario3").setDescription("Terceiro destinatário (opcional)").setRequired(false)
+    .setName("kizunas")
+    .setDescription("Comandos relacionados às Kizunas.")
+    .addSubcommand(subcommand =>
+      subcommand
+        .setName("pagar")
+        .setDescription("Transfira Kizunas para outro membro.")
+        .addUserOption(option =>
+          option.setName("usuario").setDescription("Pessoa que receberá as Kizunas.").setRequired(true)
+        )
+        .addStringOption(option =>
+          option.setName("valor").setDescription("Quantidade de Kizunas (ex: 1500, 1.5k, 2m, all ou half).").setRequired(true)
+        )
+        .addBooleanOption(option =>
+          option.setName("aceitacao").setDescription("Registrar sua aceitação automaticamente?").setRequired(false)
+        )
+        .addStringOption(option =>
+          option.setName("tempo").setDescription("Prazo para aceitar (ex: 30s, 5m, 1h ou 1d).").setRequired(false)
+        )
     )
     .setDMPermission(false),
 
   aliases: ["pay", "pagar", "enviar", "transferir"],
 
   async execute(interaction) {
-    const amountInput = interaction.options.getString("valor");
-    const recipients = [
-      interaction.options.getUser("usuario"),
-      interaction.options.getUser("usuario2"),
-      interaction.options.getUser("usuario3"),
-    ].filter(Boolean);
+    const amountInput = interaction.options.getString("valor", true);
+    const recipient = interaction.options.getUser("usuario", true);
+    const autoAccept = interaction.options.getBoolean("aceitacao") ?? false;
+    const durationInput = interaction.options.getString("tempo");
+    const durationMs = parseDuration(durationInput);
+    if (!Number.isFinite(durationMs)) {
+      return interaction.reply({
+        content: "⏳ Tempo inválido. Use formatos como 30s, 5m, 1h ou 1d (máximo de 7 dias).",
+        flags: MessageFlags.Ephemeral,
+      });
+    }
     await createProposals({
       guild: interaction.guild,
       sender: interaction.user,
-      recipients,
+      recipients: [recipient],
       amountInput,
+      autoAccept,
+      durationMs,
       client: interaction.client,
       send: async (payload, index = 0) => {
         if (payload.ephemeral) {
