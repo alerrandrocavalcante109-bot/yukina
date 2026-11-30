@@ -26,7 +26,16 @@ Tradução manual das respostas e interações dos comandos para os 25 idiomas d
 - [~] `commands/enigma.js`: respostas de rodada ativa, início, dica, tempo, encerramento, vencedor, falha e uso fora de servidor localizadas via `locales/enigma.js` nos 25 idiomas. A dica interna dos enigmas permanece em português por ser conteúdo fixo do banco de enigmas e precisa de uma etapa própria caso também seja traduzida. Descrição/metadados do Slash ainda em português; sem teste no Discord ou deploy Render.\n- [~] `commands/fim.js`: mensagens de servidor, permissões, título, despedida, rodapé, canais sugeridos, falha e sucesso localizados via `locales/fim.js` nos 25 idiomas. Mantidos aliases, seleção aleatória, filtros de canais, permissões e comportamento Slash/prefixo. Descrição/metadados do Slash ainda em português; sem teste no Discord ou deploy Render.
 
 ## Pendentes
-Todos os demais comandos e fluxos ainda precisam ser auditados individualmente, incluindo mensagens de erro/sucesso, confirmações, embeds, botões, selects, modais, handlers e textos enviados por sistemas acionados pelos comandos. Próximo conjunto sugerido: `mensagens.js`, seguido de `mines.js`, `pay.js`, `perfil.js`, `plano-atribuir.js`, `rank.js`, `roleta.js`, `say.js`, `ship.js`, `silenciar-membro.js`, `slow.js`, `ticket.js`, `traduzir-mensagem.js`, `transferencias.js`, `usuario.js`, `work.js` e a auditoria dos componentes/handlers.
+Todos os demais comandos e fluxos ainda precisam ser auditados individualmente, incluindo mensagens de erro/sucesso, confirmações, embeds, botões, selects, modais, handlers e textos enviados por sistemas acionados pelos comandos. Próximo conjunto sugerido: `mines.js`, seguido de `mines.js`, `pay.js`, `perfil.js`, `plano-atribuir.js`, `rank.js`, `roleta.js`, `say.js`, `ship.js`, `silenciar-membro.js`, `slow.js`, `ticket.js`, `traduzir-mensagem.js`, `transferencias.js`, `usuario.js`, `work.js` e a auditoria dos componentes/handlers.
+
+
+## Histórico desta etapa — mensagens
+- Criado `systems/idioma/locales/mensagens.js` com traduções manuais para os 25 idiomas.
+- Integrado `commands/mensagens.js` para localizar uso fora de servidor, membro ausente, título, descrição, campos de hoje/semana/mês/total, unidade de mensagens, intervalo semanal, rodapé e erro de consulta.
+- Formatação numérica passou a acompanhar o idioma individual salvo do usuário; aliases, filtros de membro, contador, embeds e lógica Slash/prefixo foram preservados.
+- Descrição, subcomando e opção do Slash ainda permanecem em português e seguem registradas como pendência de auditoria.
+- Validação estática: imports, chaves, placeholders e cobertura dos 25 códigos revisados; não houve teste de runtime no Discord nem confirmação de deploy Render.
+- Commits: `183fddd` e `e9d090a`.
 
 ## Validação
 Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminhos, sintaxe JS e cobertura de respostas. Testes de runtime/Discord e deploy Render só podem ser marcados como concluídos quando realmente executados e confirmados.
