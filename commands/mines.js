@@ -2,10 +2,11 @@
 
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const mines = require("../systems/mines");
+const { getUserLanguage } = require("../systems/idioma");
 
 async function startFromCommand({ client, guild, channel, user, betInput, bombs, send }) {
   try {
-    const result = await mines.startGame({ client, guild, channel, user, betInput, bombs, send });
+    const result = await mines.startGame({ client, guild, channel, user, betInput, bombs, send, language: await getUserLanguage(user.id) });
     if (!result.ok) return send({ content: result.message, flags: MessageFlags.Ephemeral });
     return result.message;
   } catch (error) {
