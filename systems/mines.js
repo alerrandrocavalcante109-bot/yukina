@@ -11,6 +11,9 @@ const {
 } = require("discord.js");
 const { MongoClient } = require("mongodb");
 const { randomUUID, randomInt } = require("node:crypto");
+const { getUserLanguage } = require("./idioma");
+const { getMessage } = require("./idioma/locales/mines");
+function localized(language, key, vars = {}) { return getMessage(language, key, vars); }
 
 const MONGODB_URI = (process.env.MONGODB_URI || "").trim();
 const MONGODB_DB = (process.env.MONGODB_DB || "yukina").trim();
@@ -136,24 +139,24 @@ function buildCellRows(game, disabled = false) {
   return rows;
 }
 
-function buildGameActionRow(game, openedCount, safeTotal) {
+function buildGameActionRow(game, openedCount, safeTotal, language = "pt-BR") {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("mines:random:" + game._id)
-      .setLabel("Aleatório")
+      .setLabel(localized(language, "random"))
       .setEmoji("🎲")
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(game.status !== "active" || openedCount >= safeTotal),
     new ButtonBuilder()
       .setCustomId("mines:refresh:" + game._id)
-      .setLabel("Atualizar")
+      .setLabel(localized(language, "refresh"))
       .setEmoji("🔄")
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(game.status !== "active")
   );
 }
 
-function buildGameComponents(game) {
+function buildGameComponents(game, language = "pt-BR") {
   const safeTotal = BOARD_SIZE - game.bombs;
   const openedCount = (game.openedCells || []).length;
   const currentMultiplier = openedCount ? Number(game.currentMultiplier) : 1;
@@ -190,7 +193,7 @@ function buildGameComponents(game) {
 
   for (const row of buildCellRows(game, game.status !== "active")) container.addActionRowComponents(row);
 
-  container.addActionRowComponents(buildGameActionRow(game, openedCount, safeTotal));
+  container.addActionRowComponents(buildGameActionRow(game, openedCount, safeTotal, language));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       "> 🌸 Você está indo bem, continue para ganhar um valor mais alto. Mas lembre-se, não seja ganancioso, senão você vai perder tudo."
@@ -202,7 +205,7 @@ function buildGameComponents(game) {
     const cashout = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId("mines:cashout:" + game._id)
-        .setLabel("Sacar " + format(currentPayout) + " KZ")
+        .setLabel(localized(language, "cashout", { amount: format(currentPayout) }))
         .setEmoji("💰")
         .setStyle(ButtonStyle.Success)
         .setDisabled(game.status !== "active")
@@ -212,7 +215,7 @@ function buildGameComponents(game) {
   return components;
 }
 
-function buildFinalContainer(game, kind) {
+function buildFinalContainer(game, kind, language = "pt-BR") {
   let text;
   if (kind === "lost") {
     text = "## 💥 Você perdeu!\nVocê perdeu, o universo não quis te ajudar em sua jornada nas cavernas de Kizunas, sendo assim, você perdeu **" + format(game.bet) + " KZ**.";
@@ -230,7 +233,7 @@ function buildFinalContainer(game, kind) {
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(text + numberLine));
 }
 
-function buildFinalEmbed(game, kind) {
+function buildFinalEmbed(game, kind, language = "pt-BR") {
   const lost = kind === "lost";
   const profit = Math.max(0, Number(game.currentPayout) - Number(game.bet));
   const description = lost
@@ -244,13 +247,13 @@ function buildFinalEmbed(game, kind) {
     .setDescription(description);
 }
 
-function buildRestartRow(game) {
+function buildRestartRow(game, language = "pt-BR") {
   const endedAt = game.endedAt ? new Date(game.endedAt).getTime() : 0;
   const expired = !endedAt || Date.now() >= endedAt + RESTART_WINDOW_MS;
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("mines:again:" + game._id)
-      .setLabel("Novamente")
+      .setLabel(localized(language, "again"))
       .setEmoji("🔁")
       .setStyle(ButtonStyle.Success)
       .setDisabled(expired || Boolean(game.restartedAt))
@@ -761,8 +764,9 @@ async function handleButton(interaction, client) {
   }
 }
 
-async function startGame({ client, guild, channel, user, betInput, bombs, send }) {
-  if (!guild || !channel) return { ok: false, message: "Este jogo só pode ser iniciado dentro de um servidor." };
+async function startGame({ client, guild, channel, user, betInput, bombs, send, language }) {
+  language = language || await getUserLanguage(user?.id);
+  if (!guild || !channel) return { ok: false, message: localized(language, "notGuild") };
   const db = await getDb();
   const normalizedBet = String(betInput ?? "").trim().toLowerCase();
   let bet;
@@ -779,7 +783,7 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send }
   }
 
   if (!Number.isSafeInteger(bet)) {
-    return { ok: false, message: "⚠️ Não consegui entender o valor da sua aposta. Informe um número válido, como **100**, **50k** ou **1m**." };
+    return { ok: false, message: localized(language, "invalidBet") };
   }
 
   if (bet > MAX_BET) {
@@ -790,7 +794,7 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send }
   }
 
   if (bet < MIN_BET) {
-    return { ok: false, message: "🍃 Opa! Sua aposta está abaixo do mínimo permitido. Para começar sua exploração, aposte pelo menos **100 KZ**." };
+    return { ok: false, message: localized(language, "underMin") };
   }
 
   if (!Number.isInteger(bombs) || bombs < MIN_BOMBS || bombs > MAX_BOMBS) {
@@ -798,7 +802,7 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send }
     return { ok: false, message: "💎 Valor ou quantidade de bombas inválida. Use: \`" + prefix + "mines [valor] [bombas]\`." };
   }
   const active = await db.collection("mines_games").findOne({ userId: String(user.id), status: "active" });
-  if (active) return { ok: false, message: "Você já está explorando uma caverna! Termine sua partida #" + active.gameNumber + " antes de iniciar outra." };
+  if (active) return { ok: false, message: localized(language, "active", { game: active.gameNumber }) };
 
   let game;
   try {
@@ -811,7 +815,7 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send }
     });
   } catch (error) {
     if (error.message === "MINES_INSUFFICIENT_BALANCE") {
-      return { ok: false, message: "Você não possui KZ o suficiente para entrar nas cavernas. Você precisa de **" + format(bet) + " KZ**." };
+      return { ok: false, message: localized(language, "insufficient", { bet: format(bet) }) };
     }
     if (error.code === 11000) {
       const existing = await db.collection("mines_games").findOne({ userId: String(user.id), status: "active" });
@@ -823,7 +827,7 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send }
   let postedMessage = null;
   try {
     postedMessage = await send({
-      components: buildGameComponents(game),
+      components: buildGameComponents(game, language),
       flags: MessageFlags.IsComponentsV2,
       allowedMentions: { parse: [] },
     });
@@ -831,7 +835,7 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send }
     const attachedGame = await attachMessage(game._id, postedMessage.id);
     if (attachedGame?.status === "active") {
       if (attachedGame.expiresAt) scheduleExpiry(client, attachedGame);
-      await editGameMessage(client, attachedGame, buildGameComponents(attachedGame));
+      await editGameMessage(client, attachedGame, buildGameComponents(attachedGame, language));
     } else if (attachedGame) {
       await finalizeDisplay(client, attachedGame);
     }
@@ -841,12 +845,12 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send }
     const refund = await finishGame(game, "cancelled", bet, "refund");
     if (postedMessage?.edit && refund?.game) {
       await postedMessage.edit({
-        components: [buildFinalContainer(refund.game, "cancelled")],
+        components: [buildFinalContainer(refund.game, "cancelled", language)],
         flags: MessageFlags.IsComponentsV2,
         allowedMentions: { parse: [] },
       }).catch(() => {});
     }
-    return { ok: false, message: "Não consegui abrir o tabuleiro agora. Sua aposta foi devolvida." };
+    return { ok: false, message: localized(language, "startError") };
   }
 }
 
