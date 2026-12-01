@@ -37,6 +37,14 @@ Todos os demais comandos e fluxos ainda precisam ser auditados individualmente, 
 - Validação estática: imports, chaves, placeholders e cobertura dos 25 códigos revisados; não houve teste de runtime no Discord nem confirmação de deploy Render.
 - Commits: `183fddd` e `e9d090a`.
 
+## Histórico desta etapa — mines
+- Criado `systems/idioma/locales/mines.js` com catálogo manual para os 25 idiomas, cobrindo início, apostas inválidas, limites, saldo insuficiente, controles do tabuleiro, reinício e erros principais.
+- Integrado `systems/mines.js` para usar o idioma individual nas respostas de início, controles Aleatório/Atualizar/Sacar e botão Novamente; `commands/mines.js` passou a encaminhar a preferência de idioma e localizar o fallback de falha.
+- Mantidos regras de aposta, bombas, cooldown/expiração, persistência, pagamentos, IDs de botões e lógica original.
+- A auditoria de todas as mensagens internas dos componentes e do fluxo de interações ainda precisa continuar; descrições/metadados do Slash permanecem em português.
+- Validação estática por revisão de imports, chaves e cobertura dos 25 códigos; não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `3491b30`, `6ed84e0`, `4f3c434` e `6a2f082`.
+
 ## Validação
 Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminhos, sintaxe JS e cobertura de respostas. Testes de runtime/Discord e deploy Render só podem ser marcados como concluídos quando realmente executados e confirmados.
 
