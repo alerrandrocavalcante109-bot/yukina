@@ -3,6 +3,7 @@
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const mines = require("../systems/mines");
 const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/mines");
 
 async function startFromCommand({ client, guild, channel, user, betInput, bombs, send }) {
   try {
@@ -12,7 +13,7 @@ async function startFromCommand({ client, guild, channel, user, betInput, bombs,
   } catch (error) {
     console.error("[Yukina Mines] Falha ao iniciar partida:", error);
     return send({
-      content: "Não foi possível iniciar sua partida agora. Tente novamente em instantes.",
+      content: getMessage(await getUserLanguage(user.id), "startError"),
       flags: MessageFlags.Ephemeral,
     });
   }
