@@ -64,3 +64,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Commits: `a0a33d3` e `b44dc3`.
 - Validação realizada por revisão estática dos imports, placeholders e cobertura dos 25 códigos; não houve teste de runtime no Discord nem confirmação de deploy Render.
 \n\n## Histórico desta etapa — fim\n- Criado `systems/idioma/locales/fim.js` com traduções manuais para os 25 idiomas, incluindo mensagens de despedida, título, rodapé, permissões, servidor, falha, sucesso e canais sugeridos.\n- Integrado `commands/fim.js` com preferência individual de idioma em Slash e prefixo, preservando aliases, seleção aleatória, filtros de canais, permissões e respostas ephemeral.\n- Descrição/metadados do Slash ainda permanecem em português.\n- Validação estática realizada por revisão de imports, chaves e cobertura dos 25 códigos; não houve teste de runtime no Discord nem confirmação de deploy Render.\n- Commits: `78b028f` e `5f2b71d`.\n
+
+## Histórico desta etapa — continuidade de mines
+- Reauditado o fluxo interno de `systems/mines.js` antes de editar.
+- Localizados textos que ainda estavam fixos em português no tabuleiro e nos resultados finais: título, aposta/perigo, multiplicadores, progresso, incentivo, derrota, expiração, cancelamento, vitória e autores dos embeds.
+- Esses trechos passaram a usar o catálogo `systems/idioma/locales/mines.js`, preservando IDs, regras, pagamentos, timers e comportamento dos componentes.
+- O catálogo recebeu as novas chaves para todos os 25 códigos cadastrados. Nesta etapa foram redigidas traduções manuais completas para `pt-BR`, `en-US` e `es-ES`; os demais idiomas receberam fallback provisório em inglês e continuam pendentes de revisão manual antes de marcar o fluxo como integralmente concluído.
+- Permanecem pendentes outras mensagens ephemeral ainda fixas em `systems/mines.js`, além da auditoria dos metadados/descrições do Slash Command.
+- Validação realizada por revisão estática de imports, chaves e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `e6d5415` e `5274c42`.
