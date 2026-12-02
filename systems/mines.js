@@ -164,8 +164,8 @@ function buildGameComponents(game, language = "pt-BR") {
   const nextMultiplier = openedCount < safeTotal ? multiplierFor(game.bombs, openedCount + 1) : null;
   const nextPayout = nextMultiplier === null ? null : payoutFor(game.bet, nextMultiplier);
   const nextText = nextMultiplier === null
-    ? "**Próximo:** todas as casas seguras foram abertas"
-    : "**Próximo:** " + nextMultiplier.toFixed(2) + "x  (" + format(nextPayout) + " KZ)";
+    ? localized(language, "nextAllSafe")
+    : localized(language, "nextValue", { multiplier: nextMultiplier.toFixed(2), amount: format(nextPayout) });
   
   const container = new ContainerBuilder()
     .setAccentColor(COLOR)
@@ -196,7 +196,7 @@ function buildGameComponents(game, language = "pt-BR") {
   container.addActionRowComponents(buildGameActionRow(game, openedCount, safeTotal, language));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      "> 🌸 Você está indo bem, continue para ganhar um valor mais alto. Mas lembre-se, não seja ganancioso, senão você vai perder tudo."
+      localized(language, "encouragement")
     )
   );
 
@@ -242,7 +242,7 @@ function buildFinalEmbed(game, kind, language = "pt-BR") {
   const color = lost ? 0xE74C3C : (kind === "cashed_out" ? 0x2ECC71 : 0x2ECC71);
   return new EmbedBuilder()
     .setColor(color)
-    .setAuthor({ name: lost ? "💥 Você perdeu!" : "🏆 Você venceu!" })
+    .setAuthor({ name: localized(language, lost ? "lostTitle" : "wonTitle") })
     .setThumbnail(lost ? MINES_DEFEAT_IMAGE : MINES_VICTORY_IMAGE)
     .setDescription(description);
 }
