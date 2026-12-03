@@ -594,14 +594,14 @@ async function openCell(client, interaction, gameId, cell) {
     const games = db.collection("mines_games");
     let game = await games.findOne({ _id: gameId });
     if (!game || game.status !== "active") {
-      return sendEphemeral(interaction, "Esta partida já foi encerrada ou não existe mais.");
+      return sendEphemeral(interaction, localized(language, "notExists"));
     }
     if (game.expiresAt && new Date(game.expiresAt).getTime() <= Date.now()) {
       await expireGameLocked(client, gameId);
-      return sendEphemeral(interaction, "O tempo desta partida acabou. O saque automático foi realizado.");
+      return sendEphemeral(interaction, localized(language, "timeout"));
     }
     if ((game.openedCells || []).includes(cell)) {
-      return sendEphemeral(interaction, "Essa casa já foi aberta. Escolha outra para continuar.");
+      return sendEphemeral(interaction, localized(language, "alreadyOpened"));
     }
 
     const isBomb = (game.bombPositions || []).includes(cell);
@@ -634,14 +634,14 @@ async function openCell(client, interaction, gameId, cell) {
       }
     );
     if (updated.modifiedCount !== 1) {
-      return sendEphemeral(interaction, "Essa casa já foi aberta. Atualize o tabuleiro e tente outra.");
+      return sendEphemeral(interaction, localized(language, "alreadyOpenedRefresh"));
     }
     game = await games.findOne({ _id: gameId });
     if (game.expiresAt) scheduleExpiry(client, game);
     await editGameMessage(client, game, buildGameComponents(game));
     return;
   });
-  if (result?.busy) return sendEphemeral(interaction, "A Yukina está atualizando esta jogada. Aguarde um instante e tente novamente.");
+  if (result?.busy) return sendEphemeral(interaction, localized(language, "busyMove"));
   return result;
 }
 
@@ -653,14 +653,14 @@ async function handleButton(interaction, client) {
   if (!gameId) return;
   const db = await getDb();
   const game = await db.collection("mines_games").findOne({ _id: gameId });
-  if (!game) return sendEphemeral(interaction, "Esta partida não existe mais.");
+  if (!game) return sendEphemeral(interaction, localized(language, "notExists"));
   if (String(interaction.user.id) !== String(game.userId)) {
-    return sendEphemeral(interaction, "Esse jogo não é o seu. Tá tentando acabar com o coitado? Deixa ele(a) ser feliz, viu.");
+    return sendEphemeral(interaction, localized(language, "notYourGame"));
   }
 
   if (action === "again") {
     if (!["lost", "cashed_out"].includes(game.status)) {
-      return sendEphemeral(interaction, "Não é possível iniciar outra partida por este botão.");
+      return sendEphemeral(interaction, localized(language, "againUnavailable"));
     }
     const endedAt = game.endedAt ? new Date(game.endedAt).getTime() : 0;
     if (!endedAt || Date.now() >= endedAt + RESTART_WINDOW_MS || game.restartedAt) {
@@ -710,13 +710,13 @@ async function handleButton(interaction, client) {
   }
 
   if (game.status !== "active") {
-    return sendEphemeral(interaction, "Esta partida já foi encerrada. Inicie outra pelo botão **Novamente** quando disponível.");
+    return sendEphemeral(interaction, localized(language, "endedAgain"));
   }
 
   await interaction.deferUpdate();
   if (action === "cell") {
     if (!Number.isInteger(cell) || cell < 0 || cell >= BOARD_SIZE) {
-      return sendEphemeral(interaction, "Essa casa não é válida.");
+      return sendEphemeral(interaction, localized(language, "invalidCell"));
     }
     return openCell(client, interaction, gameId, cell);
   }
@@ -724,7 +724,7 @@ async function handleButton(interaction, client) {
   if (action === "random") {
     const opened = new Set(game.openedCells || []);
     const available = Array.from({ length: BOARD_SIZE }, (_, index) => index).filter(index => !opened.has(index));
-    if (!available.length) return sendEphemeral(interaction, "Não existem mais casas fechadas.");
+    if (!available.length) return sendEphemeral(interaction, localized(language, "noClosedCells"));
     return openCell(client, interaction, gameId, available[randomInt(available.length)]);
   }
 
@@ -738,11 +738,11 @@ async function handleButton(interaction, client) {
 
   if (action === "cashout") {
     if (!(game.openedCells || []).length) {
-      return sendEphemeral(interaction, "Você precisa abrir pelo menos uma casa segura antes de sacar.");
+      return sendEphemeral(interaction, localized(language, "needSafeBeforeCashout"));
     }
     const cashoutResult = await withGameLock(gameId, async () => {
       const latest = await db.collection("mines_games").findOne({ _id: gameId, status: "active" });
-      if (!latest) return sendEphemeral(interaction, "Esta partida já foi encerrada.");
+      if (!latest) return sendEphemeral(interaction, localized(language, "ended"));
       if (latest.expiresAt && new Date(latest.expiresAt).getTime() <= Date.now()) {
         await expireGameLocked(client, gameId);
         return;
@@ -750,7 +750,7 @@ async function handleButton(interaction, client) {
       try {
         const result = await finishGame(latest, "cashed_out", latest.currentPayout, "manual_payout");
         clearExpiry(gameId);
-        if (!result.finished || !result.game) return sendEphemeral(interaction, "Não foi possível concluir seu saque. Tente sacar novamente.");
+        if (!result.finished || !result.game) return sendEphemeral(interaction, localized(language, "cashoutFailed"));
         await finalizeDisplay(client, result.game);
       } catch (error) {
         console.error("[Mines] Erro no saque manual:", error);
@@ -758,7 +758,7 @@ async function handleButton(interaction, client) {
       }
     });
     if (cashoutResult?.busy) {
-      return sendEphemeral(interaction, "A Yukina está atualizando esta partida. Aguarde um instante e tente sacar novamente.");
+      return sendEphemeral(interaction, localized(language, "busyCashout"));
     }
     return cashoutResult;
   }
@@ -788,8 +788,8 @@ async function startGame({ client, guild, channel, user, betInput, bombs, send, 
 
   if (bet > MAX_BET) {
     const message = normalizedBet === "all" || normalizedBet === "half"
-      ? "💰 Sua aposta ficou acima do limite permitido! Mesmo utilizando **" + (normalizedBet === "all" ? "todo o seu saldo (all)" : "metade do seu saldo (half)") + "**, o máximo por partida é de **10.000.000 KZ**."
-      : "🌸 Ei, calma! Sua aposta ultrapassa o limite permitido. O máximo que você pode apostar por partida é de **10.000.000 KZ**.";
+      ? localized(language, "overMaxBalance", { mode: normalizedBet })
+      : localized(language, "overMax");
     return { ok: false, message };
   }
 
