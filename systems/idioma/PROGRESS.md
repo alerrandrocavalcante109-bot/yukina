@@ -73,3 +73,11 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Permanecem pendentes outras mensagens ephemeral ainda fixas em `systems/mines.js`, além da auditoria dos metadados/descrições do Slash Command.
 - Validação realizada por revisão estática de imports, chaves e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: `e6d5415` e `5274c42`.
+
+
+## Histórico desta etapa — continuidade de mines (3 de dezembro de 2026)
+- Reauditado `systems/mines.js` antes da edição e localizadas mensagens ephemeral ainda fixas em português nos fluxos de célula aberta, partida encerrada, reinício, saque, casa inválida, ausência de casas e estados ocupados.
+- Essas mensagens passaram a consultar o catálogo existente por chaves localizadas, preservando IDs dos botões, timers, pagamentos, locks e comportamento original.
+- Também foi corrigido o uso das chaves `invalidBombs` e `overMax` no início da partida, removendo mais dois textos fixos do fluxo.
+- Commit: `b978f2e`.
+- Limitação: as novas chaves adicionadas nesta etapa ainda precisam ser incorporadas ao catálogo dos 25 idiomas; o fluxo deve continuar pendente até essa revisão manual ser concluída. Não houve teste runtime no Discord nem confirmação de deploy Render.
