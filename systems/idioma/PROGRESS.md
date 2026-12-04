@@ -81,3 +81,10 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Também foi corrigido o uso das chaves `invalidBombs` e `overMax` no início da partida, removendo mais dois textos fixos do fluxo.
 - Commit: `b978f2e`.
 - Limitação: as novas chaves adicionadas nesta etapa ainda precisam ser incorporadas ao catálogo dos 25 idiomas; o fluxo deve continuar pendente até essa revisão manual ser concluída. Não houve teste runtime no Discord nem confirmação de deploy Render.
+
+
+## Histórico desta etapa — catálogo restante de mines (4 de dezembro de 2026)
+- Conferidas as referências de systems/mines.js contra systems/idioma/locales/mines.js.
+- Adicionadas as 11 chaves que ainda não estavam no catálogo: alreadyOpened, alreadyOpenedRefresh, busyMove, endedAgain, invalidCell, noClosedCells, needSafeBeforeCashout, ended, cashoutFailed, busyCashout e overMaxBalance.
+- Foram escritas traduções manuais completas para português, inglês, espanhol, francês e japonês; os demais idiomas receberam as mesmas mensagens em inglês como fallback provisório e continuam pendentes de revisão manual.
+- Validação estática: referências e placeholders conferidos. Não houve teste runtime no Discord nem confirmação de deploy Render.
