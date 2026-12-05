@@ -88,3 +88,11 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Adicionadas as 11 chaves que ainda não estavam no catálogo: alreadyOpened, alreadyOpenedRefresh, busyMove, endedAgain, invalidCell, noClosedCells, needSafeBeforeCashout, ended, cashoutFailed, busyCashout e overMaxBalance.
 - Foram escritas traduções manuais completas para português, inglês, espanhol, francês e japonês; os demais idiomas receberam as mesmas mensagens em inglês como fallback provisório e continuam pendentes de revisão manual.
 - Validação estática: referências e placeholders conferidos. Não houve teste runtime no Discord nem confirmação de deploy Render.
+
+
+## Histórico desta etapa — pay
+- Criado `systems/idioma/locales/pay.js` com chaves para propostas, botões, validações, prazos e falhas.
+- Integrado `commands/pay.js` para usar o idioma individual em Slash e prefixo, incluindo texto da proposta, botões, validações e mensagens de criação.
+- Mantidos IDs, regras de confirmação, prazos, transação MongoDB, aliases e comportamento original.
+- Cobertura estrutural dos 25 idiomas adicionada; traduções dedicadas ampliadas para português, inglês, espanhol, francês e japonês. Os demais idiomas usam fallback em inglês nas novas chaves e permanecem pendentes de revisão manual.
+- Validação estática ainda necessária; não houve teste runtime no Discord nem confirmação de deploy Render.
