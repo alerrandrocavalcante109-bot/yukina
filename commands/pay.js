@@ -9,6 +9,9 @@ const {
 } = require("discord.js");
 const { MongoClient } = require("mongodb");
 const crypto = require("node:crypto");
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/pay");
+function localized(language, key, vars = {}) { return getMessage(language, key, vars); }
 
 const MONGODB_URI = (process.env.MONGODB_URI || "").trim();
 const MONGODB_DB = (process.env.MONGODB_DB || "yukina").trim();
@@ -44,8 +47,8 @@ async function getCollections() {
   return { proposals, balances };
 }
 
-function format(value) {
-  return Math.floor(Number(value) || 0).toLocaleString("pt-BR");
+function format(value, language = "pt-BR") {
+  try { return Math.floor(Number(value) || 0).toLocaleString(language); } catch { return Math.floor(Number(value) || 0).toLocaleString("pt-BR"); }
 }
 function parseDuration(input) {
   if (input == null || String(input).trim() === "") return DEFAULT_PROPOSAL_MS;
@@ -73,35 +76,35 @@ function parseAmount(input, availableBalance, recipientCount) {
   return Math.floor(amount);
 }
 
-function buildRows(proposal, disabled = false, completed = false, expired = false) {
+function buildRows(proposal, disabled = false, completed = false, expired = false, language = "pt-BR") {
   const count = Array.isArray(proposal.acceptedBy) ? proposal.acceptedBy.length : 0;
   const accept = new ButtonBuilder()
     .setCustomId("yukina-pay:accept:" + proposal.id)
-    .setLabel(expired ? "A transferência expirou." : completed ? "Transferência concluída" : "Aceitar " + count + "/2")
+    .setLabel(expired ? localized(language, "expiredButton") : completed ? localized(language, "completedButton") : localized(language, "acceptButton", { count }))
     .setStyle(expired ? ButtonStyle.Danger : completed ? ButtonStyle.Success : ButtonStyle.Secondary)
     .setDisabled(disabled || completed || expired);
   if (expired) accept.setEmoji({ id: "1572057685770248292" });
   return [new ActionRowBuilder().addComponents(accept)];
 }
 
-function proposalText(proposal) {
+function proposalText(proposal, language = "pt-BR") {
   const timestamp = Math.floor(new Date(proposal.expiresAt).getTime() / 1000);
   return [
-    "# 💸 Pagamento de Kizunas",
+    localized(language, "proposalTitle"),
     "",
     "<@" + proposal.senderId + "> está prestes a transferir **" + format(proposal.amount) + "** <:1000008301:1572057568086335508> para <@" + proposal.recipientId + ">!",
     "",
     "**🏧 •** Para concluir a transferência, você e <@" + proposal.recipientId + "> precisam aceitar a transação clicando no botão abaixo.",
     "",
-    "**⏳ •** Vocês têm até **<t:" + timestamp + ":F> (<t:" + timestamp + ":R>)** para aceitar a transferência!",
+    localized(language, "proposalExpire", { timestamp: "<t:" + timestamp + ":F> (<t:" + timestamp + ":R>)" }),
     "",
-    "**⚠️ •** Não se esqueça: envie Kizunas apenas para pessoas confiáveis! Confira o destinatário e o valor antes de aceitar. Não aceite pagamentos de desconhecidos, não empreste Kizunas por promessas de devolução e desconfie de propostas suspeitas. Após a confirmação, a transação não poderá ser desfeita pela Yukina.",
+    localized(language, "proposalSafety"),
     "",
-    "**🌸 •** Eu não me responsabilizo por acordos particulares entre membros."
+    localized(language, "proposalDisclaimer")
   ].join("\n");
 }
 
-async function editProposalMessage(client, proposal, content, components = []) {
+async function editProposalMessage(client, proposal, content, components = [], language = "pt-BR") {
   if (!proposal.channelId || !proposal.messageId) return;
   try {
     const channel = await client.channels.fetch(proposal.channelId);
@@ -113,7 +116,7 @@ async function editProposalMessage(client, proposal, content, components = []) {
   }
 }
 
-async function expireProposal(client, proposalId) {
+async function expireProposal(client, proposalId, language = "pt-BR") {
   try {
     const { proposals } = await getCollections();
     const now = new Date();
@@ -127,15 +130,15 @@ async function expireProposal(client, proposalId) {
     await editProposalMessage(
       client,
       proposal,
-      proposalText(proposal),
-      buildRows(proposal, true, false, true)
+      proposalText(proposal, language),
+      buildRows(proposal, true, false, true, language)
     );  } catch (error) {
     console.error("[Yukina Pay] Falha ao expirar proposta:", error.message || error);
   }
 }
 
-async function createProposals({ guild, sender, recipients, amountInput, autoAccept = false, durationMs = DEFAULT_PROPOSAL_MS, send, client }) {
-  if (!guild) return send({ content: "🌸 O Yukina Pay só pode ser usado dentro de um servidor.", ephemeral: true });
+async function createProposals({ guild, sender, recipients, amountInput, autoAccept = false, durationMs = DEFAULT_PROPOSAL_MS, send, client, language = "pt-BR" }) {
+  if (!guild) return send({ content: localized(language, "notGuild"), ephemeral: true });
 
   const uniqueRecipients = [];
   const seen = new Set();
@@ -146,7 +149,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
   }
   if (!uniqueRecipients.length) {
     return send({
-      content: "🏮 Mencione uma ou mais pessoas válidas do servidor. Não é possível enviar para si mesmo, para bots ou repetir o mesmo destinatário.",
+      content: localized(language, "invalidRecipients"),
       ephemeral: true,
     });
   }
@@ -158,7 +161,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
       if (member) validRecipients.push(recipient);
     }
     if (!validRecipients.length) {
-      return send({ content: "🏮 Nenhum dos destinatários informados é membro deste servidor.", ephemeral: true });
+      return send({ content: localized(language, "noMembers"), ephemeral: true });
     }
 
     const senderBalance = await balanceCollection.findOne(
@@ -168,11 +171,11 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
     const available = Math.max(0, Number(senderBalance?.balance) || 0);
     const amount = parseAmount(amountInput, available, validRecipients.length);
     if (!Number.isSafeInteger(amount) || amount < 1) {
-      return send({ content: "💴 Valor inválido. Use 1500, 1.5k, 2m, 3b, 1t, all ou half.", ephemeral: true });
+      return send({ content: localized(language, "invalidAmount"), ephemeral: true });
     }
     const total = amount * validRecipients.length;
     if (!Number.isSafeInteger(total)) {
-      return send({ content: "💴 O total da transferência é muito alto. Reduza o valor ou a quantidade de destinatários.", ephemeral: true });
+      return send({ content: localized(language, "totalTooHigh"), ephemeral: true });
     }
     if (available < total) {
       return send({
@@ -207,8 +210,8 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
       };
       await proposalCollection.insertOne(proposal);
       const message = await send({
-        content: proposalText(proposal),
-        components: buildRows(proposal),
+        content: proposalText(proposal, language),
+        components: buildRows(proposal, false, false, false, language),
         allowedMentions: { users: [sender.id, recipient.id], parse: [] },
       }, index);
       if (!message || !message.id) {
@@ -223,19 +226,19 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
         { $set: { channelId: String(message.channelId), messageId: String(message.id) } }
       );
       createdCount++;
-      const timer = setTimeout(() => expireProposal(client, proposal.id), durationMs + 500);
+      const timer = setTimeout(() => expireProposal(client, proposal.id, language), durationMs + 500);
       if (typeof timer.unref === "function") timer.unref();
     }
     await send({
       content: createdCount
-        ? "🌸 " + createdCount + " proposta(s) de transferência criada(s) com sucesso."
-        : "🌙 Não foi possível publicar nenhuma proposta. Tente novamente.",
+        ? localized(language, "created", { count: createdCount })
+        : localized(language, "noneCreated"),
       ephemeral: true,
     });
   } catch (error) {
     console.error("[Yukina Pay] Não foi possível criar as propostas:", error);
     return send({
-      content: "🌙 Não consegui iniciar as transferências agora. Verifique a conexão com o banco de dados e tente novamente.",
+      content: localized(language, "createFailed"),
       ephemeral: true,
     });
   }
@@ -466,6 +469,7 @@ module.exports = {
   aliases: ["pay", "pagar", "enviar", "transferir"],
 
   async execute(interaction) {
+    const language = await getUserLanguage(interaction.user.id);
     const amountInput = interaction.options.getString("valor", true);
     const recipient = interaction.options.getUser("usuario", true);
     const autoAccept = interaction.options.getBoolean("aceitacao") ?? false;
@@ -473,7 +477,7 @@ module.exports = {
     const durationMs = parseDuration(durationInput);
     if (!Number.isFinite(durationMs)) {
       return interaction.reply({
-        content: "⏳ Tempo inválido. Use formatos como 30s, 5m, 1h ou 1d (máximo de 7 dias).",
+        content: localized(language, "invalidDuration"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -485,6 +489,7 @@ module.exports = {
       autoAccept,
       durationMs,
       client: interaction.client,
+      language,
       send: async (payload, index = 0) => {
         if (payload.ephemeral) {
           if (interaction.replied || interaction.deferred) {
@@ -501,6 +506,7 @@ module.exports = {
   },
 
   async prefixExecute(message, args = []) {
+    const language = await getUserLanguage(message.author.id);
     const recipients = [...message.mentions.users.values()];
     const amountInput = args.find(token => /^(?:all|half|\d+(?:[.,]\d+)?[kmbt]?)$/i.test(String(token))) ?? "";
     if (!recipients.length && args[0]) {
@@ -516,6 +522,7 @@ module.exports = {
       recipients,
       amountInput,
       client: message.client,
+      language,
       send: async payload => {
         if (payload.ephemeral) return message.reply(payload.content);
         return message.channel.send(payload);
