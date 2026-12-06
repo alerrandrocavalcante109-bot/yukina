@@ -179,11 +179,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
     }
     if (available < total) {
       return send({
-        content: "🌸 <@" + sender.id + ">, suas Kizunas não são suficientes para iniciar esta troca.\n\n" +
-          "💴 **Necessário:** " + format(total) + " KZ\n" +
-          "💰 **Seu saldo:** " + format(available) + " KZ\n" +
-          "🏮 **Falta:** " + format(total - available) + " KZ\n\n" +
-          "O valor é calculado para todas as propostas: " + validRecipients.length + " pessoa(s), com " + format(amount) + " KZ para cada uma.",
+        content: localized(language, "insufficientBalance", { sender: "<@"+sender.id+">", total: format(total, language), available: format(available, language), missing: format(total-available, language), count: validRecipients.length, amount: format(amount, language) }),
         ephemeral: true,
       });
     }
@@ -254,25 +250,25 @@ async function handleButton(interaction) {
     const { proposals: proposalCollection, balances: balanceCollection } = await getCollections();
     let proposal = await proposalCollection.findOne({ id: proposalId });
     if (!proposal) {
-      return interaction.followUp({ content: "🍃 Esta proposta não existe mais ou já foi removida.", flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "proposalMissing"), flags: MessageFlags.Ephemeral });
     }
     if (String(interaction.guildId) !== String(proposal.guildId)) {
-      return interaction.followUp({ content: "🏮 Esta proposta pertence a outro servidor.", flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "wrongGuild"), flags: MessageFlags.Ephemeral });
     }
     const userId = String(interaction.user.id);
     if (userId !== proposal.senderId && userId !== proposal.recipientId) {
       return interaction.followUp({
-        content: "🏮 <@" + userId + ">, esta transferência não é sua. Apenas <@" + proposal.senderId + "> e <@" + proposal.recipientId + "> podem aceitar ou recusar esta proposta.",
+        content: localized(await getUserLanguage(interaction.user.id), "notParticipant", { user: "<@"+userId+">", sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
         flags: MessageFlags.Ephemeral,
         allowedMentions: { users: [userId, proposal.senderId, proposal.recipientId], parse: [] },
       });
     }
     if (proposal.status !== "pending") {
-      return interaction.followUp({ content: "🍃 Esta proposta já foi encerrada.", flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "proposalClosed"), flags: MessageFlags.Ephemeral });
     }
     if (new Date(proposal.expiresAt).getTime() <= Date.now()) {
       await expireProposal(interaction.client, proposalId);
-      return interaction.followUp({ content: "⏳ O prazo desta proposta terminou. Ela foi cancelada.", flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "proposalExpired"), flags: MessageFlags.Ephemeral });
     }
 
     if (action === "refuse") {
@@ -281,7 +277,7 @@ async function handleButton(interaction) {
         { $set: { status: "cancelled", closedAt: new Date(), refusedBy: userId } }
       );
       if (!cancelled.modifiedCount) {
-        return interaction.followUp({ content: "🍃 Esta proposta já foi respondida ou encerrada.", flags: MessageFlags.Ephemeral });
+        return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "alreadyAnswered"), flags: MessageFlags.Ephemeral });
       }
       proposal = await proposalCollection.findOne({ id: proposalId });
       await interaction.message.edit({
@@ -306,19 +302,19 @@ async function handleButton(interaction) {
     proposal = await proposalCollection.findOne({ id: proposalId });
     if (!proposal) return;
     if (!changed.modifiedCount) {
-      return interaction.followUp({ content: "🍃 Esta proposta já foi respondida ou expirou. Tente novamente se ela ainda estiver aberta.", flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "alreadyAnsweredOpen"), flags: MessageFlags.Ephemeral });
     }
 
     if (proposal.acceptedBy.length < 2) {
       await interaction.message.edit({
-        content: proposalText(proposal),
-        components: buildRows(proposal),
+        content: proposalText(proposal, await getUserLanguage(interaction.user.id)),
+        components: buildRows(proposal, false, false, false, await getUserLanguage(interaction.user.id)),
         allowedMentions: { parse: [] },
       });
       return interaction.followUp({
         content: wasAccepted
-          ? "🌸 Sua aceitação foi retirada. Você pode aceitar novamente enquanto a proposta estiver aberta."
-          : "🌸 Sua aceitação foi registrada. Clique novamente se quiser retirar sua confirmação.",
+          ? localized(await getUserLanguage(interaction.user.id), "acceptanceRemoved")
+          : localized(await getUserLanguage(interaction.user.id), "acceptanceRegistered"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -333,7 +329,7 @@ async function handleButton(interaction) {
       { $set: { status: "processing", processingAt: new Date() } }
     );
     if (!claim.modifiedCount) {
-      return interaction.followUp({ content: "🌙 As duas confirmações foram recebidas. A Yukina está concluindo o acordo.", flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "processing"), flags: MessageFlags.Ephemeral });
     }
 
     const session = mongoClient.startSession();
@@ -380,13 +376,13 @@ async function handleButton(interaction) {
       );
       await interaction.message.edit({
         content: transferError.code === "INSUFFICIENT_BALANCE"
-          ? "🍃 **Yukina Pay · Proposta cancelada**\n\n<@" + proposal.senderId + "> e <@" + proposal.recipientId + ">, o saldo de Kizunas disponível mudou antes da confirmação final. Nenhuma Kizuna foi transferida. Verifiquem o saldo e criem uma nova proposta, se desejarem."
-          : "🌙 **Yukina Pay · Não foi possível concluir**\n\n<@" + proposal.senderId + "> e <@" + proposal.recipientId + ">, o banco de dados não confirmou a transferência. A proposta foi encerrada; confiram o saldo antes de tentar novamente.",
+          ? localized(await getUserLanguage(interaction.user.id), "transferInsufficient", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" })
+          : localized(await getUserLanguage(interaction.user.id), "transferFailed", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
         components: [],
         allowedMentions: { parse: [] },
       }).catch(() => {});
       return interaction.followUp({
-        content: "🌙 Não foi possível concluir a transferência. Nenhuma operação parcial foi mantida.",
+        content: localized(await getUserLanguage(interaction.user.id), "transferFailedEphemeral"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -415,29 +411,29 @@ async function handleButton(interaction) {
       { $set: { status: "completed", completedAt: new Date() } }
     );
     await interaction.message.edit({
-      content: proposalText(proposal),
-      components: buildRows(proposal, true, true),
+      content: proposalText(proposal, await getUserLanguage(interaction.user.id)),
+      components: buildRows(proposal, true, true, false, await getUserLanguage(interaction.user.id)),
       allowedMentions: { parse: [] },
     }).catch(error => console.warn("[Yukina Pay] Transferência concluída, mas não consegui editar a proposta:", error.message));
     await interaction.channel.send({
       content: [
-        "🌸 **Transação concluída**",
+        localized(await getUserLanguage(interaction.user.id), "transactionCompleted"),
         "",
-        "・<:1000008462:1572808081027637319> <@" + proposal.senderId + "> acaba de transferir **" + format(proposal.amount) + "** para <@" + proposal.recipientId + ">.",
+        localized(await getUserLanguage(interaction.user.id), "transactionLine", { sender: "<@"+proposal.senderId+">", amount: format(proposal.amount, await getUserLanguage(interaction.user.id)), recipient: "<@"+proposal.recipientId+">" }),
         "",
-        "💴 **Saldo de <@" + proposal.senderId + ">:** " + format(senderBalance) + " KZ · ranking #" + senderRank,
-        "💴 **Saldo de <@" + proposal.recipientId + ">:** " + format(recipientBalance) + " KZ · ranking #" + recipientRank,
+        localized(await getUserLanguage(interaction.user.id), "balanceLine", { user: "<@"+proposal.senderId+">", balance: format(senderBalance, await getUserLanguage(interaction.user.id)), rank: senderRank }),
+        localized(await getUserLanguage(interaction.user.id), "balanceLine", { user: "<@"+proposal.recipientId+">", balance: format(recipientBalance, await getUserLanguage(interaction.user.id)), rank: recipientRank }),
       ].join("\n"),
       allowedMentions: { users: [proposal.senderId, proposal.recipientId], parse: [] },
     }).catch(() => {});
     return interaction.followUp({
-      content: "🌸 Transferência concluída com sucesso.",
+      content: localized(await getUserLanguage(interaction.user.id), "transferSuccess"),
       flags: MessageFlags.Ephemeral,
     });
   } catch (error) {
     console.error("[Yukina Pay] Erro no botão:", error);
     return interaction.followUp({
-      content: "🌙 Não consegui processar esta proposta agora. Tente novamente em instantes.",
+      content: localized(await getUserLanguage(interaction.user.id), "processFailed"),
       flags: MessageFlags.Ephemeral,
     }).catch(() => {});
   }
