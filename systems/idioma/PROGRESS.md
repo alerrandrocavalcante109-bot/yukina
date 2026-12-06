@@ -96,3 +96,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Mantidos IDs, regras de confirmação, prazos, transação MongoDB, aliases e comportamento original.
 - Cobertura estrutural dos 25 idiomas adicionada; traduções dedicadas ampliadas para português, inglês, espanhol, francês e japonês. Os demais idiomas usam fallback em inglês nas novas chaves e permanecem pendentes de revisão manual.
 - Validação estática ainda necessária; não houve teste runtime no Discord nem confirmação de deploy Render.
+
+
+## Histórico desta etapa — pay (continuidade)
+- Reauditadas as mensagens de interação e conclusão de `commands/pay.js` antes da edição.
+- Localizadas e integradas ao catálogo as respostas de proposta inexistente, servidor incorreto, participante inválido, expiração, recusa, confirmação, processamento, saldo insuficiente, falha de transferência, sucesso e ranking final.
+- Preservados IDs dos botões, regras de confirmação, transação MongoDB, aliases e comportamento Slash/prefixo.
+- As novas chaves foram adicionadas com fallback inglês; a revisão manual dos 25 idiomas e a auditoria dos metadados do Slash continuam pendentes.
+- Validação realizada por revisão estática de referências e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `eef8eae2d885ee3498b887ac04463ef51dd3d3cf` e `bf84103ef539c167fb834e8887562b2b3a2e7dd4`.
