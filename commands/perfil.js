@@ -5,6 +5,9 @@ const { createCanvas, loadImage } = require("@napi-rs/canvas");
 const memberData = require("../member-data");
 const profileStorage = require("../system-storage").forSystem("user-profiles");
 const { getVipCollection } = require("../vip-store");
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/perfil");
+function t(language, key) { return getMessage(language, key); }
 
 const W = 230, H = 180, SCALE = 3, MAX_ABOUT = 120;
 const PLAN_NAMES = { starter: "Starter", plus: "Plus", premium: "Premium", ultra: "Ultra", infinity: "Infinity" };
@@ -84,46 +87,50 @@ async function render(user, xp, plan, profile) {
   return canvas.toBuffer("image/png");
 }
 async function show(interaction,target,editable){
+  const language = await getUserLanguage(interaction.user.id);
   await memberData.initialize();
   const record=memberData.getRecord(interaction.guild.id,target.id);
   const profile=await profileStorage.get("global","profile",{},target.id);
   const plan=await activePlan(target.id);
   const png=await render(target,record.xp,plan,profile||{});
-  const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("yukina_profile_about:"+target.id).setLabel("Editar Sobre mim").setEmoji("✏️").setStyle(ButtonStyle.Secondary).setDisabled(!editable));
+  const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("yukina_profile_about:"+target.id).setLabel(t(language, "button")).setEmoji("✏️").setStyle(ButtonStyle.Secondary).setDisabled(!editable));
   return interaction.reply({files:[new AttachmentBuilder(png,{name:"yukina-perfil.png"})],components:[row],allowedMentions:{parse:[]}});
 }
 async function openAboutModal(interaction){
   const owner=interaction.customId.split(":")[1];
-  if(interaction.user.id!==owner)return interaction.reply({content:"Esse perfil pertence a outra pessoa.",flags:MessageFlags.Ephemeral});
+  const language = await getUserLanguage(interaction.user.id);
+  if(interaction.user.id!==owner)return interaction.reply({content:t(language, "other"),flags:MessageFlags.Ephemeral});
   const profile=await profileStorage.get("global","profile",{},owner)||{};
-  const modal=new ModalBuilder().setCustomId("yukina_profile_about_modal:"+owner).setTitle("Editar Sobre mim");
-  const field=new TextInputBuilder().setCustomId("about").setLabel("Conte um pouco sobre você").setStyle(TextInputStyle.Paragraph).setRequired(false).setMaxLength(MAX_ABOUT).setPlaceholder("Escreva algo sobre você...").setValue(String(profile.about||""));
+  const modal=new ModalBuilder().setCustomId("yukina_profile_about_modal:"+owner).setTitle(t(language, "modal"));
+  const field=new TextInputBuilder().setCustomId("about").setLabel(t(language, "label")).setStyle(TextInputStyle.Paragraph).setRequired(false).setMaxLength(MAX_ABOUT).setPlaceholder(t(language, "placeholder")).setValue(String(profile.about||""));
   modal.addComponents(new ActionRowBuilder().addComponents(field));
   return interaction.showModal(modal);
 }
 async function saveAbout(interaction){
   const owner=interaction.customId.split(":")[1];
-  if(interaction.user.id!==owner)return interaction.reply({content:"Você não pode editar o perfil de outra pessoa.",flags:MessageFlags.Ephemeral});
+  const language = await getUserLanguage(interaction.user.id);
+  if(interaction.user.id!==owner)return interaction.reply({content:t(language, "cantEdit"),flags:MessageFlags.Ephemeral});
   const about=interaction.fields.getTextInputValue("about").trim().slice(0,MAX_ABOUT);
   await profileStorage.update("global","profile",{about},owner);
-  return interaction.reply({content:"🌸 Seu Sobre mim foi salvo! Use /perfil para ver a atualização.",flags:MessageFlags.Ephemeral});
+  return interaction.reply({content:t(language, "saved"),flags:MessageFlags.Ephemeral});
 }
 module.exports={
  data:new SlashCommandBuilder().setName("perfil").setDescription("Mostra seu perfil personalizado na Yukina.").setDMPermission(false).addUserOption(o=>o.setName("membro").setDescription("Perfil de outro membro").setRequired(false)),
  aliases:["perfil"],
  async execute(interaction){
-   if(!interaction.inGuild()||!interaction.guild)return interaction.reply({content:"❄️ Este comando só funciona dentro de um servidor.",flags:MessageFlags.Ephemeral});
+   const language = await getUserLanguage(interaction.user.id);
+   if(!interaction.inGuild()||!interaction.guild)return interaction.reply({content:t(language, "dm"),flags:MessageFlags.Ephemeral});
    const target=interaction.options.getUser("membro")||interaction.user;
    try{return await show(interaction,target,target.id===interaction.user.id);}
-   catch(e){console.error("[Yukina /perfil]",e);return interaction.reply({content:"💧 Não consegui gerar seu perfil agora. Verifique a conexão com o banco de dados e tente novamente.",flags:MessageFlags.Ephemeral}).catch(()=>{});}
+   catch(e){console.error("[Yukina /perfil]",e);return interaction.reply({content:t(language, "error"),flags:MessageFlags.Ephemeral}).catch(()=>{});}
  },
  async prefixExecute(message,args=[]){
-   if(!message.guild)return message.reply("❄️ Este comando só funciona dentro de um servidor.");
+   if(!message.guild)return message.reply(t(await getUserLanguage(message.author.id), "dm"));
    let target=message.mentions.users.first()||message.author;
    if(!message.mentions.users.first()&&args[0]&&/^\d{17,20}$/.test(args[0]))target=await message.client.users.fetch(args[0]).catch(()=>message.author);
    const fake={guild:message.guild,user:message.author,reply:payload=>message.channel.send(payload)};
    try{return await show(fake,target,target.id===message.author.id);}
-   catch(e){console.error("[Yukina Yperfil]",e);return message.reply("💧 Não consegui gerar seu perfil agora.");}
+   catch(e){console.error("[Yukina Yperfil]",e);return message.reply(t(await getUserLanguage(message.author.id), "error"));}
  },
  async handleInteraction(interaction){
    if(interaction.isButton()&&interaction.customId.startsWith("yukina_profile_about:"))return openAboutModal(interaction);
