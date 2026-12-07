@@ -105,3 +105,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - As novas chaves foram adicionadas com fallback inglês; a revisão manual dos 25 idiomas e a auditoria dos metadados do Slash continuam pendentes.
 - Validação realizada por revisão estática de referências e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: `eef8eae2d885ee3498b887ac04463ef51dd3d3cf` e `bf84103ef539c167fb834e8887562b2b3a2e7dd4`.
+
+
+## Histórico desta etapa — perfil (7 de dezembro de 2026)
+- Consultados o acompanhamento e os arquivos atuais antes da edição.
+- Criado `systems/idioma/locales/perfil.js` com traduções manuais para os 25 idiomas cadastrados, cobrindo botão, modal, rótulos, placeholders, mensagens de permissão, servidor, erro e confirmação.
+- Integrado `commands/perfil.js` para usar a preferência individual em Slash, prefixo, botão e modal, preservando geração da imagem, armazenamento do perfil e lógica original.
+- Mantidos aliases, IDs dos componentes, limite de 120 caracteres e comportamento de edição apenas pelo proprietário do perfil.
+- Validação realizada por revisão estática de imports, chaves e referências; não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `9f2f353` e `c3f7c262`.
