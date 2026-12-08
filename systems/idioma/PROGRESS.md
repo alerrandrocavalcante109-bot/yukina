@@ -114,3 +114,13 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Mantidos aliases, IDs dos componentes, limite de 120 caracteres e comportamento de edição apenas pelo proprietário do perfil.
 - Validação realizada por revisão estática de imports, chaves e referências; não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: `9f2f353` e `c3f7c262`.
+
+
+## Histórico desta etapa — plano-atribuir (8 de dezembro de 2026)
+- Consultados o acompanhamento, `commands/plano-atribuir.js` e a infraestrutura de idioma antes da edição.
+- Criado `systems/idioma/locales/plano-atribuir.js` e integrado o comando para localizar permissão de proprietário, validação, sucesso, usuário, plano, duração, validade, configuração do Drop Automático e falha de banco.
+- Preservados OWNER_ID, planos, períodos, extensão de assinatura existente, persistência MongoDB e inicialização do fluxo de Drop Automático.
+- O catálogo possui entradas explícitas para os 25 códigos; as traduções dedicadas foram ampliadas nesta etapa para português, inglês, espanhol, francês e japonês, enquanto os demais códigos ainda usam o texto-base em inglês e precisam de revisão manual antes de marcar o fluxo como integralmente concluído.
+- Descrição, opções e escolhas do Slash Command continuam em português e permanecem pendentes de auditoria.
+- Validação estática por revisão de imports, chaves e interpolação. Não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `0e6330d` e `4864afc`.
