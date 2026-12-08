@@ -1,5 +1,7 @@
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const { getVipCollection } = require("../vip-store");
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/plano-atribuir");
 
 const OWNER_ID = "1533034328928555141";
 
@@ -47,9 +49,11 @@ module.exports = {
         )),
 
   async execute(interaction) {
+    const language = await getUserLanguage(interaction.user.id);
+    const msg = (key, vars = {}) => getMessage(language, key, vars);
     if (interaction.user.id !== OWNER_ID) {
       return interaction.reply({
-        content: "🌙 Este comando é reservado à administração da Yukina.",
+        content: msg("unauthorized"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -60,7 +64,7 @@ module.exports = {
 
     if (!PLANS[planKey] || !["monthly", "annual"].includes(period)) {
       return interaction.reply({
-        content: "❄️ Plano ou duração inválidos.",
+        content: msg("invalid"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -111,22 +115,22 @@ module.exports = {
 
       return interaction.editReply({
         content: [
-          "🌸 **Plano atribuído com sucesso!**",
-          `**Usuário:** <@${target.id}>`,
-          `**Plano:** ${PLANS[planKey]}`,
-          `**Duração:** ${period === "annual" ? "365 dias" : "30 dias"}`,
-          `**Validade até:** <t:${Math.floor(expiresAt.getTime() / 1000)}:F>`,
+          msg("success"),
+          msg("user", { user: `<@${target.id}>` }),
+          msg("plan", { plan: PLANS[planKey] }),
+          msg("duration", { duration: msg(period) }),
+          msg("expires", { expires: `<t:${Math.floor(expiresAt.getTime() / 1000)}:F>` }),
           "",
           dropSetupStarted
-            ? "❄️ A Yukina iniciou o envio das instruções para configurar o Drop Automático."
-            : "🫧 O plano foi salvo, mas a configuração do Drop Automático não pôde ser iniciada. Verifique se a Yukina compartilha um servidor com o usuário e possui permissão para criar canais privados.",
+            ? msg("setupStarted")
+            : msg("setupFailed"),
         ].join("\n"),
         allowedMentions: { users: [target.id] },
       });
     } catch (error) {
       console.error("[Plano Atribuir] Falha ao atribuir plano:", error);
       return interaction.editReply({
-        content: "❄️ Não consegui salvar o plano no banco de dados. Verifique a conexão do MongoDB e os logs do bot.",
+        content: msg("dbError"),
       });
     }
   },
