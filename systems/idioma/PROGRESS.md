@@ -1,6 +1,6 @@
 # Progresso de internacionalização — Yukina
 
-Última atualização: 2026-11-29
+Última atualização: 2026-12-09
 
 ## Escopo
 Tradução manual das respostas e interações dos comandos para os 25 idiomas definidos em `systems/idioma/index.js`. Preservar lógica, permissões, aliases e comportamento. Não reintroduzir IA, banco/empréstimos ou Waifu.
@@ -124,3 +124,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Descrição, opções e escolhas do Slash Command continuam em português e permanecem pendentes de auditoria.
 - Validação estática por revisão de imports, chaves e interpolação. Não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: `0e6330d` e `4864afc`.
+
+
+## Histórico desta etapa — rank (9 de dezembro de 2026)
+- Consultados o acompanhamento, `commands/rank.js`, `systems/rank-kz.js` e a infraestrutura de idioma antes da edição.
+- Criado `systems/idioma/locales/rank.js` com catálogo manual explícito para os 25 idiomas, cobrindo mensagens de servidor, carregamento, sucesso, erros, paginação e controle de botões.
+- Integrados `commands/rank.js` e `systems/rank-kz.js` para usar o idioma individual do usuário em Slash, prefixo e interações de paginação, preservando imagens, rankings, IDs, lógica e permissões.
+- As labels e mensagens visíveis do ranking de KZ agora consultam o catálogo. Textos desenhados dentro das imagens `Rank.xp.png` e `Rank.kz.png`, além das descrições/metadados do Slash Command e nomes de níveis internos, seguem pendentes de auditoria específica.
+- Validação realizada por revisão estática de imports, referências e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `70f7542`, `1580cf6` e `9de0645`.
