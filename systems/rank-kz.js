@@ -2,7 +2,7 @@
 
 const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
-const { getEconomyRanking } = require("../economia-saldo");
+const { getEconomyRanking } = require("../economia-saldo");\nconst { getUserLanguage } = require("./idioma");\nconst { getMessage } = require("./idioma/locales/rank");
 
 
 function formatKz(value) {
@@ -145,42 +145,42 @@ async function buildRanking(guild, requesterId, page = 0, local = false) {
   return { attachment, ranking, page: safePage, maxPage };
 }
 
-function pageButtons(userId, page, maxPage, local = false) {
+function pageButtons(userId, page, maxPage, local = false, localization = "pt-BR") {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("rankkz:" + userId + ":" + (local ? "local" : "global") + ":" + (page - 1))
-      .setLabel("◀ Voltar")
+      .setLabel(getMessage(localization, "navBack"))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(page <= 0),
     new ButtonBuilder()
       .setCustomId("rankkz:" + userId + ":" + (local ? "local" : "global") + ":" + (page + 1))
-      .setLabel("Próximo ▶")
+      .setLabel(getMessage(localization, "navNext"))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(page >= maxPage)
   );
 }
 
 
-async function showRank(guild, user, sendOrEdit, page = 0, interaction = false, local = false) {
-  if (!guild) return sendOrEdit({ content: "❄️ O ranking de KZ só pode ser consultado dentro de um servidor." });
+async function showRank(guild, user, sendOrEdit, page = 0, interaction = false, local = false) {\n  const localization = await getUserLanguage(user.id);
+  if (!guild) return sendOrEdit({ content: getMessage(localization, "serverOnly") });
   let loading;
   try {
     loading = await sendOrEdit({
-      content: "❄️ **Estou atualizando o ranking, aguarde...**",
+      content: getMessage(localization, "loading"),
       allowedMentions: { parse: [] }
     });
     const { attachment, page: currentPage, maxPage } = await buildRanking(guild, user.id, page, local);
     const payload = {
-      content: "🌙 **Ranking " + (local ? "local de KZ" : "global de KZ") + " atualizado!** Use **Voltar** e **Próximo** para navegar.",
+      content: getMessage(localization, "updated", { scope: local ? "local" : "global" }),
       files: [attachment],
-      components: [pageButtons(user.id, currentPage, maxPage, local)],
+      components: [pageButtons(user.id, currentPage, maxPage, local, localization)],
       allowedMentions: { parse: [] }
     };
     if (interaction) return await sendOrEdit(payload);
     return await loading.edit({ ...payload, attachments: [] });
   } catch (error) {
     console.error("[Yukina Rank KZ]", error);
-    const payload = { content: "🫧 Não consegui atualizar o ranking agora. Confira a economia e tente novamente.", components: [], allowedMentions: { parse: [] } };
+    const payload = { content: getMessage(localization, "error"), components: [], allowedMentions: { parse: [] } };
     if (interaction) return sendOrEdit(payload);
     if (loading?.edit) return loading.edit(payload);
     return sendOrEdit(payload);
@@ -192,21 +192,21 @@ module.exports = { showRank, handleInteraction: async function handleInteraction
   const [, ownerId, scope, rawPage] = interaction.customId.split(":");
   const local = scope === "local";
   if (interaction.user.id !== ownerId) {
-    return interaction.reply({ content: "❄️ Só quem abriu este ranking pode usar esses botões.", ephemeral: true });
+    const localization = await getUserLanguage(interaction.user.id);\n    return interaction.reply({ content: getMessage(localization, "forbidden"), ephemeral: true });
   }
   const page = Number(rawPage);
   await interaction.deferUpdate();
   try {
     const { attachment, page: currentPage, maxPage } = await buildRanking(interaction.guild, interaction.user.id, page, local);
     await interaction.editReply({
-      content: "🌙 **Ranking " + (local ? "local de KZ" : "global de KZ") + " atualizado!** Use **Voltar** e **Próximo** para navegar.",
+      content: getMessage(localization, "updated", { scope: local ? "local" : "global" }),
       files: [attachment],
       attachments: [],
-      components: [pageButtons(interaction.user.id, currentPage, maxPage, local)],
+      components: [pageButtons(interaction.user.id, currentPage, maxPage, local, localization)],
       allowedMentions: { parse: [] }
     });
   } catch (error) {
     console.error("[Yukina Rank KZ] Falha ao trocar página:", error);
-    await interaction.followUp({ content: "🫧 Não consegui carregar essa página do ranking.", ephemeral: true });
+    await interaction.followUp({ content: getMessage(localization, "pageError"), ephemeral: true });
   }
 } };
