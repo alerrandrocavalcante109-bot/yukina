@@ -2,7 +2,9 @@
 
 const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
-const { getEconomyRanking } = require("../economia-saldo");\nconst { getUserLanguage } = require("./idioma");\nconst { getMessage } = require("./idioma/locales/rank");
+const { getEconomyRanking } = require("../economia-saldo");
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/rank");
 
 
 function formatKz(value) {
@@ -161,7 +163,8 @@ function pageButtons(userId, page, maxPage, local = false, localization = "pt-BR
 }
 
 
-async function showRank(guild, user, sendOrEdit, page = 0, interaction = false, local = false) {\n  const localization = await getUserLanguage(user.id);
+async function showRank(guild, user, sendOrEdit, page = 0, interaction = false, local = false) {
+  const localization = await getUserLanguage(user.id);
   if (!guild) return sendOrEdit({ content: getMessage(localization, "serverOnly") });
   let loading;
   try {
@@ -192,7 +195,8 @@ module.exports = { showRank, handleInteraction: async function handleInteraction
   const [, ownerId, scope, rawPage] = interaction.customId.split(":");
   const local = scope === "local";
   if (interaction.user.id !== ownerId) {
-    const localization = await getUserLanguage(interaction.user.id);\n    return interaction.reply({ content: getMessage(localization, "forbidden"), ephemeral: true });
+    const localization = await getUserLanguage(interaction.user.id);
+    return interaction.reply({ content: getMessage(localization, "forbidden"), ephemeral: true });
   }
   const page = Number(rawPage);
   await interaction.deferUpdate();
