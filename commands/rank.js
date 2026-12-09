@@ -282,7 +282,8 @@ module.exports = {
     }
   },
   async prefixExecute(message, args = []) {
-    const language = await getUserLanguage(message.author.id);\n    if (!message.guild) return message.reply(getMessage(language, "serverOnly"));
+    const language = await getUserLanguage(message.author.id);
+    if (!message.guild) return message.reply(getMessage(language, "serverOnly"));
     const action = String(args[0] || "xp").toLowerCase();
     if (action === "kz") {
       const local = args.slice(1).some(value => String(value).toLowerCase() === "local");
