@@ -6,6 +6,8 @@ const memberData = require("../member-data");
 const xpRoleStorage = require("../system-storage").forSystem("xp-level-roles");
 const { getVipCollection } = require("../vip-store");
 const rankKz = require("../systems/rank-kz");
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/rank");
 
 const WIDTH = 1000;
 const HEIGHT = 430;
@@ -231,7 +233,7 @@ async function buildXpRankingCard(guild) {
   return new AttachmentBuilder(await canvas.encode("png"), { name: "rank-xp-yukina.png" });
 }
 
-async function respond(interaction) {
+async function respond(interaction, language = "pt-BR") {
   await memberData.initialize();
   const attachment = await buildXpRankingCard(interaction.guild);
   return interaction.reply({
@@ -270,17 +272,17 @@ module.exports = {
           interaction.options.getBoolean("local") || false
         );
       }
-      return await respond(interaction);
+      return await respond(interaction, language);
     } catch (error) {
       console.error("[Yukina /rank]", error);
       if (interaction.deferred || interaction.replied) {
-        return interaction.followUp({ content: "💧 Não consegui gerar seu ranking agora.", ephemeral: true }).catch(() => {});
+        return interaction.followUp({ content: getMessage(language, "error"), ephemeral: true }).catch(() => {});
       }
-      return interaction.reply({ content: "💧 Não consegui gerar seu ranking agora.", ephemeral: true }).catch(() => {});
+      return interaction.reply({ content: getMessage(language, "error"), ephemeral: true }).catch(() => {});
     }
   },
   async prefixExecute(message, args = []) {
-    if (!message.guild) return message.reply("❄️ Este comando só funciona dentro de um servidor.");
+    const language = await getUserLanguage(message.author.id);\n    if (!message.guild) return message.reply(getMessage(language, "serverOnly"));
     const action = String(args[0] || "xp").toLowerCase();
     if (action === "kz") {
       const local = args.slice(1).some(value => String(value).toLowerCase() === "local");
@@ -299,10 +301,10 @@ module.exports = {
       reply: payload => message.channel.send({ ...payload, allowedMentions: { parse: [] } }),
     };
     try {
-      return await respond(interactionLike);
+      return await respond(interactionLike, language);
     } catch (error) {
       console.error("[Yukina Yrank xp]", error);
-      return message.reply("💧 Não consegui gerar seu cartão de rank agora.").catch(() => {});
+      return message.reply(getMessage(language, "cardError")).catch(() => {});
     }
   },
   async handleInteraction(interaction) {
