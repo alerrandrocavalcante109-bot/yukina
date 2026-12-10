@@ -17,7 +17,6 @@ module.exports = {
       command: "roleta",
       minimumPlan: "premium",
       cooldownMs: COOLDOWN,
-      title: "Roleta Lunar",
       description: "As lanternas giram sob o luar. A sorte vai escolher quantas Kizunas você leva desta vez.",
       rewardFactory: () => {
         const prize = weightedPick([
