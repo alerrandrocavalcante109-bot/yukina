@@ -133,3 +133,11 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - As labels e mensagens visíveis do ranking de KZ agora consultam o catálogo. Textos desenhados dentro das imagens `Rank.xp.png` e `Rank.kz.png`, além das descrições/metadados do Slash Command e nomes de níveis internos, seguem pendentes de auditoria específica.
 - Validação realizada por revisão estática de imports, referências e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: `70f7542`, `1580cf6` e `9de0645`.
+
+## Histórico desta etapa — roleta (10 de dezembro de 2026)
+- Consultados o acompanhamento, `commands/roleta.js`, `systems/plan-commands.js` e a infraestrutura de idioma antes da edição.
+- Criado `systems/idioma/locales/roleta.js` com traduções manuais para os 25 idiomas, cobrindo título, descrição, recompensa, autor, campos, plano, cooldown, servidor e falha.
+- Integrado `commands/roleta.js` para obter o idioma do usuário e encaminhar catálogo/idioma ao motor compartilhado, preservando Premium, cooldown de 24 horas, pesos, recompensas, aliases e lógica original.
+- Validação estática: revisão de imports, chaves e placeholders; não houve teste runtime no Discord nem confirmação de deploy Render.
+- Descrição/metadados do Slash Command continuam em português e seguem pendentes de auditoria.
+- Commits: `aff269c` e `10285b6`.
