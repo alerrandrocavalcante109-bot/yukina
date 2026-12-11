@@ -141,3 +141,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação estática: revisão de imports, chaves e placeholders; não houve teste runtime no Discord nem confirmação de deploy Render.
 - Descrição/metadados do Slash Command continuam em português e seguem pendentes de auditoria.
 - Commits: `aff269c` e `10285b6`.
+
+
+## Histórico desta etapa — say (11 de dezembro de 2026)
+- Consultados o acompanhamento, commands/say.js, systems/idioma/index.js e um catálogo existente antes da edição.
+- Criado systems/idioma/locales/say.js com chaves para título, rodapé, servidor, permissão, validações de texto/anexo, envio de arquivo, embed, texto, erro e uso do prefixo.
+- Integrado commands/say.js para localizar Slash, prefixo e embed, preservando permissões, limites do Discord, anexos, aliases e comportamento original.
+- O catálogo contém entradas explícitas para os 25 códigos cadastrados; nesta etapa foram redigidas traduções dedicadas para pt-BR, en-US, es-ES, fr-FR e ja-JP. Os demais códigos ainda usam fallback em inglês e precisam de revisão manual específica.
+- Descrições e metadados do Slash Command continuam em português e seguem pendentes. Validação desta execução foi estática; não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: ecc8646, fd534d.
