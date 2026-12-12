@@ -195,7 +195,7 @@ module.exports = {
       if (interaction.deferred || interaction.replied) {
         return interaction.followUp({ content: messages.error, ephemeral: true }).catch(() => {});
       }
-      return interaction.reply({ content: "💧 As estrelas estão nubladas. Não consegui gerar o cartão agora.", ephemeral: true }).catch(() => {});
+      return interaction.reply({ content: messages.error, ephemeral: true }).catch(() => {});
     }
   },
   async prefixExecute(message) {
