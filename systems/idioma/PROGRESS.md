@@ -150,3 +150,13 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - O catálogo contém entradas explícitas para os 25 códigos cadastrados; nesta etapa foram redigidas traduções dedicadas para pt-BR, en-US, es-ES, fr-FR e ja-JP. Os demais códigos ainda usam fallback em inglês e precisam de revisão manual específica.
 - Descrições e metadados do Slash Command continuam em português e seguem pendentes. Validação desta execução foi estática; não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: ecc8646, fd534d.
+
+
+## Histórico desta etapa — ship (12 de dezembro de 2026)
+- Criado `systems/idioma/locales/ship.js` e integrado `commands/ship.js` com a preferência individual de idioma.
+- Localizadas as respostas de servidor, seleção de usuários, uso do prefixo, sucessos por faixa de compatibilidade, falhas e todos os textos desenhados no cartão: título, subtítulo, frases e rodapé.
+- Preservados o cálculo determinístico, aliases, geração da imagem, menções e comportamento Slash/prefixo.
+- O catálogo contém entradas manuais dedicadas para pt-BR, en-US, es-ES, fr-FR e ja-JP; os 20 idiomas restantes estão cobertos estruturalmente por fallback em inglês e permanecem pendentes de revisão manual específica.
+- Descrição, opções e metadados do Slash Command ainda estão em português.
+- Validação realizada por revisão estática de imports, chaves e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commit do fluxo: `a51a1991df88cb56657fd6fd58523c744dc706c2`; commit do catálogo: `be83d9a76411718de671223d2149d4520afd1223`.
