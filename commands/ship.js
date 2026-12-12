@@ -2,6 +2,8 @@
 
 const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/ship");
 
 const WIDTH = 1000;
 const HEIGHT = 420;
@@ -57,7 +59,7 @@ async function drawAvatar(ctx, user, x, y, size) {
   ctx.restore();
 }
 
-async function buildShipCard(first, second) {
+async function buildShipCard(first, second, messages) {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext("2d");
   const score = compatibility(first.id, second.id);
@@ -99,10 +101,10 @@ async function buildShipCard(first, second) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffe6f4";
   ctx.font = "bold 19px sans-serif";
-  ctx.fillText("YUKINA  ·  LAÇOS SOB O LUAR", WIDTH / 2, 62);
+  ctx.fillText(messages.cardTitle, WIDTH / 2, 62);
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 37px sans-serif";
-  ctx.fillText("Combinação do destino", WIDTH / 2, 108);
+  ctx.fillText(messages.cardSubtitle, WIDTH / 2, 108);
 
   await drawAvatar(ctx, first, 175, 135, 142);
   await drawAvatar(ctx, second, 683, 135, 142);
@@ -135,33 +137,33 @@ async function buildShipCard(first, second) {
   }
 
   const phrase = score >= 90
-    ? "Uma conexão digna das estrelas!"
+    ? messages.specialMessage
     : score >= 75
-      ? "As pétalas parecem aproximar vocês."
+      ? messages.starMessage
       : score >= 60
-        ? "Pode nascer uma bela história."
+        ? messages.story
         : score >= 45
-          ? "Uma amizade pode florescer por aqui."
-          : "O destino ainda guarda mistérios.";
+          ? messages.friendship
+          : messages.mystery;
   ctx.fillStyle = "#ffe8f5";
   ctx.font = "18px sans-serif";
   ctx.fillText(phrase, WIDTH / 2, 378);
   ctx.fillStyle = "rgba(255,255,255,0.72)";
   ctx.font = "13px sans-serif";
-  ctx.fillText("Diversão entre amigos · Yukina ❄", WIDTH / 2, 399);
+  ctx.fillText(messages.cardFooter, WIDTH / 2, 399);
 
   return { buffer: canvas.toBuffer("image/png"), score };
 }
 
-async function sendShip(reply, first, second) {
-  const { buffer, score } = await buildShipCard(first, second);
+async function sendShip(reply, first, second, messages) {
+  const { buffer, score } = await buildShipCard(first, second, messages);
   const attachment = new AttachmentBuilder(buffer, { name: "yukina-ship.png" });
   return reply({
     content: score >= 90
-      ? "🌸 O destino está fazendo hora extra por vocês!"
+      ? messages.high
       : score >= 70
-        ? "💗 Yukina sente uma energia especial neste par..."
-        : "❄️ Yukina consultou as estrelas. Será que esse laço vai florescer?",
+        ? messages.medium
+        : messages.low,
     files: [attachment],
     allowedMentions: { parse: [] },
   });
@@ -176,26 +178,30 @@ module.exports = {
     .addUserOption(option => option.setName("pessoa2").setDescription("Segunda pessoa do ship.").setRequired(false)),
   aliases: ["casal", "compatibilidade"],
   async execute(interaction) {
+    const language = await getUserLanguage(interaction.user.id);
+    const messages = Object.fromEntries(["serverOnly","sameUser","prefixUsage","high","medium","low","error","cardTitle","cardSubtitle","cardFooter","friendship","story","mystery","starMessage","specialMessage"].map(key => [key, getMessage(language,key)]));
     if (!interaction.inGuild() || !interaction.guild) {
-      return interaction.reply({ content: "❄️ Este comando só funciona dentro de um servidor.", ephemeral: true });
+      return interaction.reply({ content: messages.serverOnly, ephemeral: true });
     }
     const first = interaction.options.getUser("pessoa1") || interaction.user;
     const second = interaction.options.getUser("pessoa2") || interaction.user;
     if (first.id === second.id) {
-      return interaction.reply({ content: "🌸 Escolha duas pessoas diferentes para consultar as estrelas!", ephemeral: true });
+      return interaction.reply({ content: messages.sameUser, ephemeral: true });
     }
     try {
-      return await sendShip(payload => interaction.reply(payload), first, second);
+      return await sendShip(payload => interaction.reply(payload), first, second, messages);
     } catch (error) {
       console.error("[Yukina /ship]", error);
       if (interaction.deferred || interaction.replied) {
-        return interaction.followUp({ content: "💧 As estrelas estão nubladas. Não consegui gerar o cartão agora.", ephemeral: true }).catch(() => {});
+        return interaction.followUp({ content: messages.error, ephemeral: true }).catch(() => {});
       }
       return interaction.reply({ content: "💧 As estrelas estão nubladas. Não consegui gerar o cartão agora.", ephemeral: true }).catch(() => {});
     }
   },
   async prefixExecute(message) {
-    if (!message.guild) return message.reply("❄️ Este comando só funciona dentro de um servidor.");
+    const language = await getUserLanguage(message.author.id);
+    const messages = Object.fromEntries(["serverOnly","sameUser","prefixUsage","high","medium","low","error","cardTitle","cardSubtitle","cardFooter","friendship","story","mystery","starMessage","specialMessage"].map(key => [key, getMessage(language,key)]));
+    if (!message.guild) return message.reply(messages.serverOnly);
     const mentioned = [...message.mentions.users.values()];
     let first;
     let second;
@@ -205,14 +211,14 @@ module.exports = {
       first = message.author;
       second = mentioned[0];
     } else {
-      return message.reply("🌸 Mencione uma pessoa para formar o ship: `Yship @membro` ou duas: `Yship @pessoa1 @pessoa2`.");
+      return message.reply(messages.prefixUsage);
     }
-    if (first.id === second.id) return message.reply("🌸 Escolha duas pessoas diferentes para consultar as estrelas!");
+    if (first.id === second.id) return message.reply(messages.sameUser);
     try {
-      return await sendShip(payload => message.channel.send(payload), first, second);
+      return await sendShip(payload => message.channel.send(payload), first, second, messages);
     } catch (error) {
       console.error("[Yukina Yship]", error);
-      return message.reply("💧 As estrelas estão nubladas. Não consegui gerar o cartão agora.").catch(() => {});
+      return message.reply(messages.error).catch(() => {});
     }
   },
 };
