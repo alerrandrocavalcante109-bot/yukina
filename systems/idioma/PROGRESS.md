@@ -160,3 +160,13 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Descrição, opções e metadados do Slash Command ainda estão em português.
 - Validação realizada por revisão estática de imports, chaves e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commit do fluxo: `a51a1991df88cb56657fd6fd58523c744dc706c2`; commit do catálogo: `be83d9a76411718de671223d2149d4520afd1223`.
+
+
+## Histórico desta etapa — silenciar-membro (13 de dezembro de 2026)
+- Consultados o acompanhamento, `commands/silenciar-membro.js` e a infraestrutura de idioma antes da edição.
+- Criado `systems/idioma/locales/silenciar-membro.js` com chaves para servidor, permissão, duração, hierarquia, estado já silenciado, confirmação, botões e uso do prefixo.
+- Integrado `commands/silenciar-membro.js` para localizar as respostas Slash, prefixo, confirmação e labels dos botões, preservando IDs, regras de duração, hierarquia, permissões e armazenamento pendente.
+- O catálogo possui entradas explícitas para os 25 códigos cadastrados; foram redigidas traduções dedicadas para pt-BR, en-US, es-ES, fr-FR, ja-JP, de-DE, it-IT, ko-KR, zh-CN e zh-TW. Os 15 códigos restantes estão cobertos estruturalmente por fallback em inglês e continuam pendentes de revisão manual específica.
+- A descrição, as opções e os metadados do Slash Command continuam em português. Também permanece pendente a auditoria dos handlers externos dos botões `silenciar-membro:confirmar` e `silenciar-membro:discreto`.
+- Validação realizada por revisão estática de imports, chaves e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `18365fd` e `4897af1`.
