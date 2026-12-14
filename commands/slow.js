@@ -7,7 +7,7 @@ const {
   MessageFlags,
 } = require("discord.js");
 
-const MAX_SLOWMODE_SECONDS = 21600;
+const { getUserLanguage } = require("../systems/idioma");\nconst { getMessage } = require("../systems/idioma/locales/slow");\n\nconst MAX_SLOWMODE_SECONDS = 21600;
 
 function parseDuration(value) {
   const raw = String(value ?? "").trim().toLowerCase();
@@ -35,18 +35,18 @@ function isTextChannel(channel) {
   ) && typeof channel.setRateLimitPerUser === "function");
 }
 
-async function changeSlowmode({ guild, channel, member, seconds, reply, actor }) {
+async function changeSlowmode({ guild, channel, member, seconds, reply, actor, language }) {\n  const t = (key, vars) => getMessage(language, key, vars);
   if (!guild || !channel || !isTextChannel(channel)) {
-    return reply("❄️ Selecione um canal de texto válido deste servidor.");
+    return reply(t("channelInvalid"));
   }
   const permissions = member?.permissions;
   if (!permissions?.has(PermissionFlagsBits.ManageChannels) &&
       !permissions?.has(PermissionFlagsBits.Administrator)) {
-    return reply("🔒 Você precisa da permissão **Gerenciar canais** para alterar o modo lento.");
+    return reply(t("userPermission"));
   }
   const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
   if (!botMember?.permissionsIn(channel).has(PermissionFlagsBits.ManageChannels)) {
-    return reply("🫧 Preciso da permissão **Gerenciar canais** neste canal para aplicar o modo lento.");
+    return reply(t("botPermission"));
   }
 
   const previous = Number(channel.rateLimitPerUser) || 0;
@@ -61,7 +61,7 @@ async function changeSlowmode({ guild, channel, member, seconds, reply, actor })
     console.error("[Yukina /slow] Falha ao alterar modo lento:", {
       guildId: guild.id, channelId: channel.id, actor, message: error?.message || String(error)
     });
-    return reply("🫧 Não consegui alterar o modo lento. Confira se tenho **Gerenciar canais** e se o canal permite essa alteração.");
+    return reply(t("failure"));
   }
 }
 
@@ -96,7 +96,7 @@ module.exports = {
     if (!interaction.inGuild() || !interaction.guild) {
       return interaction.reply({ content: "❄️ Este comando só funciona dentro de um servidor.", flags: MessageFlags.Ephemeral });
     }
-    const channel = interaction.options.getChannel("canal", true);
+    const language = await getUserLanguage(interaction.user.id);\n    const channel = interaction.options.getChannel("canal", true);
     const seconds = interaction.options.getInteger("segundos", true);
     return changeSlowmode({
       guild: interaction.guild,
@@ -109,7 +109,7 @@ module.exports = {
   },
 
   async prefixExecute(message, args = []) {
-    if (!message.guild) return message.reply("❄️ Este comando só funciona dentro de um servidor.");
+    const language = await getUserLanguage(message.author.id);\n    if (!message.guild) return message.reply(getMessage(language, "serverOnly"));
     const channelMention = String(args[0] || "");
     const channelId = channelMention.match(/^<#(\d+)>$/)?.[1];
     const channel = channelId
@@ -118,7 +118,7 @@ module.exports = {
     const durationText = channelId ? args[1] : args[0];
     const seconds = parseDuration(durationText);
     if (seconds === null) {
-      return message.reply("📝 Use `Yslow 30s`, `Yslow 5m` ou `Yslow #canal off`. Sem mencionar canal, aplico no canal atual. O limite é 6 horas.");
+      return message.reply(getMessage(language, "usage"));
     }
     return changeSlowmode({
       guild: message.guild,
