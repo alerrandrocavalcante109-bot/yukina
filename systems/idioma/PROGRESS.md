@@ -170,3 +170,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - A descrição, as opções e os metadados do Slash Command continuam em português. Também permanece pendente a auditoria dos handlers externos dos botões `silenciar-membro:confirmar` e `silenciar-membro:discreto`.
 - Validação realizada por revisão estática de imports, chaves e placeholders. Não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: `18365fd` e `4897af1`.
+
+
+## Histórico desta etapa — slow (14 de dezembro de 2026)
+- Consultados o acompanhamento, `commands/slow.js`, `systems/idioma/index.js` e o catálogo de moderação antes da edição.
+- Criado `systems/idioma/locales/slow.js` com traduções manuais para os 25 idiomas, cobrindo servidor, canal inválido, permissões do moderador e do bot, estados ativado/desativado/atualizado, confirmação, falha, uso do prefixo e unidades de duração.
+- Integrado `commands/slow.js` para usar a preferência individual em Slash e prefixo, preservando o limite de 6 horas, parsing, permissões, canal atual/mencionado, aliases e lógica original.
+- Descrição, subcomando e opções do Slash Command continuam em português e seguem pendentes de auditoria.
+- Validação realizada por revisão estática de imports, chaves e placeholders; não houve teste runtime no Discord nem confirmação de deploy Render.
+- Commits: `a609fd1` e `a26f63a`.
