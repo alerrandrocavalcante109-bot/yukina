@@ -7,7 +7,10 @@ const {
   MessageFlags,
 } = require("discord.js");
 
-const { getUserLanguage } = require("../systems/idioma");\nconst { getMessage } = require("../systems/idioma/locales/slow");\n\nconst MAX_SLOWMODE_SECONDS = 21600;
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/slow");
+
+const MAX_SLOWMODE_SECONDS = 21600;
 
 function parseDuration(value) {
   const raw = String(value ?? "").trim().toLowerCase();
@@ -35,7 +38,8 @@ function isTextChannel(channel) {
   ) && typeof channel.setRateLimitPerUser === "function");
 }
 
-async function changeSlowmode({ guild, channel, member, seconds, reply, actor, language }) {\n  const t = (key, vars) => getMessage(language, key, vars);
+async function changeSlowmode({ guild, channel, member, seconds, reply, actor, language }) {
+  const t = (key, vars) => getMessage(language, key, vars);
   if (!guild || !channel || !isTextChannel(channel)) {
     return reply(t("channelInvalid"));
   }
@@ -52,11 +56,10 @@ async function changeSlowmode({ guild, channel, member, seconds, reply, actor, l
   const previous = Number(channel.rateLimitPerUser) || 0;
   try {
     await channel.setRateLimitPerUser(seconds, "Modo lento configurado por " + actor);
-    const status = seconds === 0
-      ? (previous === 0 ? "já estava desativado" : "foi desativado")
-      : previous === 0 ? "foi ativado" : "foi atualizado";
-    const duration = seconds === 0 ? "" : " para **" + formatDuration(seconds) + "**";
-    return reply("🌸 O modo lento " + status + " em " + channel.toString() + duration + ".");
+    const statusKey = seconds === 0 ? (previous === 0 ? "alreadyOff" : "disabled") : (previous === 0 ? "enabled" : "updated");
+    const status = t(statusKey);
+    const duration = seconds === 0 ? "" : " para **" + formatDuration(seconds, language, t) + "**";
+    return reply(t("success", { status, channel: channel.toString(), duration }));
   } catch (error) {
     console.error("[Yukina /slow] Falha ao alterar modo lento:", {
       guildId: guild.id, channelId: channel.id, actor, message: error?.message || String(error)
@@ -65,10 +68,10 @@ async function changeSlowmode({ guild, channel, member, seconds, reply, actor, l
   }
 }
 
-function formatDuration(seconds) {
-  if (seconds % 3600 === 0) return (seconds / 3600) + " hora(s)";
-  if (seconds % 60 === 0) return (seconds / 60) + " minuto(s)";
-  return seconds + " segundo(s)";
+function formatDuration(seconds, language, t) {
+  if (seconds % 3600 === 0) return (seconds / 3600) + " " + t("hour");
+  if (seconds % 60 === 0) return (seconds / 60) + " " + t("minute");
+  return seconds + " " + t("second");
 }
 
 module.exports = {
@@ -96,7 +99,8 @@ module.exports = {
     if (!interaction.inGuild() || !interaction.guild) {
       return interaction.reply({ content: "❄️ Este comando só funciona dentro de um servidor.", flags: MessageFlags.Ephemeral });
     }
-    const language = await getUserLanguage(interaction.user.id);\n    const channel = interaction.options.getChannel("canal", true);
+    const language = await getUserLanguage(interaction.user.id);
+    const channel = interaction.options.getChannel("canal", true);
     const seconds = interaction.options.getInteger("segundos", true);
     return changeSlowmode({
       guild: interaction.guild,
@@ -104,12 +108,14 @@ module.exports = {
       member: interaction.member,
       seconds,
       actor: interaction.user.id,
+      language,
       reply: content => interaction.reply({ content, flags: MessageFlags.Ephemeral }),
     });
   },
 
   async prefixExecute(message, args = []) {
-    const language = await getUserLanguage(message.author.id);\n    if (!message.guild) return message.reply(getMessage(language, "serverOnly"));
+    const language = await getUserLanguage(message.author.id);
+    if (!message.guild) return message.reply(getMessage(language, "serverOnly"));
     const channelMention = String(args[0] || "");
     const channelId = channelMention.match(/^<#(\d+)>$/)?.[1];
     const channel = channelId
@@ -126,6 +132,7 @@ module.exports = {
       member: message.member,
       seconds,
       actor: message.author.id,
+      language,
       reply: content => message.reply(content),
     });
   },
