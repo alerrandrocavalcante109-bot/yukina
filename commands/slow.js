@@ -97,7 +97,7 @@ module.exports = {
 
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      return interaction.reply({ content: "❄️ Este comando só funciona dentro de um servidor.", flags: MessageFlags.Ephemeral });
+      return interaction.reply({ content: getMessage(await getUserLanguage(interaction.user.id), "serverOnly"), flags: MessageFlags.Ephemeral });
     }
     const language = await getUserLanguage(interaction.user.id);
     const channel = interaction.options.getChannel("canal", true);
