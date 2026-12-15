@@ -187,4 +187,4 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - O resultado agora usa as chaves `alreadyOff`, `disabled`, `enabled`, `updated`, `success`, `hour`, `minute` e `second`, preservando permissões, parsing, limite de 6 horas, aliases e comportamento original.
 - O catálogo já contém entradas explícitas para os 25 idiomas cadastrados.
 - Não executei teste runtime no Discord nem confirmei deploy Render.
-- Commit: `5e5547e`.
+- Commits: `5e5547e` e `316f97c`.
