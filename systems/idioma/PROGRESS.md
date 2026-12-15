@@ -1,6 +1,6 @@
 # Progresso de internacionalização — Yukina
 
-Última atualização: 2026-12-09
+Última atualização: 2026-12-15
 
 ## Escopo
 Tradução manual das respostas e interações dos comandos para os 25 idiomas definidos em `systems/idioma/index.js`. Preservar lógica, permissões, aliases e comportamento. Não reintroduzir IA, banco/empréstimos ou Waifu.
@@ -179,3 +179,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Descrição, subcomando e opções do Slash Command continuam em português e seguem pendentes de auditoria.
 - Validação realizada por revisão estática de imports, chaves e placeholders; não houve teste runtime no Discord nem confirmação de deploy Render.
 - Commits: `a609fd1` e `a26f63a`.
+
+
+## Histórico desta etapa — slow (15 de dezembro de 2026)
+- Reauditado `commands/slow.js` e o catálogo `systems/idioma/locales/slow.js` antes da edição.
+- Corrigida a integração para passar a preferência de idioma ao fluxo Slash e ao prefixo, remover quebras literais \\n que poderiam comprometer a leitura/sintaxe e localizar status, duração, sucesso e falhas.
+- O resultado agora usa as chaves `alreadyOff`, `disabled`, `enabled`, `updated`, `success`, `hour`, `minute` e `second`, preservando permissões, parsing, limite de 6 horas, aliases e comportamento original.
+- O catálogo já contém entradas explícitas para os 25 idiomas cadastrados.
+- Não executei teste runtime no Discord nem confirmei deploy Render.
+- Commit: `5e5547e`.
