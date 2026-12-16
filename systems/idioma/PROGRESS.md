@@ -1,6 +1,6 @@
 # Progresso de internacionalização — Yukina
 
-Última atualização: 2026-12-15
+Última atualização: 2026-12-16
 
 ## Escopo
 Tradução manual das respostas e interações dos comandos para os 25 idiomas definidos em `systems/idioma/index.js`. Preservar lógica, permissões, aliases e comportamento. Não reintroduzir IA, banco/empréstimos ou Waifu.
@@ -198,4 +198,5 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Traduções específicas completas das chaves novas foram redigidas para `pt-BR`, `en-US`, `es-ES`, `fr-FR` e `ja-JP`. Os outros 20 idiomas ainda herdam inglês provisório e precisam de tradução manual individual; portanto, o fluxo NÃO está integralmente traduzido nos 25 idiomas.
 - Pendências: descrições/subcomandos/opções do Slash ainda em português; auditoria dos handlers dos botões `yukina:ticket:claim` e `yukina:ticket:close` (não foi localizado handler dedicado na busca); revisar o fluxo legado `ykticket:close` encontrado em `index.js`; traduzir individualmente os 20 idiomas restantes.
 - Validação desta execução: imports, nomes das chaves e placeholders foram conferidos por leitura estática. Não foi executado parser/teste de sintaxe automatizado, teste runtime no Discord ou deploy Render.
-- Commits: `39eef3a`, `04653ca`, `29b79ad`, `74e1ee1` e `5212e71`.
+- Corrigida a interpolação do catálogo para resolver também os placeholders `{channel}`, `{id}` e `{user}` usados nas respostas do handler.
+- Commits: `39eef3a`, `04653ca`, `29b79ad`, `74e1ee1`, `5212e71` e `bf8fae7`.
