@@ -17,5 +17,5 @@ for (const [lang, entries] of Object.entries(EXTRA)) Object.assign(CATALOG[lang]
 const EN = CATALOG["en-US"];
 const LANGS=["de-DE","it-IT","ko-KR","zh-CN","zh-TW","ru-RU","ar-SA","hi-IN","bn-IN","nl-NL","pl-PL","tr-TR","uk-UA","vi-VN","th-TH","id-ID","ms-MY","sv-SE","da-DK","fi-FI"];
 for (const lang of LANGS) CATALOG[lang]={...EN};
-function getMessage(language,key,vars={}) { const t=(CATALOG[language]||EN)[key]||EN[key]||key; return String(t).replace(/\{(role|category|log)\}/g,(_,k)=>String(vars[k]??"")); }
+function getMessage(language,key,vars={}) { const t=(CATALOG[language]||EN)[key]||EN[key]||key; return String(t).replace(/\{(role|category|log|channel|id|user)\}/g,(_,k)=>String(vars[k]??"")); }
 module.exports={CATALOG,getMessage};
