@@ -200,3 +200,11 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação desta execução: imports, nomes das chaves e placeholders foram conferidos por leitura estática. Não foi executado parser/teste de sintaxe automatizado, teste runtime no Discord ou deploy Render.
 - Corrigida a interpolação do catálogo para resolver também os placeholders `{channel}`, `{id}` e `{user}` usados nas respostas do handler.
 - Commits: `39eef3a`, `04653ca`, `29b79ad`, `74e1ee1`, `5212e71` e `bf8fae7`.
+
+
+## Histórico desta etapa — handlers dos botões de tickets (17 de dezembro de 2026)
+- Nova busca localizou o handler dedicado em components/buttons/ticket-actions.js para os botões yukina:ticket:claim e yukina:ticket:close, que não havia sido encontrado na auditoria anterior.
+- Integradas ao catálogo existente as mensagens de ticket inativo, permissão da equipe, atribuição, conflito de responsável, autorização de encerramento, confirmação, falha de transcrição e rótulos do embed de registro.
+- A integração consulta a preferência individual do usuário. As novas chaves possuem texto-base em inglês; ainda precisam de tradução manual individual para os 25 idiomas, portanto este fluxo permanece parcial.
+- Preservados IDs dos botões, permissões, armazenamento, transcrição, anexos e encerramento do canal.
+- Pendentes: fluxo legado ykticket:* em index.js, metadados do Slash e tradução manual das novas chaves e das demais mensagens do painel/abertura nos idiomas restantes. Não foram executados testes automatizados, runtime no Discord ou deploy Render.
