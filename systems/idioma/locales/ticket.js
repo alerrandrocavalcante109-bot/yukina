@@ -18,6 +18,28 @@ const EN = CATALOG["en-US"];
 const LANGS=["de-DE","it-IT","ko-KR","zh-CN","zh-TW","ru-RU","ar-SA","hi-IN","bn-IN","nl-NL","pl-PL","tr-TR","uk-UA","vi-VN","th-TH","id-ID","ms-MY","sv-SE","da-DK","fi-FI"];
 for (const lang of LANGS) CATALOG[lang]={...EN};
 
+Object.assign(CATALOG["en-US"], {
+ legacyServerOnly:"This button only works inside a server.",
+ legacyCloseDenied:"Only the ticket requester or the support team can close this ticket.",
+ legacyClosing:"🔒 This support ticket will be closed in a few seconds.",
+ legacyPanelMissing:"This panel is no longer configured. Please notify the server team.",
+ legacyCustomReply:"🌙 Yukina received your choice. A team member may help you soon.",
+ legacyCloseButton:"Close support ticket",
+ legacyTicketIntro:"Please explain your request here. The team can continue helping you in this channel.",
+ legacyCreated:"🌙 Your support ticket has been created: {channel}",
+ legacyOpenFailure:"I couldn't open your support ticket. Check Yukina's channel permissions and try again."
+});
+Object.assign(CATALOG["pt-BR"], {
+ legacyServerOnly:"Este botão só funciona dentro de um servidor.",
+ legacyCloseDenied:"Somente quem abriu o atendimento ou a equipe pode fechá-lo.",
+ legacyClosing:"🔒 Este atendimento será fechado em alguns segundos.",
+ legacyPanelMissing:"Este painel não está mais configurado. Avise a equipe do servidor.",
+ legacyCustomReply:"🌙 A Yukina recebeu sua escolha. Em breve alguém da equipe poderá ajudar você.",
+ legacyCloseButton:"Fechar atendimento",
+ legacyTicketIntro:"Explique sua solicitação aqui. A equipe poderá continuar o atendimento neste canal.",
+ legacyCreated:"🌙 Seu atendimento foi criado: {channel}",
+ legacyOpenFailure:"Não consegui abrir o atendimento. Verifique as permissões de canal da Yukina e tente novamente."
+});
 Object.assign(CATALOG["en-US"],{inactive:"❄️ This ticket is already closed or no longer active.",staffOnly:"🫧 Only the support team can claim this ticket.",claimed:"🙋 Ticket claimed by <@{user}>.",claimedOther:"🌙 This ticket is already assigned to <@{user}>.",claimedNotice:"🌸 <@{user}> has taken this ticket. Let’s work on it together!",closeDenied:"🫧 Only the requester or authorized staff may close this ticket.",closed:"🔒 Ticket closed. The transcript was sent to the private log channel when available.",closeFailure:"🫧 The ticket was marked closed, but its transcript could not be generated. Please notify the team.",logTitle:"📜 Ticket closed · #{id}",logDescription:"The ticket was closed and its transcript is attached.",requester:"Requester",closedBy:"Closed by",category:"Category",assignee:"Assignee",unassigned:"Unassigned"});
 function getMessage(language,key,vars={}) { const t=(CATALOG[language]||EN)[key]||EN[key]||key; return String(t).replace(/\{(role|category|log|channel|id|user)\}/g,(_,k)=>String(vars[k]??"")); }
 module.exports={CATALOG,getMessage};
