@@ -208,3 +208,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - A integração consulta a preferência individual do usuário. As novas chaves possuem texto-base em inglês; ainda precisam de tradução manual individual para os 25 idiomas, portanto este fluxo permanece parcial.
 - Preservados IDs dos botões, permissões, armazenamento, transcrição, anexos e encerramento do canal.
 - Pendentes: fluxo legado ykticket:* em index.js, metadados do Slash e tradução manual das novas chaves e das demais mensagens do painel/abertura nos idiomas restantes. Não foram executados testes automatizados, runtime no Discord ou deploy Render.
+
+
+## Histórico desta etapa — auditoria do fluxo legado de tickets (18 de dezembro de 2026)
+- Consultados o acompanhamento, `index.js`, `commands/ticket.js`, `components/selects/ticket-open.js`, `components/buttons/ticket-actions.js` e o catálogo existente antes de editar.
+- Integrado o handler legado `ykticket:*` à preferência individual de idioma e ao catálogo `locales/ticket.js`: restrição de servidor, permissão de encerramento, aviso de fechamento, painel ausente, resposta padrão, botão de fechar, instrução inicial, confirmação de abertura e falha.
+- O texto personalizado salvo pelo administrador continua sendo exibido sem alteração; não é texto do sistema e não deve ser traduzido automaticamente.
+- Traduções novas redigidas manualmente em português e inglês; os demais idiomas utilizam o fallback inglês e permanecem pendentes de tradução individual.
+- Preservados IDs dos componentes, permissões, criação/remoção de canais, tópico e persistência.
+- Validação limitada à revisão estática das substituições e escopo do handler. Ainda é necessário executar `node --check index.js` e validar o catálogo; não houve teste runtime no Discord nem deploy Render.
