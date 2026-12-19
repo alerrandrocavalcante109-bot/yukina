@@ -217,3 +217,14 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Traduções novas redigidas manualmente em português e inglês; os demais idiomas utilizam o fallback inglês e permanecem pendentes de tradução individual.
 - Preservados IDs dos componentes, permissões, criação/remoção de canais, tópico e persistência.
 - Validação limitada à revisão estática das substituições e escopo do handler. Ainda é necessário executar `node --check index.js` e validar o catálogo; não houve teste runtime no Discord nem deploy Render.
+
+
+## Histórico desta etapa — reconciliação do handler legado de tickets (19 de dezembro de 2026)
+- Reconsultados o acompanhamento e os arquivos atuais de `index.js`, `commands/ticket.js` e `systems/idioma/locales/ticket.js`.
+- Confirmado que o handler `ykticket:*` ainda continha respostas fixas em português, apesar de as chaves legadas já existirem no catálogo.
+- Integrado o handler em `index.js` a `getUserLanguage` e `getMessage` do catálogo existente para restrição de servidor, autorização de encerramento, aviso de fechamento, painel ausente, resposta padrão, label do botão, instrução inicial, confirmação de criação e falha.
+- Respostas personalizadas salvas pelo administrador permanecem intactas. IDs, permissões, nomes de canal, tópico e lógica de criação/remoção foram preservados.
+- Corrigidos escapes do trecho integrado em um commit separado.
+- As chaves legadas têm traduções específicas em pt-BR e en-US; os outros 23 códigos ainda não têm tradução manual específica para esse conjunto e usam fallback. As demais chaves do catálogo de tickets também continuam com cobertura manual incompleta nos 20 idiomas adicionais.
+- Validação limitada à revisão do diff, imports e referências. Não foi possível executar `node --check` nem testes de runtime no Discord; não há confirmação de deploy Render.
+- Commits: `f910236979d21624df90569edee78d49375fc88b` e `4f88f86c52daa5665d922abd3ca05082a6702e6b`.
