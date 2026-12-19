@@ -571,7 +571,7 @@ client.on("interactionCreate", async interaction => {
     if (!panel || !button) return interaction.reply({ content: t("legacyPanelMissing"), ephemeral: true });
     if (button.type === "custom") return interaction.reply({ content: button.customReply || t("legacyCustomReply"), ephemeral: true });
     const member = await interaction.guild.members.fetch(interaction.user.id);
-    const safeName = String(button.label || "atendimento").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 35) || "atendimento";
+    const safeName = String(button.label || "atendimento").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 35) || "atendimento";
     const username = interaction.user.username.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 12);
     const channel = await interaction.guild.channels.create({
       name: (safeName + "-" + username).slice(0, 90), type: ChannelType.GuildText,
@@ -584,7 +584,7 @@ client.on("interactionCreate", async interaction => {
       ]
     });
     const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("ykticket:close:" + channel.id).setLabel(t("legacyCloseButton")).setStyle(ButtonStyle.Danger).setEmoji("🔒"));
-    await channel.send({ content: "<@" + member.id + "> " + (button.emoji || "🎫") + " **" + button.label + "**\\n" + t("legacyTicketIntro"), components: [row] });
+    await channel.send({ content: "<@" + member.id + "> " + (button.emoji || "🎫") + " **" + button.label + "**\n" + t("legacyTicketIntro"), components: [row] });
     await interaction.reply({ content: t("legacyCreated", { channel: String(channel) }), ephemeral: true });
   } catch (error) {
     console.error("[Tickets] Erro ao abrir atendimento:", error.stack || error.message || error);
