@@ -1,4 +1,5 @@
 "use strict";
+const { MessageFlags } = require("discord.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const { SlashCommandBuilder } = require("discord.js");
@@ -136,7 +137,7 @@ module.exports = {
   async execute(interaction) {
     if (!interaction.guild) {
       const language = await languageSystem.getUserLanguage(interaction.user.id);
-      return interaction.reply({ content: tr(language, "serverOnly"), ephemeral: true });
+      return interaction.reply({ content: tr(language, "serverOnly"), flags: MessageFlags.Ephemeral });
     }
     if (interaction.options.getSubcommand() !== "afk") return;
     await run(interaction.guild, interaction.user, interaction.options.getString("motivo"),
