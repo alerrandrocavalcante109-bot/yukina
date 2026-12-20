@@ -48,7 +48,7 @@ function formatDate(value) {
 
 async function showHistory({ guild, user, viewerId, send }) {
   if (!guild) {
-    return send({ content: "❄️ O extrato de transações só pode ser consultado dentro de um servidor.", ephemeral: true });
+    return send({ content: "❄️ O extrato de transações só pode ser consultado dentro de um servidor.", privateReply: true });
   }
 
   try {
@@ -91,12 +91,12 @@ async function showHistory({ guild, user, viewerId, send }) {
       .setFooter({ text: "Yukina · Exibindo até " + HISTORY_LIMIT + " movimentações recentes" })
       .setTimestamp();
 
-    return send({ embeds: [embed], allowedMentions: { parse: [] }, ephemeral: false });
+    return send({ embeds: [embed], allowedMentions: { parse: [] }, privateReply: false });
   } catch (error) {
     console.error("[Yukina Transferências] Falha ao consultar extrato:", error);
     return send({
       content: "🌙 Não consegui consultar o extrato agora. Tente novamente em instantes.",
-      ephemeral: true,
+      privateReply: true,
     });
   }
 }
@@ -122,11 +122,11 @@ module.exports = {
       user: targetUser,
       viewerId: interaction.user.id,
       send: async payload => {
-        const { ephemeral, ...rest } = payload;
+        const { privateReply, ...rest } = payload;
         if (interaction.replied || interaction.deferred) {
-          return interaction.followUp({ ...rest, flags: ephemeral ? MessageFlags.Ephemeral : undefined });
+          return interaction.followUp({ ...rest, flags: privateReply ? MessageFlags.Ephemeral : undefined });
         }
-        return interaction.reply({ ...rest, flags: ephemeral ? MessageFlags.Ephemeral : undefined });
+        return interaction.reply({ ...rest, flags: privateReply ? MessageFlags.Ephemeral : undefined });
       },
     });
   },
@@ -147,7 +147,7 @@ module.exports = {
       user: targetUser,
       viewerId: message.author.id,
       send: payload => {
-        const { ephemeral, ...rest } = payload;
+        const { privateReply, ...rest } = payload;
         return message.channel.send(rest);
       },
     });
