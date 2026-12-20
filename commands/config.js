@@ -12,7 +12,6 @@ module.exports = {
       .addBooleanOption(o=>o.setName("ativo").setDescription("Ativar ou desativar."))
       .addIntegerOption(o=>o.setName("recompensa").setDescription("KZ por bump (padrão 50000).").setMinValue(1).setMaxValue(1000000000)))
     .addSubcommand(s=>s.setName("loritta").setDescription("Configura reputações da Loritta.")
-      .addChannelOption(o=>o.setName("canal").setDescription("Canal das confirmações.").addChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement))
       .addIntegerOption(o=>o.setName("recompensa").setDescription("KZ por reputação recebida.").setMinValue(1).setMaxValue(1000000000))
       .addBooleanOption(o=>o.setName("ativo").setDescription("Ativar ou desativar."))),
   async execute(i) {
@@ -35,11 +34,11 @@ module.exports = {
       if(Object.keys(set).length) {
         const old=await col.findOne({guildId});
         const merged={...defaults,...old,...set};
-        if(merged.enabled && (!merged.channelId || !merged.amount)) return i.editReply("Configure o canal e a recompensa antes de ativar.");
+        if(merged.enabled && ((kind==="bump" && !merged.channelId) || !merged.amount)) return i.editReply("Configure o canal e a recompensa antes de ativar.");
         await col.updateOne({guildId},{$set:{...set,updatedAt:new Date()},$setOnInsert:{guildId,...Object.fromEntries(Object.entries(defaults).filter(([k])=>!(k in set))) }},{upsert:true});
       }
       const c=await col.findOne({guildId})||defaults;
-      const lines=["**"+(kind==="bump"?"DISBOARD":"Loritta")+"**","Ativo: "+(c.enabled?"Sim":"Não"),"Canal: "+(c.channelId?"<#"+c.channelId+">":"Não configurado"),"Recompensa: "+c.amount.toLocaleString("pt-BR")+" KZ"];
+      const lines=["**"+(kind==="bump"?"DISBOARD":"Loritta")+"**","Ativo: "+(c.enabled?"Sim":"Não"),"Canal: "+(kind==="loritta"?"Todos do servidor":c.channelId?"<#"+c.channelId+">":"Não configurado"),"Recompensa: "+c.amount.toLocaleString("pt-BR")+" KZ"];
       if(kind==="bump") lines.push("Cargo: "+(c.roleId?"<@&"+c.roleId+">":"Não configurado"),"Mencionar: "+(c.mentionRole?"Sim":"Não"),"Mensagem: "+c.message);
       return i.editReply({content:lines.join("\n"),allowedMentions:{parse:[]}});
     } catch(e) { console.error("[Config recompensas]",e); return i.editReply("Não foi possível salvar ou consultar as configurações."); }
