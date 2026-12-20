@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
 const memberData = require("../member-data");
@@ -257,7 +258,7 @@ module.exports = {
   aliases: ["xp"],
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      return interaction.reply({ content: "❄️ Este comando só funciona dentro de um servidor.", ephemeral: true });
+      return interaction.reply({ content: "❄️ Este comando só funciona dentro de um servidor.", flags: MessageFlags.Ephemeral });
     }
     const action = interaction.options.getSubcommand();
     try {
@@ -276,9 +277,9 @@ module.exports = {
     } catch (error) {
       console.error("[Yukina /rank]", error);
       if (interaction.deferred || interaction.replied) {
-        return interaction.followUp({ content: getMessage(language, "error"), ephemeral: true }).catch(() => {});
+        return interaction.followUp({ content: getMessage(language, "error"), flags: MessageFlags.Ephemeral }).catch(() => {});
       }
-      return interaction.reply({ content: getMessage(language, "error"), ephemeral: true }).catch(() => {});
+      return interaction.reply({ content: getMessage(language, "error"), flags: MessageFlags.Ephemeral }).catch(() => {});
     }
   },
   async prefixExecute(message, args = []) {
