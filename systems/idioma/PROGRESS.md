@@ -228,3 +228,11 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - As chaves legadas têm traduções específicas em pt-BR e en-US; os outros 23 códigos ainda não têm tradução manual específica para esse conjunto e usam fallback. As demais chaves do catálogo de tickets também continuam com cobertura manual incompleta nos 20 idiomas adicionais.
 - Validação limitada à revisão do diff, imports e referências. Não foi possível executar `node --check` nem testes de runtime no Discord; não há confirmação de deploy Render.
 - Commits: `f910236979d21624df90569edee78d49375fc88b` e `4f88f86c52daa5665d922abd3ca05082a6702e6b`.
+
+
+## Tickets — revisão manual parcial (20/12/2026)
+- Revisados o acompanhamento, o catálogo e o handler legado em index.js. O handler já consulta o catálogo na main.
+- Adicionadas traduções específicas das nove chaves legadas e das 14 chaves de ações (assumir, fechar e transcrição) para es-ES, fr-FR, de-DE, it-IT e ja-JP, reutilizando o catálogo existente.
+- As demais chaves de painel e abertura ainda têm fallback em parte dos idiomas. As ações e o legado ainda precisam de tradução manual para os demais idiomas além de pt-BR, en-US e dos cinco citados (inclusive revisão das ações em pt-BR). Não considerar tickets concluídos.
+- Pendentes: metadados do Slash, revisão integral dos 25 idiomas e validação automatizada de sintaxe; não houve teste no Discord nem confirmação de deploy.
+- Commit: 3b9c688dcab980a1c329847f2f2196394d4d7d09.
