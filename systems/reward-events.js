@@ -1,0 +1,94 @@
+const { MongoClient } = require("mongodb");
+const LORITTA = "297153970613387264";
+const DISBOARD = "302050872383242240";
+const COOLDOWN = 2 * 60 * 60 * 1000;
+const DEFAULT_MESSAGE = "🔔 Já podemos usar {comando} em {canal}! {cargo}";
+let client, dbPromise;
+async function db() {
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI ausente");
+      client = new MongoClient(process.env.MONGODB_URI, { appName: "Yukina-Rewards" });
+      await client.connect();
+      const d = client.db(process.env.MONGODB_DB || "yukina");
+      await Promise.all(["bump_configs","loritta_configs"].map(n => d.collection(n).createIndex({guildId:1},{unique:true})));
+      await d.collection("economy_balances").createIndex({userId:1},{unique:true,name:"unique_global_user_balance"});
+      return d;
+    })().catch(e => { dbPromise = null; throw e; });
+  }
+  return dbPromise;
+}
+function parseRep(content) {
+  const m = String(content || "").match(/<@!?(\d+)>\s+deu uma reputa(?:ç|c)[aã]o para\s+<@!?(\d+)>/iu);
+  if (!m || m[1] === m[2]) return null;
+  return { giverId:m[1], userId:m[2] };
+}
+function bumpUser(message) {
+  return message.interactionMetadata?.user?.id || message.interaction?.user?.id || null;
+}
+function isBump(content) { return /\bbump (?:done|successful|completed)\b|\bbump (?:realizado|concluído|concluido|feito)\b/iu.test(String(content || "")); }
+function textOf(m) { return [m.content, ...(m.embeds || []).flatMap(e => [e.title,e.description,...(e.fields || []).map(f=>f.value)])].filter(Boolean).join("\n"); }
+async function reward(kind, m, userId, giverId) {
+  const d = await db(), configs = d.collection(kind+"_configs"), ledger = d.collection(kind+"_rewards");
+  const guildId = m.guildId, now = new Date();
+  const session = client.startSession();
+  try {
+    let paid = false;
+    await session.withTransaction(async () => {
+      const config = await configs.findOne({guildId, enabled:true, channelId:m.channelId}, {session});
+      if (!config) return;
+      const amount = kind === "bump" ? (config.amount ?? 50000) : config.amount;
+      if (!Number.isSafeInteger(amount) || amount <= 0) return;
+      if (kind === "bump") {
+        const claim = await configs.updateOne({_id:config._id, $or:[{nextAt:{$exists:false}},{nextAt:null},{nextAt:{$lte:now}}]}, {$set:{nextAt:new Date(now.getTime()+COOLDOWN), reminded:false, lastUserId:userId}}, {session});
+        if (!claim.modifiedCount) return;
+      }
+      await ledger.insertOne({_id:String(m.id),guildId,userId,giverId:giverId || null,amount,createdAt:now}, {session});
+      await d.collection("economy_balances").updateOne({userId},{$inc:{balance:amount},$set:{updatedAt:now},$setOnInsert:{userId,createdAt:now}},{upsert:true,session});
+      paid = true;
+    });
+    return paid;
+  } catch(e) { if(e.code===11000) return false; throw e; } finally { await session.endSession(); }
+}
+function render(template, guild, config) {
+  const vals={servidor:guild.name,canal:"<#"+config.channelId+">",cargo:config.roleId?"<@&"+config.roleId+">":"",comando:"/bump"};
+  return String(template || DEFAULT_MESSAGE).replace(/\{(servidor|canal|cargo|comando)\}/g,(_,k)=>vals[k]);
+}
+function install(bot) {
+  bot.on("messageCreate", async m => {
+    if (!m.guildId || !m.author?.bot) return;
+    try {
+      const content=textOf(m);
+      if(m.author.id===LORITTA) {
+        const p=parseRep(content);
+        if(p) await reward("loritta",m,p.userId,p.giverId);
+      } else if(m.author.id===DISBOARD && isBump(content)) {
+        const userId=bumpUser(m);
+        if(userId) await reward("bump",m,String(userId));
+        else console.warn("[Bump] Confirmação sem usuário identificável:",m.id);
+      }
+    } catch(e) { console.error("[Recompensas]",e); }
+  });
+  let running=false;
+  async function tick() {
+    if(running) return; running=true;
+    try {
+      const d=await db(), col=d.collection("bump_configs");
+      const due=await col.find({enabled:true,reminded:false,nextAt:{$lte:new Date()}}).toArray();
+      for(const c of due) {
+        const token=require("node:crypto").randomUUID(), now=new Date();
+        const claim=await col.updateOne({_id:c._id,reminded:false,nextAt:c.nextAt,$or:[{leaseUntil:{$exists:false}},{leaseUntil:{$lte:now}}]},{$set:{lease:token,leaseUntil:new Date(+now+120000)}});
+        if(!claim.modifiedCount) continue;
+        try {
+          const guild=await bot.guilds.fetch(c.guildId), channel=await guild.channels.fetch(c.channelId);
+          if(!channel?.isTextBased()) throw new Error("Canal inválido");
+          await channel.send({content:render(c.message,guild,c),allowedMentions:{parse:[],roles:c.mentionRole && c.roleId?[c.roleId]:[]}});
+          await col.updateOne({_id:c._id,lease:token},{$set:{reminded:true},$unset:{lease:"",leaseUntil:""}});
+        } catch(e) { console.error("[Bump] Lembrete:",e.message); }
+      }
+    } catch(e) {console.error("[Recompensas] Lembretes:",e.message);} finally {running=false;}
+  }
+  tick(); const timer=setInterval(tick,30000); timer.unref();
+  console.log("[Recompensas] Loritta e DISBOARD iniciados.");
+}
+module.exports={db,install,parseRep,bumpUser,isBump,render,LORITTA,DISBOARD,COOLDOWN,DEFAULT_MESSAGE};
