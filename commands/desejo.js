@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder } = require("discord.js");
 const idioma = require("../systems/idioma");
 const messages = require("../systems/idioma/locales/desejo");
@@ -84,7 +85,7 @@ module.exports = {
     const language = await getLanguage(interaction.user.id);
     const cap = parseCap(interaction.options.getString("limite", true));
     if (!Number.isInteger(cap) || cap < 100000 || cap > 10000000) {
-      return interaction.reply({ content: invalidCap(language), ephemeral: true });
+      return interaction.reply({ content: invalidCap(language), flags: MessageFlags.Ephemeral });
     }
     const title = messages.getMessage(language, "title");
     const description = messages.getMessage(language, "description", { cap: cap.toLocaleString(language) });
