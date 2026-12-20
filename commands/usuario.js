@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, EmbedBuilder, UserFlags } = require("discord.js");
 const idioma = require("../systems/idioma");
 const LOCALES = require("../systems/idioma/locales/usuario");
@@ -43,14 +44,14 @@ function buildUserInfo(user, member, requester, t) {
 }
 async function showUserInfo(source,targetUser) {
   const language=await idioma.getUserLanguage((source.user||source.author).id), t=translator(language);
-  if(!source.guild) return source.reply({content:t("serverOnly"),ephemeral:true});
+  if(!source.guild) return source.reply({content:t("serverOnly"),flags: MessageFlags.Ephemeral});
   try {
     const user=await targetUser.fetch(true).catch(()=>targetUser);
     const member=await source.guild.members.fetch({user:user.id,force:true}).catch(()=>null);
     return source.reply({embeds:[buildUserInfo(user,member,source.user||source.author,t)],allowedMentions:{parse:[]}});
   } catch(error) {
     console.error("[Yukina /usuario informações]",error);
-    const payload={content:t("error"),ephemeral:true};
+    const payload={content:t("error"),flags: MessageFlags.Ephemeral};
     if(source.deferred||source.replied) return source.followUp(payload).catch(()=>{});
     return source.reply(payload).catch(()=>{});
   }
@@ -66,6 +67,6 @@ module.exports={
   const mention=message.mentions.users.first(), rawId=args.find(value=>/^\d{17,20}$/.test(String(value)));
   const targetUser=mention||(rawId?await message.client.users.fetch(rawId).catch(()=>null):null);
   if(!targetUser) return message.reply(t("prompt"));
-  return showUserInfo({guild:message.guild,user:message.author,author:message.author,reply:p=>message.reply(p),followUp:p=>message.reply(p),deferred:false,replied:false},targetUser);
+  return showUserInfo({guild:message.guild,user:message.author,author:message.author,reply:({flags,...p})=>message.reply(p),followUp:({flags,...p})=>message.reply(p),deferred:false,replied:false},targetUser);
  }
 };
