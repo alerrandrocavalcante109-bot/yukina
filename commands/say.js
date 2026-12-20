@@ -3,6 +3,7 @@ const {
   PermissionFlagsBits,
   EmbedBuilder,
   AttachmentBuilder,
+  MessageFlags,
 } = require("discord.js");
 
 const { getUserLanguage } = require("../systems/idioma");
@@ -55,7 +56,7 @@ module.exports = {
     if (!interaction.inGuild() || !interaction.channel || !interaction.channel.isTextBased()) {
       return interaction.reply({
         content: messages.serverOnly,
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -63,7 +64,7 @@ module.exports = {
         !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
       return interaction.reply({
         content: messages.permission,
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -73,19 +74,19 @@ module.exports = {
     if ((!text && !file) || (text && file)) {
       return interaction.reply({
         content: messages.input,
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
     try {
       if (file) {
         if (!file.name.toLowerCase().endsWith(".txt")) {
-          return interaction.reply({ content: messages.fileType, ephemeral: true });
+          return interaction.reply({ content: messages.fileType, flags: MessageFlags.Ephemeral });
         }
         if (file.size > 10 * 1024 * 1024) {
-          return interaction.reply({ content: messages.fileSize, ephemeral: true });
+          return interaction.reply({ content: messages.fileSize, flags: MessageFlags.Ephemeral });
         }
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const response = await fetch(file.url, { signal: AbortSignal.timeout(30000) });
         if (!response.ok) throw new Error("Falha ao baixar o arquivo: HTTP " + response.status);
         const buffer = Buffer.from(await response.arrayBuffer());
@@ -106,16 +107,16 @@ module.exports = {
         content: useEmbed && text.length > 4096
           ? "❄️ Embed enviado; o texto foi limitado a 4.096 caracteres pelo limite do Discord."
           : useEmbed ? "❄️ Mensagem enviada em embed!" : "🌙 Mensagem enviada em texto!",
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     } catch (error) {
       console.error("[Yukina /say]", error);
       if (interaction.replied || interaction.deferred) {
-        return interaction.followUp({ content: messages.sendFailed, ephemeral: true }).catch(() => {});
+        return interaction.followUp({ content: messages.sendFailed, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
       return interaction.reply({
         content: "💧 Não consegui enviar. Confira minhas permissões de enviar mensagens e incorporar links.",
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
   },
