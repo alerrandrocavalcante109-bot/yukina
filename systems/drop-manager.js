@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { MongoClient, ObjectId } = require("mongodb");
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const languageBridge = require("./idioma/bridge");
@@ -104,16 +105,16 @@ async function findActive(guildId,channelId,messageId){
 async function join(interaction,id){
   await getDb();
   const drop=await giveaways.findOne({_id:new ObjectId(id),status:"active"});
-  if(!drop)return interaction.reply({content:"🌙 Este drop já foi encerrado ou não está mais disponível.",ephemeral:true});
-  if(Date.now()>=drop.endsAt){await finish(interaction.client,id);return interaction.reply({content:"🌙 O tempo deste drop acabou.",ephemeral:true});}
+  if(!drop)return interaction.reply({content:"🌙 Este drop já foi encerrado ou não está mais disponível.",flags: MessageFlags.Ephemeral});
+  if(Date.now()>=drop.endsAt){await finish(interaction.client,id);return interaction.reply({content:"🌙 O tempo deste drop acabou.",flags: MessageFlags.Ephemeral});}
   const member=await interaction.guild.members.fetch(interaction.user.id).catch(()=>null);
-  if(!member)return interaction.reply({content:"❄️ Não consegui localizar seu membro no servidor.",ephemeral:true});
+  if(!member)return interaction.reply({content:"❄️ Não consegui localizar seu membro no servidor.",flags: MessageFlags.Ephemeral});
   const config=drop.configSnapshot||{};
   const hasRole = roleId => member.roles.cache.has(String(roleId));
   const blocked=config.blockedRoles?.enabled===true
     && (config.blockedRoles.roleIds||[]).some(hasRole);
   if(blocked){
-    return interaction.reply({content:"🚫 Você possui um cargo que está impedido de participar deste drop.",ephemeral:true});
+    return interaction.reply({content:"🚫 Você possui um cargo que está impedido de participar deste drop.",flags: MessageFlags.Ephemeral});
   }
 
   const ignoresRequirements=config.ignoreRequirements?.enabled===true
@@ -126,7 +127,7 @@ async function join(interaction,id){
         const requiredRole=requiredRoleId?interaction.guild.roles.cache.get(requiredRoleId):null;
         return interaction.reply({
           content:"🔒 Para participar deste drop, você precisa possuir o cargo obrigatório"+(requiredRole?" **@"+requiredRole.name+"**.":"."),
-          ephemeral:true
+          flags: MessageFlags.Ephemeral
         });
       }
     }
@@ -142,7 +143,7 @@ async function join(interaction,id){
       if(currentLevel<required){
         return interaction.reply({
           content:"🌙 Você ainda não atingiu o nível mínimo deste drop.\\n**Seu nível:** "+currentLevel+" / "+required+"\\n**XP atual:** "+xp.toLocaleString("pt-BR"),
-          ephemeral:true
+          flags: MessageFlags.Ephemeral
         });
       }
     }
@@ -155,7 +156,7 @@ async function join(interaction,id){
       if(stats.total<required){
         return interaction.reply({
           content:"💬 Você ainda não atingiu o requisito de mensagens deste drop.\n**Mensagens válidas:** "+stats.total+" / "+required,
-          ephemeral:true
+          flags: MessageFlags.Ephemeral
         });
       }
     }
@@ -168,6 +169,6 @@ async function join(interaction,id){
   const extra=roles.filter(rule=>hasRole(rule.id)).reduce((sum,rule)=>sum+Math.max(0,Math.min(1000,Number(rule.entries??rule.extras)||0)),0);
   const tickets=1+extra;
   await giveaways.updateOne({_id:drop._id,status:"active"},{$set:{["entries."+interaction.user.id]:{tickets,joinedAt:Date.now()}}});
-  return interaction.reply({content:"🎁 Você está participando! Suas chances foram registradas com **"+tickets+" entrada(s)**.",ephemeral:true});
+  return interaction.reply({content:"🎁 Você está participando! Suas chances foram registradas com **"+tickets+" entrada(s)**.",flags: MessageFlags.Ephemeral});
 }
 module.exports={create,join,initialize,finish,findActive};
