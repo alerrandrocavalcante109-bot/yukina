@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } = require("discord.js");
 const { getUserLanguage } = require("../systems/idioma");
 const { getMessage } = require("../systems/idioma/locales/fim");
@@ -99,12 +100,12 @@ module.exports = {
   aliases: ["encerramento", "despedida"],
   async execute(interaction) {
     const language = await getUserLanguage(interaction.user.id);
-    if (!interaction.guild) return interaction.reply({ content: getMessage(language, "guild"), ephemeral: true });
+    if (!interaction.guild) return interaction.reply({ content: getMessage(language, "guild"), flags: MessageFlags.Ephemeral });
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages) &&
         !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-      return interaction.reply({ content: getMessage(language, "permission"), ephemeral: true });
+      return interaction.reply({ content: getMessage(language, "permission"), flags: MessageFlags.Ephemeral });
     }
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const sent = await run(interaction.channel, interaction.guild, content => interaction.editReply(content), language);
     if (sent) return interaction.editReply(getMessage(language, "success"));
   },
