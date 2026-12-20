@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, EmbedBuilder, ChannelType } = require("discord.js");
 const idioma = require("../systems/idioma");
 const LOCALES = require("../systems/idioma/locales/infoserver");
@@ -66,7 +67,7 @@ async function replyWithInfo(interaction) {
   if (!guild) {
     return interaction.reply({
       content: t("serverOnly"),
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     });
   }
 
@@ -80,7 +81,7 @@ async function replyWithInfo(interaction) {
     console.error("[Yukina /infoserver]", error);
     const payload = {
       content: t("error"),
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     };
     if (interaction.deferred || interaction.replied) return interaction.followUp(payload).catch(() => {});
     return interaction.reply(payload).catch(() => {});
