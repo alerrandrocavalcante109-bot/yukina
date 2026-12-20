@@ -1,3 +1,4 @@
+const { MessageFlags } = require("discord.js");
 "use strict";
 
 const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
@@ -181,21 +182,21 @@ module.exports = {
     const language = await getUserLanguage(interaction.user.id);
     const messages = Object.fromEntries(["serverOnly","sameUser","prefixUsage","high","medium","low","error","cardTitle","cardSubtitle","cardFooter","friendship","story","mystery","starMessage","specialMessage"].map(key => [key, getMessage(language,key)]));
     if (!interaction.inGuild() || !interaction.guild) {
-      return interaction.reply({ content: messages.serverOnly, ephemeral: true });
+      return interaction.reply({ content: messages.serverOnly, flags: MessageFlags.Ephemeral });
     }
     const first = interaction.options.getUser("pessoa1") || interaction.user;
     const second = interaction.options.getUser("pessoa2") || interaction.user;
     if (first.id === second.id) {
-      return interaction.reply({ content: messages.sameUser, ephemeral: true });
+      return interaction.reply({ content: messages.sameUser, flags: MessageFlags.Ephemeral });
     }
     try {
       return await sendShip(payload => interaction.reply(payload), first, second, messages);
     } catch (error) {
       console.error("[Yukina /ship]", error);
       if (interaction.deferred || interaction.replied) {
-        return interaction.followUp({ content: messages.error, ephemeral: true }).catch(() => {});
+        return interaction.followUp({ content: messages.error, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
-      return interaction.reply({ content: messages.error, ephemeral: true }).catch(() => {});
+      return interaction.reply({ content: messages.error, flags: MessageFlags.Ephemeral }).catch(() => {});
     }
   },
   async prefixExecute(message) {
