@@ -1,3 +1,4 @@
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require("discord.js");
 const { db, DEFAULT_MESSAGE } = require("../systems/reward-events");
 module.exports = {
@@ -15,8 +16,8 @@ module.exports = {
       .addIntegerOption(o=>o.setName("recompensa").setDescription("KZ por reputação recebida.").setMinValue(1).setMaxValue(1000000000))
       .addBooleanOption(o=>o.setName("ativo").setDescription("Ativar ou desativar."))),
   async execute(i) {
-    if(!i.inGuild() || !i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) return i.reply({content:"Sem permissão.",ephemeral:true});
-    await i.deferReply({ephemeral:true});
+    if(!i.inGuild() || !i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) return i.reply({content:"Sem permissão.",flags: MessageFlags.Ephemeral});
+    await i.deferReply({flags: MessageFlags.Ephemeral});
     try {
       const kind=i.options.getSubcommand(), col=(await db()).collection(kind+"_configs"), guildId=i.guildId;
       const set={}; const channel=i.options.getChannel("canal"), role=kind==="bump"?i.options.getRole("cargo"):null;
