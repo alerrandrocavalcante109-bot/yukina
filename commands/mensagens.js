@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const messageCounter = require("../systems/message-counter");
 const idioma = require("../systems/idioma");
@@ -22,7 +23,7 @@ function text(language, key, variables = {}) {
 async function showStats(source, targetUser) {
   const user = targetUser || source.user || source.author;
   const language = await idioma.getUserLanguage(user.id);
-  if (!source.guild) return source.reply({ content: text(language, "serverOnly"), ephemeral: true });
+  if (!source.guild) return source.reply({ content: text(language, "serverOnly"), flags: MessageFlags.Ephemeral });
   await source.deferReply?.();
   try {
     const member = await source.guild.members.fetch(user.id).catch(() => null);
