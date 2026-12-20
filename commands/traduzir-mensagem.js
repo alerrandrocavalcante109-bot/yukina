@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { ContextMenuCommandBuilder, ApplicationCommandType } = require("discord.js");
 const translator = require("../systems/translator");
 
@@ -14,7 +15,7 @@ module.exports = {
     if (!phrase) {
       return interaction.reply({
         content: "🌙 Essa mensagem não contém texto para traduzir.",
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
