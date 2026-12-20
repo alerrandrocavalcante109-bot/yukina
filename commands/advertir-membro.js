@@ -39,7 +39,7 @@ module.exports={
    if(!u)return m.reply(t("prefixUsage"));
    const reason=m.content.replace(/^\s*[Yy](?:advertir|advertencia|advertência|warn|warning)\b/i,"").replace(new RegExp("<@!?"+u.id+">"),"").trim();
    if(!reason)return m.reply(t("prefixReason"));
-   return request({guild:m.guild,moderator:m.member,targetId:u.id,reason,reply:p=>m.reply(p),language});
+   return request({guild:m.guild,moderator:m.member,targetId:u.id,reason,reply:({flags,...p})=>m.reply(p),language});
  },
  _pending:pending
 };
