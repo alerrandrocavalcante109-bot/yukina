@@ -1,3 +1,4 @@
+const { MessageFlags } = require("discord.js");
 require("dotenv").config();
 const {
   Client,
@@ -553,13 +554,13 @@ client.on("interactionCreate", async interaction => {
   try {
     const language = await getUserLanguage(interaction.user.id);
     const t = (key, vars) => getTicketMessage(language, key, vars);
-    if (!interaction.guild || !interaction.member) return interaction.reply({ content: t("legacyServerOnly"), ephemeral: true });
+    if (!interaction.guild || !interaction.member) return interaction.reply({ content: t("legacyServerOnly"), flags: MessageFlags.Ephemeral });
     if (panelMessageId === "close") {
       const channelId = buttonIndexRaw;
       const channel = interaction.guild.channels.cache.get(channelId);
       const isOwner = channel?.topic?.includes("usuário " + interaction.user.id + " ");
       const canManage = interaction.memberPermissions?.has(PermissionsBitField.Flags.ManageChannels);
-      if (!channel || (!isOwner && !canManage)) return interaction.reply({ content: t("legacyCloseDenied"), ephemeral: true });
+      if (!channel || (!isOwner && !canManage)) return interaction.reply({ content: t("legacyCloseDenied"), flags: MessageFlags.Ephemeral });
       await interaction.reply({ content: t("legacyClosing") });
       await channel.delete("Atendimento fechado por " + interaction.user.tag).catch(() => {});
       return;
@@ -569,8 +570,8 @@ client.on("interactionCreate", async interaction => {
     const panels = Array.isArray(doc?.settings?.ticketPanels) ? doc.settings.ticketPanels : [];
     const panel = panels.find(item => String(item.messageId || item.id) === panelMessageId);
     const button = panel?.buttons?.[Number(buttonIndexRaw)];
-    if (!panel || !button) return interaction.reply({ content: t("legacyPanelMissing"), ephemeral: true });
-    if (button.type === "custom") return interaction.reply({ content: button.customReply || t("legacyCustomReply"), ephemeral: true });
+    if (!panel || !button) return interaction.reply({ content: t("legacyPanelMissing"), flags: MessageFlags.Ephemeral });
+    if (button.type === "custom") return interaction.reply({ content: button.customReply || t("legacyCustomReply"), flags: MessageFlags.Ephemeral });
     const member = await interaction.guild.members.fetch(interaction.user.id);
     const safeName = String(button.label || "atendimento").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 35) || "atendimento";
     const username = interaction.user.username.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 12);
@@ -586,12 +587,12 @@ client.on("interactionCreate", async interaction => {
     });
     const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("ykticket:close:" + channel.id).setLabel(t("legacyCloseButton")).setStyle(ButtonStyle.Danger).setEmoji("🔒"));
     await channel.send({ content: "<@" + member.id + "> " + (button.emoji || "🎫") + " **" + button.label + "**\n" + t("legacyTicketIntro"), components: [row] });
-    await interaction.reply({ content: t("legacyCreated", { channel: String(channel) }), ephemeral: true });
+    await interaction.reply({ content: t("legacyCreated", { channel: String(channel) }), flags: MessageFlags.Ephemeral });
   } catch (error) {
     console.error("[Tickets] Erro ao abrir atendimento:", error.stack || error.message || error);
     if (!interaction.replied && !interaction.deferred) {
       const language = await getUserLanguage(interaction.user.id).catch(() => "en-US");
-      await interaction.reply({ content: getTicketMessage(language, "legacyOpenFailure"), ephemeral: true }).catch(() => {});
+      await interaction.reply({ content: getTicketMessage(language, "legacyOpenFailure"), flags: MessageFlags.Ephemeral }).catch(() => {});
     }
   }
 });
