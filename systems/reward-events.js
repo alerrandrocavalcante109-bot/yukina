@@ -38,7 +38,7 @@ async function reward(kind, m, userId, giverId) {
   try {
     let paid = false;
     await session.withTransaction(async () => {
-      const config = await configs.findOne({guildId, enabled:true, channelId:m.channelId}, {session});
+      const config = await configs.findOne(kind === "bump" ? {guildId, enabled:true, channelId:m.channelId} : {guildId, enabled:true}, {session});
       if (!config) return;
       const amount = kind === "bump" ? (config.amount ?? 50000) : config.amount;
       if (!Number.isSafeInteger(amount) || amount <= 0) return;
