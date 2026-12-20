@@ -2,7 +2,7 @@ const { MongoClient } = require("mongodb");
 const LORITTA = "297153970613387264";
 const DISBOARD = "302050872383242240";
 const COOLDOWN = 2 * 60 * 60 * 1000;
-const DEFAULT_MESSAGE = "🔔 Já podemos usar {comando} em {canal}! {cargo}";
+const DEFAULT_MESSAGE = "🔔 O comando **bump** esta disponivel use </bump:947088344167366698> e ajude a comunidade a crecer!! {cargo}";
 let client, dbPromise;
 async function db() {
   if (!dbPromise) {
