@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
 const { getEconomyRanking } = require("../economia-saldo");
@@ -196,7 +197,7 @@ module.exports = { showRank, handleInteraction: async function handleInteraction
   const local = scope === "local";
   if (interaction.user.id !== ownerId) {
     const localization = await getUserLanguage(interaction.user.id);
-    return interaction.reply({ content: getMessage(localization, "forbidden"), ephemeral: true });
+    return interaction.reply({ content: getMessage(localization, "forbidden"), flags: MessageFlags.Ephemeral });
   }
   const page = Number(rawPage);
   await interaction.deferUpdate();
@@ -211,6 +212,6 @@ module.exports = { showRank, handleInteraction: async function handleInteraction
     });
   } catch (error) {
     console.error("[Yukina Rank KZ] Falha ao trocar página:", error);
-    await interaction.followUp({ content: getMessage(localization, "pageError"), ephemeral: true });
+    await interaction.followUp({ content: getMessage(localization, "pageError"), flags: MessageFlags.Ephemeral });
   }
 } };
