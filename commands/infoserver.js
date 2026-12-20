@@ -106,8 +106,8 @@ module.exports = {
     const interactionLike = {
       guild: message.guild,
       author: message.author,
-      reply: payload => message.reply(payload),
-      followUp: payload => message.reply(payload),
+      reply: ({flags,...payload}) => message.reply(payload),
+      followUp: ({flags,...payload}) => message.reply(payload),
       deferred: false,
       replied: false
     };
