@@ -3,7 +3,10 @@ const {
   PermissionFlagsBits,
   EmbedBuilder,
   AttachmentBuilder,
-} = require("discord.js");\n\nconst { getUserLanguage } = require("../systems/idioma");\nconst { getMessage } = require("../systems/idioma/locales/say");
+} = require("discord.js");
+
+const { getUserLanguage } = require("../systems/idioma");
+const { getMessage } = require("../systems/idioma/locales/say");
 
 const YUKINA_BLUE = 0xA7D8F0;
 
@@ -46,7 +49,9 @@ module.exports = {
         .setRequired(false)
     ),
 
-  async execute(interaction) {\n    const language = await getUserLanguage(interaction.user.id);\n    const messages = Object.fromEntries(["title","footer","serverOnly","permission","input","fileType","fileSize","emptyFile","fileSent","embedLimited","embedSent","textSent","sendFailed","prefixUsage"].map(key => [key, getMessage(language, key)]));
+  async execute(interaction) {
+    const language = await getUserLanguage(interaction.user.id);
+    const messages = Object.fromEntries(["title","footer","serverOnly","permission","input","fileType","fileSize","emptyFile","fileSent","embedLimited","embedSent","textSent","sendFailed","prefixUsage"].map(key => [key, getMessage(language, key)]));
     if (!interaction.inGuild() || !interaction.channel || !interaction.channel.isTextBased()) {
       return interaction.reply({
         content: messages.serverOnly,
@@ -115,7 +120,9 @@ module.exports = {
     }
   },
 
-  async prefixExecute(message, args = []) {\n    const language = await getUserLanguage(message.author.id);\n    const messages = Object.fromEntries(["title","footer","serverOnly","permission","input","fileType","fileSize","emptyFile","fileSent","embedLimited","embedSent","textSent","sendFailed","prefixUsage"].map(key => [key, getMessage(language, key)]));
+  async prefixExecute(message, args = []) {
+    const language = await getUserLanguage(message.author.id);
+    const messages = Object.fromEntries(["title","footer","serverOnly","permission","input","fileType","fileSize","emptyFile","fileSent","embedLimited","embedSent","textSent","sendFailed","prefixUsage"].map(key => [key, getMessage(language, key)]));
     if (!message.guild || !message.channel) {
       return message.reply(messages.serverOnly);
     }
