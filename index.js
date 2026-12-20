@@ -94,6 +94,7 @@ function loadYukinaSystems() {
   require("./interaction")(client);
   nickColorsSystem.install(client, getSettingsCollection);
   reactionRolesSystem.install(client, getSettingsCollection);
+  require("./systems/reward-events").install(client);
 }
 
 
