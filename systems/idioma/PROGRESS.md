@@ -243,3 +243,13 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação do catálogo em JavaScript: carregamento sem erro e 25 idiomas com todas as 64 chaves presentes em inglês. Isso não equivale a teste de integração.
 - Pendentes: revisão linguística, auditoria de metadados do Slash e teste de interação no Discord. Sem confirmação de deploy.
 - Commits: c5382e8, 977280d, 944b10a, e3e463a, af288d3, e956710, c657bde, 8684c4c, af8d324.
+
+
+## Benefícios de plano — roleta e cofre (20/12/2026)
+- Antes da edição, reconsultados este acompanhamento, `commands/cofre.js`, `systems/idioma/locales/cofre.js`, `commands/roleta.js`, `systems/idioma/locales/roleta.js` e `systems/plan-commands.js`.
+- Confirmado que os catálogos de cofre e roleta já contêm 13 mensagens em cada um dos 25 idiomas, sem chaves ausentes.
+- Corrigida a integração de `/roleta` e do prefixo: agora consulta o idioma individual e passa o catálogo existente ao motor de benefícios, permitindo localizar título, descrição, recompensa, permissão de servidor, exigência de plano, cooldown, campos e falha. Nenhuma regra de prêmio, plano ou cooldown foi alterada.
+- `/cofre` já passava idioma e catálogo; foi validado sem alteração.
+- Validação estática: compilação dos quatro arquivos JavaScript via parser `new Function`, e carregamento dos dois catálogos: 25 idiomas, 13 chaves cada, nenhuma chave ausente. Não executados testes de runtime, MongoDB, Discord ou deploy.
+- Pendências gerais permanecem: inventariar todos os comandos/fluxos, traduzir e integrar os comandos restantes, revisar metadados/descrições Slash localizadas e validar integrações. Não considerar a internacionalização concluída.
+- Commit: afbc12913f18f3ed41923a80ef8d2fe971651a69.
