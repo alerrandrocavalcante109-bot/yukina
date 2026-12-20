@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { MongoClient } = require("mongodb");
 const {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder,
@@ -101,15 +102,15 @@ module.exports = {
   async execute(interaction) {
     const col = await getCollection();
     const setup = await getSetup(interaction.user.id);
-    if (!setup) return respond(interaction, { content: "🌙 Esta configuração não está mais ativa. Se o plano foi ativado agora, aguarde um instante ou fale com a equipe.", ephemeral: true });
+    if (!setup) return respond(interaction, { content: "🌙 Esta configuração não está mais ativa. Se o plano foi ativado agora, aguarde um instante ou fale com a equipe.", flags: MessageFlags.Ephemeral });
     const customId = interaction.customId;
 
     if (customId === "dropauto:server") {
       const guildId = interaction.values?.[0];
       const guild = interaction.client.guilds.cache.get(guildId);
-      if (!guild) return respond(interaction, { content: "Não encontrei esse servidor ou a Yukina não está mais nele. Escolha outro.", ephemeral: true });
+      if (!guild) return respond(interaction, { content: "Não encontrei esse servidor ou a Yukina não está mais nele. Escolha outro.", flags: MessageFlags.Ephemeral });
       const member = await guild.members.fetch(interaction.user.id).catch(() => null);
-      if (!member) return respond(interaction, { content: "Você não faz mais parte desse servidor. Escolha outro.", ephemeral: true });
+      if (!member) return respond(interaction, { content: "Você não faz mais parte desse servidor. Escolha outro.", flags: MessageFlags.Ephemeral });
       const owner = await guild.fetchOwner().catch(() => null);
       await col.updateOne({ userId: interaction.user.id }, { $set: {
         selectedGuildId: guild.id, selectedGuildName: guild.name,
@@ -127,24 +128,24 @@ module.exports = {
 
     if (customId === "dropauto:open-channels") {
       const guild = interaction.client.guilds.cache.get(setup.selectedGuildId);
-      if (!guild) return respond(interaction, { content: "Não encontrei o servidor selecionado. Escolha novamente.", ephemeral: true });
+      if (!guild) return respond(interaction, { content: "Não encontrei o servidor selecionado. Escolha novamente.", flags: MessageFlags.Ephemeral });
       const member = await guild.members.fetch(interaction.user.id).catch(() => null);
       const max = PLAN_CHANNELS[setup.planKey] || 1;
       const channels = guild.channels.cache.filter(channel =>
         channel.type === ChannelType.GuildText && channel.viewable &&
         (!member || channel.permissionsFor(member)?.has(PermissionFlagsBits.ViewChannel))
       ).sort((a, b) => a.rawPosition - b.rawPosition).first(25);
-      if (!channels.length) return respond(interaction, { content: "Não encontrei canais de texto que você possa visualizar nesse servidor.", ephemeral: true });
+      if (!channels.length) return respond(interaction, { content: "Não encontrei canais de texto que você possa visualizar nesse servidor.", flags: MessageFlags.Ephemeral });
       const menu = new StringSelectMenuBuilder().setCustomId("dropauto:channels")
         .setPlaceholder("Selecione até " + max + " canal(is)")
         .setMinValues(1).setMaxValues(Math.min(max, channels.length))
         .addOptions(channels.map(channel => ({ label: ("#" + channel.name).slice(0, 100), description: ("ID: " + channel.id).slice(0, 100), value: channel.id })));
-      return respond(interaction, { content: "📢 **Escolha os canais para publicar os Drops.** Você pode selecionar até **" + max + "** canal(is) de uma só vez.", components: [new ActionRowBuilder().addComponents(menu)], ephemeral: false });
+      return respond(interaction, { content: "📢 **Escolha os canais para publicar os Drops.** Você pode selecionar até **" + max + "** canal(is) de uma só vez.", components: [new ActionRowBuilder().addComponents(menu)] });
     }
 
     if (customId === "dropauto:channels") {
       const guild = interaction.client.guilds.cache.get(setup.selectedGuildId);
-      if (!guild) return respond(interaction, { content: "O servidor selecionado não está mais disponível.", ephemeral: true });
+      if (!guild) return respond(interaction, { content: "O servidor selecionado não está mais disponível.", flags: MessageFlags.Ephemeral });
       const max = PLAN_CHANNELS[setup.planKey] || 1;
       const ids = [...new Set(interaction.values || [])].slice(0, max);
       const channels = [];
@@ -152,7 +153,7 @@ module.exports = {
         const channel = await guild.channels.fetch(id).catch(() => null);
         if (channel?.type === ChannelType.GuildText) channels.push(channel);
       }
-      if (!channels.length) return respond(interaction, { content: "Selecione pelo menos um canal de texto válido.", ephemeral: true });
+      if (!channels.length) return respond(interaction, { content: "Selecione pelo menos um canal de texto válido.", flags: MessageFlags.Ephemeral });
       await col.updateOne({ userId: interaction.user.id }, { $set: { selectedChannelIds: channels.map(c => c.id), updatedAt: new Date() } });
       const embed = new EmbedBuilder().setColor(0xA7D8F0).setTitle("❄️ Revise sua configuração")
         .setDescription("**Servidor:** " + guild.name + "\n**ID:** `" + guild.id + "`\n**Dono:** " + (setup.selectedOwnerName || "Não identificado") +
@@ -168,21 +169,21 @@ module.exports = {
 
     if (customId === "dropauto:again") {
       const guilds = await eligibleGuilds(interaction.client, interaction.user.id);
-      if (!guilds.length) return respond(interaction, { content: "Não encontrei servidores compartilhados com a Yukina.", ephemeral: true });
+      if (!guilds.length) return respond(interaction, { content: "Não encontrei servidores compartilhados com a Yukina.", flags: MessageFlags.Ephemeral });
       return respond(interaction, { embeds: [introEmbed(setup.planKey)], components: [serverMenu(guilds)] });
     }
 
     if (customId === "dropauto:confirm") {
       const guild = interaction.client.guilds.cache.get(setup.selectedGuildId);
       if (!guild || !Array.isArray(setup.selectedChannelIds) || !setup.selectedChannelIds.length) {
-        return respond(interaction, { content: "Sua seleção está incompleta. Escolha o servidor e os canais novamente.", ephemeral: true });
+        return respond(interaction, { content: "Sua seleção está incompleta. Escolha o servidor e os canais novamente.", flags: MessageFlags.Ephemeral });
       }
       const channels = [];
       for (const id of setup.selectedChannelIds) {
         const channel = await guild.channels.fetch(id).catch(() => null);
         if (channel?.type === ChannelType.GuildText) channels.push(channel);
       }
-      if (!channels.length) return respond(interaction, { content: "Os canais escolhidos não estão mais disponíveis. Faça a seleção novamente.", ephemeral: true });
+      if (!channels.length) return respond(interaction, { content: "Os canais escolhidos não estão mais disponíveis. Faça a seleção novamente.", flags: MessageFlags.Ephemeral });
       const now = new Date();
       await col.updateOne({ userId: interaction.user.id }, { $set: {
         status: "active", enabled: true, guildId: guild.id, guildName: guild.name,
