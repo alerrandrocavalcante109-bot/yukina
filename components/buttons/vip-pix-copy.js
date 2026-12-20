@@ -5,7 +5,7 @@ module.exports = {
   async execute(interaction) {
     const pixKey = (process.env.VIP_PIX_KEY || "").trim();
     if (!pixKey) {
-      return interaction.reply({ content: "A chave Pix não está configurada no momento. Avise a equipe da Yukina.", ephemeral: true });
+      return interaction.reply({ content: "A chave Pix não está configurada no momento. Avise a equipe da Yukina.", flags: MessageFlags.Ephemeral });
     }
     const container = new ContainerBuilder()
       .setAccentColor(0xA7D8F0)
