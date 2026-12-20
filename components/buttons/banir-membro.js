@@ -1,4 +1,5 @@
 "use strict";
+const { MessageFlags } = require("discord.js");
 const { PermissionFlagsBits } = require("discord.js");
 const command = require("../../commands/banir-membro");
 const MAX_TIMEOUT = 2147483647;
@@ -29,7 +30,7 @@ module.exports = {
     const mode = match[1], token = match[2];
     const item = command._pending.get(token);
     if (!item) return interaction.update({ content: "Esta confirmação expirou ou já foi usada. Execute o comando novamente.", components: [] });
-    if (interaction.user.id !== item.moderatorId) return interaction.reply({ content: "Somente quem iniciou esta solicitação pode confirmar.", ephemeral: true });
+    if (interaction.user.id !== item.moderatorId) return interaction.reply({ content: "Somente quem iniciou esta solicitação pode confirmar.", flags: MessageFlags.Ephemeral });
     if (Date.now() - item.createdAt > 5 * 60 * 1000) {
       command._pending.delete(token);
       return interaction.update({ content: "Esta confirmação expirou. Execute o comando novamente.", components: [] });
@@ -60,7 +61,7 @@ module.exports = {
       });
     } catch (error) {
       console.error("[Banir membro] Falha ao banir:", error);
-      await interaction.followUp({ content: "❌ Não consegui banir o usuário. Confira as permissões e a hierarquia de cargos da Yukina.", ephemeral: true });
+      await interaction.followUp({ content: "❌ Não consegui banir o usuário. Confira as permissões e a hierarquia de cargos da Yukina.", flags: MessageFlags.Ephemeral });
     } finally {
       command._pending.delete(token);
     }
