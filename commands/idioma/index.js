@@ -1,5 +1,6 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder } = require("discord.js");
 const languageSystem = require("../../systems/idioma");
 
@@ -61,7 +62,7 @@ module.exports = {
       return interaction.reply({
         content: languageSystem.translate(current, "current", { language: item.name + " " + item.flag }) +
           "\n\n" + languageSystem.translate(current, "usage"),
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
 
@@ -69,7 +70,7 @@ module.exports = {
     const item = languageSystem.LANGUAGES[selected];
     return interaction.reply({
       content: languageSystem.translate(selected, "selected", { language: item.name + " " + item.flag }),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   },
   async prefixExecute(message, args) {
