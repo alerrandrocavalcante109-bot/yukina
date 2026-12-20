@@ -11,7 +11,7 @@ async function db() {
       client = new MongoClient(process.env.MONGODB_URI, { appName: "Yukina-Rewards" });
       await client.connect();
       const d = client.db(process.env.MONGODB_DB || "yukina");
-      await Promise.all(["bump_configs","loritta_configs"].map(n => d.collection(n).createIndex({guildId:1},{unique:true})));
+      await Promise.all(["bump_configs"].map(n => d.collection(n).createIndex({guildId:1},{unique:true})));
       await d.collection("economy_balances").createIndex({userId:1},{unique:true,name:"unique_global_user_balance"});
       return d;
     })().catch(e => { dbPromise = null; throw e; });
@@ -38,9 +38,9 @@ async function reward(kind, m, userId, giverId) {
   try {
     let paid = false;
     await session.withTransaction(async () => {
-      const config = await configs.findOne(kind === "bump" ? {guildId, enabled:true, channelId:m.channelId} : {guildId, enabled:true}, {session});
-      if (!config) return;
-      const amount = kind === "bump" ? (config.amount ?? 50000) : config.amount;
+      const config = kind === "bump" ? await configs.findOne({guildId, enabled:true, channelId:m.channelId}, {session}) : null;
+      if (kind === "bump" && !config) return;
+      const amount = kind === "bump" ? (config.amount ?? 50000) : 10000;
       if (!Number.isSafeInteger(amount) || amount <= 0) return;
       if (kind === "bump") {
         const claim = await configs.updateOne({_id:config._id, $or:[{nextAt:{$exists:false}},{nextAt:null},{nextAt:{$lte:now}}]}, {$set:{nextAt:new Date(now.getTime()+COOLDOWN), reminded:false, lastUserId:userId}}, {session});
