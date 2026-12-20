@@ -64,7 +64,7 @@ function install(bot) {
       const content=textOf(m);
       if(m.author.id===LORITTA) {
         const p=parseRep(content);
-        if(p) await reward("loritta",m,p.userId,p.giverId);
+        if(p) await reward("loritta",m,p.giverId,p.userId);
       } else if(m.author.id===DISBOARD && isBump(content)) {
         const userId=bumpUser(m);
         if(userId) await reward("bump",m,String(userId));
