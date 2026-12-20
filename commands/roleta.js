@@ -2,6 +2,8 @@
 
 const { SlashCommandBuilder } = require("discord.js");
 const { runPlanCommand, weightedPick } = require("../systems/plan-commands");
+const idioma = require("../systems/idioma");
+const roletaLocale = require("../systems/idioma/locales/roleta");
 
 const COOLDOWN = 24 * 60 * 60 * 1000;
 
@@ -12,10 +14,14 @@ module.exports = {
     .setDMPermission(false),
   aliases: ["roleta"],
   async execute(interaction) {
+    const language = await idioma.getUserLanguage(interaction.user.id);
     return runPlanCommand({
+      language,
+      messages: roletaLocale,
       interaction,
       command: "roleta",
       minimumPlan: "premium",
+      title: "Roleta Lunar",
       cooldownMs: COOLDOWN,
       description: "As lanternas giram sob o luar. A sorte vai escolher quantas Kizunas você leva desta vez.",
       rewardFactory: () => {
