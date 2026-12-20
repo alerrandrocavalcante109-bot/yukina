@@ -138,7 +138,7 @@ async function expireProposal(client, proposalId, language = "pt-BR") {
 }
 
 async function createProposals({ guild, sender, recipients, amountInput, autoAccept = false, durationMs = DEFAULT_PROPOSAL_MS, send, client, language = "pt-BR" }) {
-  if (!guild) return send({ content: localized(language, "notGuild"), ephemeral: true });
+  if (!guild) return send({ content: localized(language, "notGuild"), privateReply: true });
 
   const uniqueRecipients = [];
   const seen = new Set();
@@ -150,7 +150,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
   if (!uniqueRecipients.length) {
     return send({
       content: localized(language, "invalidRecipients"),
-      ephemeral: true,
+      privateReply: true,
     });
   }
   try {
@@ -161,7 +161,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
       if (member) validRecipients.push(recipient);
     }
     if (!validRecipients.length) {
-      return send({ content: localized(language, "noMembers"), ephemeral: true });
+      return send({ content: localized(language, "noMembers"), privateReply: true });
     }
 
     const senderBalance = await balanceCollection.findOne(
@@ -171,16 +171,16 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
     const available = Math.max(0, Number(senderBalance?.balance) || 0);
     const amount = parseAmount(amountInput, available, validRecipients.length);
     if (!Number.isSafeInteger(amount) || amount < 1) {
-      return send({ content: localized(language, "invalidAmount"), ephemeral: true });
+      return send({ content: localized(language, "invalidAmount"), privateReply: true });
     }
     const total = amount * validRecipients.length;
     if (!Number.isSafeInteger(total)) {
-      return send({ content: localized(language, "totalTooHigh"), ephemeral: true });
+      return send({ content: localized(language, "totalTooHigh"), privateReply: true });
     }
     if (available < total) {
       return send({
         content: localized(language, "insufficientBalance", { sender: "<@"+sender.id+">", total: format(total, language), available: format(available, language), missing: format(total-available, language), count: validRecipients.length, amount: format(amount, language) }),
-        ephemeral: true,
+        privateReply: true,
       });
     }
 
@@ -229,13 +229,13 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
       content: createdCount
         ? localized(language, "created", { count: createdCount })
         : localized(language, "noneCreated"),
-      ephemeral: true,
+      privateReply: true,
     });
   } catch (error) {
     console.error("[Yukina Pay] Não foi possível criar as propostas:", error);
     return send({
       content: localized(language, "createFailed"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   }
 }
@@ -487,11 +487,12 @@ module.exports = {
       client: interaction.client,
       language,
       send: async (payload, index = 0) => {
-        if (payload.ephemeral) {
+        if (payload.privateReply) {
+          const { privateReply, ...options } = payload;
           if (interaction.replied || interaction.deferred) {
-            return interaction.followUp({ ...payload, flags: MessageFlags.Ephemeral });
+            return interaction.followUp({ ...options, flags: MessageFlags.Ephemeral });
           }
-          return interaction.reply({ ...payload, flags: MessageFlags.Ephemeral });
+          return interaction.reply({ ...options, flags: MessageFlags.Ephemeral });
         }
         if (index === 0 && !interaction.replied && !interaction.deferred) {
           return interaction.reply(payload);
@@ -520,7 +521,7 @@ module.exports = {
       client: message.client,
       language,
       send: async payload => {
-        if (payload.ephemeral) return message.reply(payload.content);
+        if (payload.privateReply) return message.reply(payload.content);
         return message.channel.send(payload);
       },
     });
