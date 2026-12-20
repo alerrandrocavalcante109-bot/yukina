@@ -291,7 +291,7 @@ module.exports = {
       return rankKz.showRank(
         message.guild,
         message.author,
-        payload => message.reply(payload),
+        ({flags,...payload}) => message.reply(payload),
         0,
         false,
         local
@@ -300,7 +300,7 @@ module.exports = {
     const interactionLike = {
       guild: message.guild,
       user: message.author,
-      reply: payload => message.channel.send({ ...payload, allowedMentions: { parse: [] } }),
+      reply: ({flags,...payload}) => message.channel.send({ ...payload, allowedMentions: { parse: [] } }),
     };
     try {
       return await respond(interactionLike, language);
