@@ -23,7 +23,7 @@ function text(language, key, variables = {}) {
 async function showStats(source, targetUser) {
   const user = targetUser || source.user || source.author;
   const language = await idioma.getUserLanguage(user.id);
-  if (!source.guild) return source.reply({ content: text(language, "serverOnly"), flags: MessageFlags.Ephemeral });
+  if (!source.guild) return source.reply(source.editReply ? { content: text(language, "serverOnly"), flags: MessageFlags.Ephemeral } : { content: text(language, "serverOnly") });
   await source.deferReply?.();
   try {
     const member = await source.guild.members.fetch(user.id).catch(() => null);
