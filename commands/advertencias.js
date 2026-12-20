@@ -1,4 +1,5 @@
 "use strict";
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder } = require("discord.js");
 const data = require("../member-data");
 const idioma = require("../systems/idioma");
@@ -27,7 +28,7 @@ module.exports = {
  async execute(i) {
    const language = await idioma.getUserLanguage(i.user.id), t = translator(language);
    const user = i.options.getUser("usuario", true);
-   return i.reply({ content: render(i.guildId, user, t, language), allowedMentions: { parse: [] }, ephemeral: true });
+   return i.reply({ content: render(i.guildId, user, t, language), allowedMentions: { parse: [] }, flags: MessageFlags.Ephemeral });
  },
  async prefixExecute(m) {
    const language = await idioma.getUserLanguage(m.author.id), t = translator(language);
