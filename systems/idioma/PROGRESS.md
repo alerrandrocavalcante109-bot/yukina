@@ -236,3 +236,10 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - As demais chaves de painel e abertura ainda têm fallback em parte dos idiomas. As ações e o legado ainda precisam de tradução manual para os demais idiomas além de pt-BR, en-US e dos cinco citados (inclusive revisão das ações em pt-BR). Não considerar tickets concluídos.
 - Pendentes: metadados do Slash, revisão integral dos 25 idiomas e validação automatizada de sintaxe; não houve teste no Discord nem confirmação de deploy.
 - Commit: 3b9c688dcab980a1c329847f2f2196394d4d7d09.
+
+
+## Tickets — conclusão do catálogo (20/12/2026)
+- Preenchidas as traduções das ações, fluxo legado, painel e configuração nos 25 idiomas, incluindo as chaves de ações que faltavam em pt-BR.
+- Validação do catálogo em JavaScript: carregamento sem erro e 25 idiomas com todas as 64 chaves presentes em inglês. Isso não equivale a teste de integração.
+- Pendentes: revisão linguística, auditoria de metadados do Slash e teste de interação no Discord. Sem confirmação de deploy.
+- Commits: c5382e8, 977280d, 944b10a, e3e463a, af288d3, e956710, c657bde, 8684c4c, af8d324.
