@@ -1,4 +1,5 @@
 "use strict";
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require("discord.js");
 const pending = new Map();
 const languageSystem = require("../systems/idioma");
@@ -35,20 +36,20 @@ function createConfirmation(data) {
 async function createRequest({ guild, moderator, targetId, reason, durationValue, reply }) {
   const language = await languageSystem.getUserLanguage(moderator?.id);
   const t = (key, variables) => moderationLocale.getMessage(language, key, variables);
-  if (!guild) return reply({ content: t("serverOnly"), ephemeral: true });
-  if (!moderator.permissions.has(PermissionFlagsBits.BanMembers)) return reply({ content: "Você precisa da permissão **Banir membros**.", ephemeral: true });
-  if (targetId === moderator.id) return reply({ content: "Você não pode banir a si mesmo.", ephemeral: true });
-  if (targetId === guild.client.user.id) return reply({ content: "Não posso banir a mim mesma.", ephemeral: true });
+  if (!guild) return reply({ content: t("serverOnly"), flags: MessageFlags.Ephemeral });
+  if (!moderator.permissions.has(PermissionFlagsBits.BanMembers)) return reply({ content: "Você precisa da permissão **Banir membros**.", flags: MessageFlags.Ephemeral });
+  if (targetId === moderator.id) return reply({ content: "Você não pode banir a si mesmo.", flags: MessageFlags.Ephemeral });
+  if (targetId === guild.client.user.id) return reply({ content: "Não posso banir a mim mesma.", flags: MessageFlags.Ephemeral });
   let durationMs;
-  try { durationMs = parseDuration(durationValue); } catch (error) { return reply({ content: "⚠️ " + error.message, ephemeral: true }); }
+  try { durationMs = parseDuration(durationValue); } catch (error) { return reply({ content: "⚠️ " + error.message, flags: MessageFlags.Ephemeral }); }
   const targetMember = await guild.members.fetch(targetId).catch(() => null);
   const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
   if (targetMember) {
-    if (targetMember.id === guild.ownerId) return reply({ content: "O dono do servidor não pode ser banido.", ephemeral: true });
-    if (moderator.id !== guild.ownerId && targetMember.roles.highest.position >= moderator.roles.highest.position) return reply({ content: "Você não pode banir alguém com cargo igual ou superior ao seu.", ephemeral: true });
-    if (botMember && targetMember.roles.highest.position >= botMember.roles.highest.position) return reply({ content: "Não consigo banir esse membro: o cargo dele está acima ou no mesmo nível do meu.", ephemeral: true });
+    if (targetMember.id === guild.ownerId) return reply({ content: "O dono do servidor não pode ser banido.", flags: MessageFlags.Ephemeral });
+    if (moderator.id !== guild.ownerId && targetMember.roles.highest.position >= moderator.roles.highest.position) return reply({ content: "Você não pode banir alguém com cargo igual ou superior ao seu.", flags: MessageFlags.Ephemeral });
+    if (botMember && targetMember.roles.highest.position >= botMember.roles.highest.position) return reply({ content: "Não consigo banir esse membro: o cargo dele está acima ou no mesmo nível do meu.", flags: MessageFlags.Ephemeral });
   } else if (await guild.bans.fetch(targetId).catch(() => null)) {
-    return reply({ content: "Esse usuário já está banido neste servidor.", ephemeral: true });
+    return reply({ content: "Esse usuário já está banido neste servidor.", flags: MessageFlags.Ephemeral });
   }
   const safeReason = String(reason || "Nenhum motivo informado").trim().slice(0, 400);
   const row = createConfirmation({ guildId: guild.id, moderatorId: moderator.id, targetId, reason: safeReason, durationMs });
@@ -57,7 +58,7 @@ async function createRequest({ guild, moderator, targetId, reason, durationValue
     content: t("banTitle") + "\n*Uma decisão deve ser tomada com responsabilidade.*\n\n" +
       "<@" + moderator.id + ">, você vai banir <@" + targetId + "> do servidor?\n" +
       "Motivo: " + safeReason + ".\n*Toda escolha tem consequências. Que esta decisão seja tomada com sabedoria e respeito à nossa comunidade.*" + durationText + "\n\n⏳ **Tempo para aceitar: 5 minutos.**",
-    components: [row], allowedMentions: { users: [moderator.id, targetId], parse: [] }, ephemeral: false
+    components: [row], allowedMentions: { users: [moderator.id, targetId], parse: [] }
   });
 }
 module.exports = {
@@ -68,7 +69,7 @@ module.exports = {
       .addStringOption(o => o.setName("duracao").setDescription("Opcional: 30m, 2h, 3d, 1semana; vazio = permanente").setRequired(false).setMaxLength(20))),
   aliases: ["ban", "banir"],
   async execute(interaction) {
-    if (interaction.options.getSubcommand() !== "membro") return interaction.reply({ content: "Subcomando inválido.", ephemeral: true });
+    if (interaction.options.getSubcommand() !== "membro") return interaction.reply({ content: "Subcomando inválido.", flags: MessageFlags.Ephemeral });
     return createRequest({ guild: interaction.guild, moderator: interaction.member, targetId: interaction.options.getUser("usuario", true).id,
       reason: interaction.options.getString("motivo") || "", durationValue: interaction.options.getString("duracao"), reply: payload => interaction.reply(payload) });
   },
@@ -84,7 +85,7 @@ module.exports = {
       try { parseDuration(first); } catch (error) { return message.reply("⚠️ " + error.message); }
       durationValue = first; reason = withoutMention.slice(first.length).trim();
     }
-    return createRequest({ guild: message.guild, moderator: message.member, targetId: target.id, reason, durationValue, reply: payload => message.reply(payload) });
+    return createRequest({ guild: message.guild, moderator: message.member, targetId: target.id, reason, durationValue, reply: ({ flags, ...payload }) => message.reply(payload) });
   },
   _pending: pending,
   _formatDuration: formatDuration
