@@ -11,9 +11,7 @@ module.exports = {
       .addStringOption(o=>o.setName("mensagem").setDescription("Mensagem com {servidor}, {canal}, {cargo}, {comando}.").setMaxLength(1800))
       .addBooleanOption(o=>o.setName("ativo").setDescription("Ativar ou desativar."))
       .addIntegerOption(o=>o.setName("recompensa").setDescription("KZ por bump (padrão 50000).").setMinValue(1).setMaxValue(1000000000)))
-    .addSubcommand(s=>s.setName("loritta").setDescription("Configura reputações da Loritta.")
-      .addIntegerOption(o=>o.setName("recompensa").setDescription("KZ por reputação recebida.").setMinValue(1).setMaxValue(1000000000))
-      .addBooleanOption(o=>o.setName("ativo").setDescription("Ativar ou desativar."))),
+,
   async execute(i) {
     if(!i.inGuild() || !i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) return i.reply({content:"Sem permissão.",flags: MessageFlags.Ephemeral});
     await i.deferReply({flags: MessageFlags.Ephemeral});
