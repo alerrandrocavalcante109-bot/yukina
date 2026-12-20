@@ -1,4 +1,5 @@
 "use strict";
+const { MessageFlags } = require("discord.js");
 const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require("discord.js");
 const idioma = require("../systems/idioma");
 const LOCALES = require("../systems/idioma/locales/warnings");
@@ -12,13 +13,13 @@ function translator(language) {
 }
 async function request({guild, moderator, targetId, reason, reply, language}) {
  const t = translator(language);
- if (!guild) return reply({content:t("serverOnly"),ephemeral:true});
- if (!reason || !String(reason).trim()) return reply({content:t("requiredReason"),ephemeral:true});
- if (!moderator.permissions.has(PermissionFlagsBits.ModerateMembers)) return reply({content:t("permission"),ephemeral:true});
- if (targetId===moderator.id || targetId===guild.client.user.id) return reply({content:t("selfTarget"),ephemeral:true});
+ if (!guild) return reply({content:t("serverOnly"),flags: MessageFlags.Ephemeral});
+ if (!reason || !String(reason).trim()) return reply({content:t("requiredReason"),flags: MessageFlags.Ephemeral});
+ if (!moderator.permissions.has(PermissionFlagsBits.ModerateMembers)) return reply({content:t("permission"),flags: MessageFlags.Ephemeral});
+ if (targetId===moderator.id || targetId===guild.client.user.id) return reply({content:t("selfTarget"),flags: MessageFlags.Ephemeral});
  const target=await guild.members.fetch(targetId).catch(()=>null);
- if (!target) return reply({content:t("notMember"),ephemeral:true});
- if (target.id===guild.ownerId || (moderator.id!==guild.ownerId && target.roles.highest.position>=moderator.roles.highest.position)) return reply({content:t("hierarchy"),ephemeral:true});
+ if (!target) return reply({content:t("notMember"),flags: MessageFlags.Ephemeral});
+ if (target.id===guild.ownerId || (moderator.id!==guild.ownerId && target.roles.highest.position>=moderator.roles.highest.position)) return reply({content:t("hierarchy"),flags: MessageFlags.Ephemeral});
  const safe=String(reason).trim().slice(0,400), token=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  pending.set(token,{guildId:guild.id,moderatorId:moderator.id,targetId,reason:safe,createdAt:Date.now()});
  const timer=setTimeout(()=>pending.delete(token),300000); timer.unref?.();
