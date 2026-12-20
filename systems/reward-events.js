@@ -24,7 +24,10 @@ function parseRep(content) {
   return { giverId:m[1], userId:m[2] };
 }
 function bumpUser(message) {
-  return message.interactionMetadata?.user?.id || message.interaction?.user?.id || null;
+  const actor = message.interactionMetadata?.user?.id || message.interaction?.user?.id;
+  if (actor) return actor;
+  const mentioned = message.mentions?.users;
+  return mentioned?.size === 1 ? mentioned.first()?.id || null : null;
 }
 function isBump(content) { return /\bbump (?:done|successful|completed)\b|\bbump (?:realizado|concluído|concluido|feito)\b/iu.test(String(content || "")); }
 function textOf(m) { return [m.content, ...(m.embeds || []).flatMap(e => [e.title,e.description,...(e.fields || []).map(f=>f.value)])].filter(Boolean).join("\n"); }
