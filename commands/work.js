@@ -76,11 +76,11 @@ function buildEmbed(user, job, reward, record, nextWorkAt) {
 }
 
 async function runWork({ guildId, user, reply, client }) {
-  if (!guildId) return reply({ content: "⛩️ O comando **work** só pode ser usado dentro de um servidor.", ephemeral: true });
+  if (!guildId) return reply({ content: "⛩️ O comando **work** só pode ser usado dentro de um servidor.", privateReply: true });
 
   const lockKey = String(user.id);
   if (locks.has(lockKey)) {
-    return reply({ content: "🌙 A Yukina já está registrando seu trabalho. Aguarde um instante e tente novamente.", ephemeral: true });
+    return reply({ content: "🌙 A Yukina já está registrando seu trabalho. Aguarde um instante e tente novamente.", privateReply: true });
   }
 
   locks.add(lockKey);
@@ -100,7 +100,7 @@ async function runWork({ guildId, user, reply, client }) {
       const availableAt = Math.ceil((lastWorkAt + COOLDOWN_MS) / 1000);
       return reply({
         content: "🫧 Você já cumpriu seu turno — a Yukina recomenda uma pausa aconchegante. Você poderá trabalhar novamente <t:" + availableAt + ":R>.",
-        ephemeral: true,
+        privateReply: true,
       });
     }
 
@@ -136,7 +136,7 @@ async function runWork({ guildId, user, reply, client }) {
     console.error("[Yukina /work] Falha ao registrar trabalho:", error);
     return reply({
       content: "🌙 Os registros do reino não responderam desta vez. Tente novamente em instantes.",
-      ephemeral: true,
+      privateReply: true,
     });
   } finally {
     locks.delete(lockKey);
@@ -156,9 +156,9 @@ module.exports = {
       guildId: interaction.guildId,
       user: interaction.user,
       client: interaction.client,
-      reply: (payload) => interaction.reply({
+      reply: ({ privateReply, ...payload }) => interaction.reply({
         ...payload,
-        ...(payload.ephemeral ? { flags: MessageFlags.Ephemeral } : {}),
+        ...(privateReply ? { flags: MessageFlags.Ephemeral } : {}),
       }),
     });
   },
@@ -169,7 +169,7 @@ module.exports = {
       user: message.author,
       client: message.client,
       reply: (payload) => {
-        if (payload.ephemeral) return message.reply(payload.content);
+        if (payload.privateReply) return message.reply(payload.content);
         return message.channel.send({
           ...payload,
           reply: { messageReference: message.id, failIfNotExists: false },
