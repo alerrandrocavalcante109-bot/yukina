@@ -30,6 +30,17 @@ const $=id=>document.getElementById(id);let servers=[],selectedCategory="";
 const categories=["Anime e Mangá","Jogos","Comunidades","Amizade","Música","Programação","Tecnologia","RPG","Estudos","Entretenimento","Arte","Economia","Outros"];
 function categoryButtons(){const nav=$('categories');nav.replaceChildren();for(const c of ["",...categories]){const b=document.createElement("button");b.type="button";b.className="category-btn";b.textContent=c||"Todas as categorias";b.setAttribute("aria-pressed",String(c===selectedCategory));b.addEventListener("click",()=>{selectedCategory=c;categoryButtons();render()});nav.append(b)}}
 categoryButtons();
+function highResolutionBanner(src){
+  if(!src)return null;
+  try{
+    const url=new URL(src);
+    if((url.hostname==='cdn.discordapp.com'||url.hostname==='media.discordapp.net') && url.pathname.startsWith('/banners/')){
+      url.searchParams.set('size','4096');
+      return url.toString();
+    }
+  }catch{}
+  return src;
+}
 function render(){const q=$('search').value.toLocaleLowerCase(),cat=selectedCategory;
 let list=servers.filter(s=>(!cat||s.category===cat)&&[s.name,s.description,s.category].join(' ').toLocaleLowerCase().includes(q));
 list.sort((a,b)=>b.bumps-a.bumps||b.lastBumpAt-a.lastBumpAt);
@@ -37,7 +48,7 @@ $('grid').replaceChildren();$('status').textContent=list.length+' servidor(es) e
 for(const s of list){const card=document.createElement('article');card.className='card';
 const head=document.createElement('div');head.className='card-head';
 const body=document.createElement('div');body.className='card-body';
-const cover=s.banner || s.icon;
+const cover=highResolutionBanner(s.banner) || s.icon;
 function addCover(src, banner){
   const img=document.createElement('img');img.className='card-cover';img.alt='';img.loading='eager';
   head.classList.add(banner?'has-banner':'cover-only');
