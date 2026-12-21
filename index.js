@@ -996,7 +996,7 @@ async function panelApi(req, res, url) {
     res.setHeader("Cache-Control", "no-store");
     return sendJson(res, 200, { ok: true, siteKey: String(process.env.TURNSTILE_SITE_KEY || "").trim() });
   }
-  if (await require("./systems/bump-directory")(req, res, url)) return;
+  if (await require("./systems/bump-directory")(req, res, url, client)) return;
   if (url.pathname === "/api/health" || url.pathname === "/") return sendJson(res, 200, { ok: true, service: "Yukina Bot", api: true });
   if (url.pathname === "/api/daily/status" || url.pathname === "/api/daily/claim") {
     const isClaim = url.pathname === "/api/daily/claim";
