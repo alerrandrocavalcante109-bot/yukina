@@ -11,7 +11,7 @@ async function database() {
   }
   return connection;
 }
-module.exports = async function directory(req,res,url) {
+module.exports = async function directory(req,res,url,client) {
   const p=url.pathname;
   if (p!=="/divulgacao" && p!=="/divulgacao.html" && !p.startsWith("/api/bump/")) return false;
   const json=(status,data)=>{res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});res.end(JSON.stringify(data));return true};
@@ -24,7 +24,7 @@ module.exports = async function directory(req,res,url) {
     const db=await database(), servers=db.collection("bump_servers");
     if(p==="/api/bump/servers") {
       const docs=await servers.find({enabled:true},{projection:{name:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).toArray();
-      return json(200,{ok:true,servers:docs.map(s=>({id:String(s._id),name:s.name,description:s.description,category:s.category,bumps:Number(s.bumps)||0,lastBumpAt:new Date(s.lastBumpAt||0).getTime(),createdAt:new Date(s.createdAt||0).getTime()}))});
+      return json(200,{ok:true,servers:docs.map(s=>({id:String(s._id),icon:client?.guilds?.cache?.get(String(s._id))?.iconURL({size:256}) || null,name:s.name,description:s.description,category:s.category,bumps:Number(s.bumps)||0,lastBumpAt:new Date(s.lastBumpAt||0).getTime(),createdAt:new Date(s.createdAt||0).getTime()}))});
     }
     const match=p.match(/^\/api\/bump\/join\/(\d{15,22})$/);
     if(match) {
