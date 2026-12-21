@@ -253,3 +253,13 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação estática: compilação dos quatro arquivos JavaScript via parser `new Function`, e carregamento dos dois catálogos: 25 idiomas, 13 chaves cada, nenhuma chave ausente. Não executados testes de runtime, MongoDB, Discord ou deploy.
 - Pendências gerais permanecem: inventariar todos os comandos/fluxos, traduzir e integrar os comandos restantes, revisar metadados/descrições Slash localizadas e validar integrações. Não considerar a internacionalização concluída.
 - Commit: afbc12913f18f3ed41923a80ef8d2fe971651a69.
+
+
+
+## Tradução por menu de contexto (21/12/2026)
+- Consultados o acompanhamento e os arquivos atuais de `commands/traduzir-mensagem.js`, `systems/translator.js`, `systems/idioma/index.js` e os catálogos existentes antes da edição.
+- Criado `systems/idioma/locales/traduzir-mensagem.js` com 25 entradas manuais para os textos do embed (autor, rótulos, créditos e rodapé) e erros de texto vazio, limite, idioma não suportado, créditos insuficientes e falha.
+- Integrado o comando de contexto para consultar o idioma individual; o motor reutiliza o catálogo no embed e nas mensagens de erro. O serviço de tradução já existente, detecção de idioma de origem, cobrança/devolução de créditos e destino em português foram mantidos sem alteração.
+- Pendências: nome do menu de contexto `Traduzir para português` continua estático por ser metadado do comando; revisar compatibilidade com o registro de comandos e cobertura de exceções não previstas. O recurso externo de tradução não foi alterado nem criado.
+- Validação: revisão estática dos imports, nomes de chaves e placeholders. Não foi possível executar `node --check`, testes automatizados, runtime no Discord ou deploy Render nesta execução.
+- Commits: `ceae517`, `c2524d9` e `500c18b`.
