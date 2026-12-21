@@ -20,8 +20,8 @@ async function mediaFor(s, client) {
   if (!guild && client?.guilds?.fetch) {
     try { guild = await client.guilds.fetch(id); } catch {}
   }
-  let icon = guild?.iconURL({size:256}) || null;
-  let banner = guild?.bannerURL({size:1024}) || null;
+  let icon = guild?.iconURL({size:256}) || s.icon || null;
+  let banner = guild?.bannerURL({size:1024}) || s.banner || null;
   if ((!icon || !banner) && client?.fetchInvite && s.invite) {
     try {
       const invite = await client.fetchInvite(s.invite);
@@ -47,7 +47,7 @@ module.exports = async function directory(req,res,url,client) {
     }
     const db=await database(), servers=db.collection("bump_servers");
     if(p==="/api/bump/servers") {
-      const docs=await servers.find({enabled:true},{projection:{name:1,invite:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).toArray();
+      const docs=await servers.find({enabled:true},{projection:{name:1,invite:1,icon:1,banner:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).toArray();
       const cards = await Promise.all(docs.map(async s => ({id:String(s._id),...await mediaFor(s, client),name:s.name,description:String(s.description ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim(),category:s.category,bumps:Number(s.bumps)||0,lastBumpAt:new Date(s.lastBumpAt||0).getTime(),createdAt:new Date(s.createdAt||0).getTime()})));
       return json(200,{ok:true,servers:cards});
     }
