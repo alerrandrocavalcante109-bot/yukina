@@ -4,6 +4,7 @@
 .categories{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}.category-btn{background:#21152f;color:#eadbf4;border:1px solid #74558a;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}.category-btn:hover{border-color:#f4a5db}.category-btn[aria-pressed="true"]{background:linear-gradient(110deg,#f58bc9,#ad90f1);color:#21132b;border-color:transparent;font-weight:700}.category-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .server-icon{width:100%;height:160px;object-fit:cover;object-position:center;border-radius:12px;background:#382449;display:block}.card{align-items:stretch}.card p{overflow-wrap:anywhere}.icon-fallback{display:grid;place-items:center;font-size:28px;color:#f4b5e3}
 .card{padding:0;overflow:hidden;gap:0}.card-head{position:relative;height:190px;background:#382449;display:flex;justify-content:center;align-items:center;isolation:isolate}.card-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}.card-head.has-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(33,21,47,.65));z-index:-1}.card-head .server-icon{width:96px;height:96px;border:4px solid #21152f;border-radius:50%;box-shadow:0 3px 14px #100a1b99;position:relative;top:12px;object-fit:cover}.card-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}.card-head.cover-only .card-cover{z-index:0}.card-head.cover-only::after{display:none}
+.card-head{height:180px;overflow:hidden;align-items:flex-end;padding-bottom:12px}.card-head .card-cover{z-index:0;object-fit:cover;object-position:center}.card-head.has-banner::after{z-index:1;pointer-events:none}.card-head .server-icon{z-index:2;top:auto;flex-shrink:0;width:100px;height:100px}.card-head .icon-fallback{display:grid}.card-head.cover-only{padding-bottom:0}.card-head.cover-only .card-cover{z-index:0}.card-head:not(.has-banner):not(.cover-only){background:linear-gradient(135deg,#55305e,#302147)}
 </style></head><body><main><header><strong>🌸 Yukina · Diretório</strong><a href="https://discord.gg/9e5uFSAnU">Comunidade</a></header>
 <h1>Divulgação de servidores</h1><p>Encontre novas comunidades no Discord. Descubra servidores impulsionados pelos membros com o Bump da Yukina.</p>
 <div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"></div>
@@ -24,9 +25,19 @@ for(const s of list){const card=document.createElement('article');card.className
 const head=document.createElement('div');head.className='card-head';
 const body=document.createElement('div');body.className='card-body';
 const cover=s.banner || s.icon;
-if(cover){const img=document.createElement('img');img.className='card-cover';img.alt='';img.loading='lazy';img.src=cover;head.append(img);head.classList.add(s.banner?'has-banner':'cover-only');img.addEventListener('error',()=>{img.remove();head.classList.remove('has-banner','cover-only');if(s.banner&&s.icon){const fallback=document.createElement('img');fallback.className='card-cover';fallback.alt='';fallback.src=s.icon;head.append(fallback);head.classList.add('cover-only')}},{once:true})}
-if(s.banner&&s.icon){const icon=document.createElement('img');icon.className='server-icon';icon.src=s.icon;icon.alt='Ícone de '+s.name;icon.loading='lazy';icon.addEventListener('error',()=>icon.remove(),{once:true});head.append(icon)}
+function addCover(src, banner){
+  const img=document.createElement('img');img.className='card-cover';img.alt='';img.loading='lazy';
+  head.classList.add(banner?'has-banner':'cover-only');
+  img.addEventListener('error',()=>{img.remove();head.classList.remove('has-banner','cover-only');if(banner&&s.icon) addCover(s.icon,false)},{once:true});
+  img.src=src;head.prepend(img);
+}
+if(cover) addCover(cover,!!s.banner);
+if(s.banner&&s.icon){
+  const icon=document.createElement('img');icon.className='server-icon';icon.alt='Ícone de '+s.name;icon.loading='lazy';
+  icon.addEventListener('error',()=>icon.remove(),{once:true});icon.src=s.icon;head.append(icon);
+}
 if(!cover){const fallback=document.createElement('div');fallback.className='server-icon icon-fallback';fallback.textContent='🌸';head.append(fallback)}
+
 card.append(head,body);
 for(const [tag,cls,txt] of [['span','tag',s.category],['h2','',s.name],['p','',s.description],['div','stats','🌸 '+s.bumps+' bumps']]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
 const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);$('grid').append(card)}
