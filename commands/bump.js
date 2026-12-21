@@ -19,7 +19,7 @@ const day = () => new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo"
 const data = new SlashCommandBuilder().setName("bump").setDescription("Divulgue seu servidor na Yukina").setDMPermission(false)
  .addSubcommand(s => s.setName("divulgar").setDescription("Impulsione o servidor"))
  .addSubcommand(s => s.setName("configurar").setDescription("Configure a divulgação (administrador)")
-   .addStringOption(o => o.setName("descricao").setDescription("Descrição do servidor").setRequired(true).setMaxLength(500))
+   .addStringOption(o => o.setName("descricao").setDescription("Descrição do servidor").setRequired(true).setMaxLength(249))
    .addStringOption(o => o.setName("categoria").setDescription("Categoria").setRequired(true).addChoices(...categories.map(c=>({name:c,value:c}))))
    .addStringOption(o => o.setName("convite").setDescription("Link de convite do Discord").setRequired(true).setMaxLength(100)))
  .addSubcommand(s => s.setName("perfil").setDescription("Veja o perfil de divulgação"))
@@ -41,11 +41,12 @@ async function run(ctx) {
   const history = database.collection("bump_history");
   const guildId = String(guild.id);
   if (sub === "configurar") {
+    if (!options.descricao || Array.from(options.descricao.trim()).length > 249) return reply('A descrição deve ter menos de 250 caracteres.', true);
     const code = invite(options.convite);
     if (!code) return reply("Informe um convite válido do Discord.", true);
     const inv = await client.fetchInvite(code).catch(()=>null);
     if (!inv || inv.guild?.id !== guildId) return reply("O convite precisa pertencer a este servidor e estar válido.", true);
-    await servers.updateOne({_id:guildId}, {$set:{guildId, name:guild.name, description:options.descricao, category:options.categoria, invite:"https://discord.gg/"+code, enabled:true, updatedAt:new Date()}, $setOnInsert:{bumps:0,nextAt:0,createdAt:new Date()}}, {upsert:true});
+    await servers.updateOne({_id:guildId}, {$set:{guildId, name:guild.name, description:options.descricao.trim(), category:options.categoria, invite:"https://discord.gg/"+code, enabled:true, updatedAt:new Date()}, $setOnInsert:{bumps:0,nextAt:0,createdAt:new Date()}}, {upsert:true});
     return reply("🌸 Divulgação configurada! Use /bump divulgar.", true);
   }
   if (sub === "ranking") {
@@ -98,7 +99,7 @@ module.exports = {data, aliases:["bump","impulsionar","divulgar"],
   const sub=(args[0]||"divulgar").toLowerCase();
   const options={};
   if(sub==="configurar") { const parts=args.slice(1).join(" ").split("|").map(s=>s.trim()); [options.descricao,options.categoria,options.convite]=parts;
-    if(!options.descricao||options.descricao.length>500||!categories.includes(options.categoria)||!options.convite) return m.reply("Use: Ybump configurar descrição | categoria | convite"); }
+    if(!options.descricao||options.descricao.length>249||!categories.includes(options.categoria)||!options.convite) return m.reply("Use: Ybump configurar descrição | categoria | convite"); }
   return safe({guild:m.guild,user:m.author,member:m.member,client:m.client,sub,options,reply:p=>m.reply(p)});
  }
 };
