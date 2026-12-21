@@ -271,3 +271,5 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Preservados IDs, regras de confirmação, prazos e transação. Ainda NÃO concluído: diversas mensagens de validação, erros, saldo, confirmação, expiração e resultado continuam em inglês por fallback nos idiomas sem tradução dedicada. Auditar também metadados do Slash e idioma da expiração após reinício.
 - Validação estática por revisão de referências; sintaxe automatizada, runtime Discord e deploy Render não executados nesta etapa.
 - Commits: a8c0d2e, 3b4332b, 9bb9da7.
+
+- Correção adicional: inicialização do catálogo en-US antes de Object.assign (commit 310a543). Catálogo executado isoladamente no ambiente de validação: 25 idiomas carregados e interpolação de botão de-DE verificada. Sintaxe de commands/pay.js e locales/pay.js compilada com Function; não equivale a teste do bot. Pay continua pendente de tradução integral.
