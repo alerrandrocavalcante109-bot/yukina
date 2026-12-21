@@ -11,6 +11,30 @@ async function database() {
   }
   return connection;
 }
+const mediaCache = new Map();
+async function mediaFor(s, client) {
+  const id = String(s._id);
+  const cached = mediaCache.get(id);
+  if (cached && Date.now() - cached.at < 300000) return cached.value;
+  let guild = client?.guilds?.cache?.get(id);
+  if (!guild && client?.guilds?.fetch) {
+    try { guild = await client.guilds.fetch(id); } catch {}
+  }
+  let icon = guild?.iconURL({size:256}) || null;
+  let banner = guild?.bannerURL({size:1024}) || null;
+  if ((!icon || !banner) && client?.fetchInvite && s.invite) {
+    try {
+      const invite = await client.fetchInvite(s.invite);
+      if (invite.guild?.id === id) {
+        icon ||= invite.guild.iconURL?.({size:256}) || null;
+        banner ||= invite.guild.bannerURL?.({size:1024}) || null;
+      }
+    } catch {}
+  }
+  const value = {icon, banner};
+  if (icon || banner) mediaCache.set(id, {at:Date.now(), value});
+  return value;
+}
 module.exports = async function directory(req,res,url,client) {
   const p=url.pathname;
   if (p!=="/divulgacao" && p!=="/divulgacao.html" && !p.startsWith("/api/bump/")) return false;
@@ -23,8 +47,9 @@ module.exports = async function directory(req,res,url,client) {
     }
     const db=await database(), servers=db.collection("bump_servers");
     if(p==="/api/bump/servers") {
-      const docs=await servers.find({enabled:true},{projection:{name:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).toArray();
-      return json(200,{ok:true,servers:docs.map(s=>({id:String(s._id),icon:client?.guilds?.cache?.get(String(s._id))?.iconURL({size:256}) || null,banner:client?.guilds?.cache?.get(String(s._id))?.bannerURL({size:1024}) || null,name:s.name,description:String(s.description ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim(),category:s.category,bumps:Number(s.bumps)||0,lastBumpAt:new Date(s.lastBumpAt||0).getTime(),createdAt:new Date(s.createdAt||0).getTime()}))});
+      const docs=await servers.find({enabled:true},{projection:{name:1,invite:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).toArray();
+      const cards = await Promise.all(docs.map(async s => ({id:String(s._id),...await mediaFor(s, client),name:s.name,description:String(s.description ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim(),category:s.category,bumps:Number(s.bumps)||0,lastBumpAt:new Date(s.lastBumpAt||0).getTime(),createdAt:new Date(s.createdAt||0).getTime()})));
+      return json(200,{ok:true,servers:cards});
     }
     const match=p.match(/^\/api\/bump\/join\/(\d{15,22})$/);
     if(match) {
