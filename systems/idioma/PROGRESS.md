@@ -263,3 +263,11 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Pendências: nome do menu de contexto `Traduzir para português` continua estático por ser metadado do comando; revisar compatibilidade com o registro de comandos e cobertura de exceções não previstas. O recurso externo de tradução não foi alterado nem criado.
 - Validação: revisão estática dos imports, nomes de chaves e placeholders. Não foi possível executar `node --check`, testes automatizados, runtime no Discord ou deploy Render nesta execução.
 - Commits: `ceae517`, `c2524d9` e `500c18b`.
+
+
+## Continuidade de pay — 21/12/2026
+- Consultados o acompanhamento, commands/pay.js, o catálogo pay e a infraestrutura de idioma na main.
+- Localizados os textos fixos da proposta e da recusa; corrigida a expressão de interpolação de variáveis no catálogo. Traduções manuais desses três textos nos 25 idiomas; botões e mensagem de sucesso ampliados nos demais idiomas.
+- Preservados IDs, regras de confirmação, prazos e transação. Ainda NÃO concluído: diversas mensagens de validação, erros, saldo, confirmação, expiração e resultado continuam em inglês por fallback nos idiomas sem tradução dedicada. Auditar também metadados do Slash e idioma da expiração após reinício.
+- Validação estática por revisão de referências; sintaxe automatizada, runtime Discord e deploy Render não executados nesta etapa.
+- Commits: a8c0d2e, 3b4332b, 9bb9da7.
