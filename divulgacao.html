@@ -8,6 +8,7 @@
 <nav id="categories" class="categories" aria-label="Filtrar por categoria"></nav>
 <div id="status" role="status">Carregando servidores...</div><section class="grid" id="grid"></section><footer>Para divulgar seu servidor, configure /bump no Discord.</footer></main>
 <script>
+const API='https://yukina-jspa.onrender.com';
 const $=id=>document.getElementById(id);let servers=[],selectedCategory="";
 const categories=["Anime e Mangá","Jogos","Comunidades","Amizade","Música","Programação","Tecnologia","RPG","Estudos","Entretenimento","Arte","Economia","Outros"];
 function categoryButtons(){const nav=$('categories');nav.replaceChildren();for(const c of ["",...categories]){const b=document.createElement("button");b.type="button";b.className="category-btn";b.textContent=c||"Todas as categorias";b.setAttribute("aria-pressed",String(c===selectedCategory));b.addEventListener("click",()=>{selectedCategory=c;categoryButtons();render()});nav.append(b)}}
@@ -18,8 +19,8 @@ list.sort((a,b)=>b.bumps-a.bumps||b.lastBumpAt-a.lastBumpAt);
 $('grid').replaceChildren();$('status').textContent=list.length+' servidor(es) encontrado(s).';
 for(const s of list){const card=document.createElement('article');card.className='card';
 for(const [tag,cls,txt] of [['span','tag',s.category],['h2','',s.name],['p','',s.description],['div','stats','🌸 '+s.bumps+' bumps']]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;card.append(el)}
-const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href='/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';card.append(a);$('grid').append(card)}
+const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';card.append(a);$('grid').append(card)}
 }
 $('search').addEventListener('input',render);
-fetch('/api/bump/servers').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{servers=d.servers;render()}).catch(()=>{$('status').textContent='Não foi possível carregar os servidores. Tente novamente mais tarde.'});
+fetch(API+'/api/bump/servers').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{servers=d.servers;render()}).catch(()=>{$('status').textContent='Não foi possível carregar os servidores. Tente novamente mais tarde.'});
 </script></body></html>
