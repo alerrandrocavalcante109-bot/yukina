@@ -195,6 +195,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
         senderId: String(sender.id),
         recipientId: String(recipient.id),
         amount,
+        language,
         batchSize: validRecipients.length,
         batchIndex: index + 1,
         acceptedBy: autoAccept ? [String(sender.id)] : [],
@@ -255,20 +256,21 @@ async function handleButton(interaction) {
     if (String(interaction.guildId) !== String(proposal.guildId)) {
       return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "wrongGuild"), flags: MessageFlags.Ephemeral });
     }
+    const language = proposal.language || await getUserLanguage(proposal.senderId);
     const userId = String(interaction.user.id);
     if (userId !== proposal.senderId && userId !== proposal.recipientId) {
       return interaction.followUp({
-        content: localized(await getUserLanguage(interaction.user.id), "notParticipant", { user: "<@"+userId+">", sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
+        content: localized(language, "notParticipant", { user: "<@"+userId+">", sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
         flags: MessageFlags.Ephemeral,
         allowedMentions: { users: [userId, proposal.senderId, proposal.recipientId], parse: [] },
       });
     }
     if (proposal.status !== "pending") {
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "proposalClosed"), flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(language, "proposalClosed"), flags: MessageFlags.Ephemeral });
     }
     if (new Date(proposal.expiresAt).getTime() <= Date.now()) {
-      await expireProposal(interaction.client, proposalId);
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "proposalExpired"), flags: MessageFlags.Ephemeral });
+      await expireProposal(interaction.client, proposalId, language);
+      return interaction.followUp({ content: localized(language, "proposalExpired"), flags: MessageFlags.Ephemeral });
     }
 
     if (action === "refuse") {
@@ -277,11 +279,11 @@ async function handleButton(interaction) {
         { $set: { status: "cancelled", closedAt: new Date(), refusedBy: userId } }
       );
       if (!cancelled.modifiedCount) {
-        return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "alreadyAnswered"), flags: MessageFlags.Ephemeral });
+        return interaction.followUp({ content: localized(language, "alreadyAnswered"), flags: MessageFlags.Ephemeral });
       }
       proposal = await proposalCollection.findOne({ id: proposalId });
       await interaction.message.edit({
-        content: localized(await getUserLanguage(interaction.user.id), "proposalRefused"),
+        content: localized(language, "proposalRefused"),
         components: [],
         allowedMentions: { parse: [] },
       });
@@ -302,19 +304,19 @@ async function handleButton(interaction) {
     proposal = await proposalCollection.findOne({ id: proposalId });
     if (!proposal) return;
     if (!changed.modifiedCount) {
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "alreadyAnsweredOpen"), flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(language, "alreadyAnsweredOpen"), flags: MessageFlags.Ephemeral });
     }
 
     if (proposal.acceptedBy.length < 2) {
       await interaction.message.edit({
-        content: proposalText(proposal, await getUserLanguage(interaction.user.id)),
-        components: buildRows(proposal, false, false, false, await getUserLanguage(interaction.user.id)),
+        content: proposalText(proposal, language),
+        components: buildRows(proposal, false, false, false, language),
         allowedMentions: { parse: [] },
       });
       return interaction.followUp({
         content: wasAccepted
-          ? localized(await getUserLanguage(interaction.user.id), "acceptanceRemoved")
-          : localized(await getUserLanguage(interaction.user.id), "acceptanceRegistered"),
+          ? localized(language, "acceptanceRemoved")
+          : localized(language, "acceptanceRegistered"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -329,7 +331,7 @@ async function handleButton(interaction) {
       { $set: { status: "processing", processingAt: new Date() } }
     );
     if (!claim.modifiedCount) {
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "processing"), flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(language, "processing"), flags: MessageFlags.Ephemeral });
     }
 
     const session = mongoClient.startSession();
@@ -376,13 +378,13 @@ async function handleButton(interaction) {
       );
       await interaction.message.edit({
         content: transferError.code === "INSUFFICIENT_BALANCE"
-          ? localized(await getUserLanguage(interaction.user.id), "transferInsufficient", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" })
-          : localized(await getUserLanguage(interaction.user.id), "transferFailed", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
+          ? localized(language, "transferInsufficient", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" })
+          : localized(language, "transferFailed", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
         components: [],
         allowedMentions: { parse: [] },
       }).catch(() => {});
       return interaction.followUp({
-        content: localized(await getUserLanguage(interaction.user.id), "transferFailedEphemeral"),
+        content: localized(language, "transferFailedEphemeral"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -411,23 +413,23 @@ async function handleButton(interaction) {
       { $set: { status: "completed", completedAt: new Date() } }
     );
     await interaction.message.edit({
-      content: proposalText(proposal, await getUserLanguage(interaction.user.id)),
-      components: buildRows(proposal, true, true, false, await getUserLanguage(interaction.user.id)),
+      content: proposalText(proposal, language),
+      components: buildRows(proposal, true, true, false, language),
       allowedMentions: { parse: [] },
     }).catch(error => console.warn("[Yukina Pay] Transferência concluída, mas não consegui editar a proposta:", error.message));
     await interaction.channel.send({
       content: [
-        localized(await getUserLanguage(interaction.user.id), "transactionCompleted"),
+        localized(language, "transactionCompleted"),
         "",
-        localized(await getUserLanguage(interaction.user.id), "transactionLine", { sender: "<@"+proposal.senderId+">", amount: format(proposal.amount, await getUserLanguage(interaction.user.id)), recipient: "<@"+proposal.recipientId+">" }),
+        localized(language, "transactionLine", { sender: "<@"+proposal.senderId+">", amount: format(proposal.amount, language), recipient: "<@"+proposal.recipientId+">" }),
         "",
-        localized(await getUserLanguage(interaction.user.id), "balanceLine", { user: "<@"+proposal.senderId+">", balance: format(senderBalance, await getUserLanguage(interaction.user.id)), rank: senderRank }),
-        localized(await getUserLanguage(interaction.user.id), "balanceLine", { user: "<@"+proposal.recipientId+">", balance: format(recipientBalance, await getUserLanguage(interaction.user.id)), rank: recipientRank }),
+        localized(language, "balanceLine", { user: "<@"+proposal.senderId+">", balance: format(senderBalance, language), rank: senderRank }),
+        localized(language, "balanceLine", { user: "<@"+proposal.recipientId+">", balance: format(recipientBalance, language), rank: recipientRank }),
       ].join("\n"),
       allowedMentions: { users: [proposal.senderId, proposal.recipientId], parse: [] },
     }).catch(() => {});
     return interaction.followUp({
-      content: localized(await getUserLanguage(interaction.user.id), "transferSuccess"),
+      content: localized(language, "transferSuccess"),
       flags: MessageFlags.Ephemeral,
     });
   } catch (error) {
