@@ -207,6 +207,195 @@ Object.assign(overrides["pt-BR"], {
  processFailed:"🌙 Não consegui processar esta proposta agora. Tente novamente em breve."
 });
 
+
+const publicRows={
+  "es-ES": [
+    "**⏳ •** ¡Tienen hasta **{timestamp}** para aceptar!",
+    "**⚠️ •** Envía Kizunas solo a personas de confianza. Comprueba el destinatario y el importe. No aceptes propuestas sospechosas. Una vez confirmada, Yukina no puede deshacer la transacción.",
+    "**🌸 •** No me responsabilizo de acuerdos privados entre miembros.",
+    "🌸 **Transacción completada**",
+    "・<:1000008462:1572808081027637319> {sender} transfirió **{amount}** a {recipient}.",
+    "💴 **Saldo de {user}:** {balance} KZ · puesto #{rank}"
+  ],
+  "fr-FR": [
+    "**⏳ •** Vous avez jusqu’à **{timestamp}** pour accepter !",
+    "**⚠️ •** Envoyez des Kizunas uniquement à des personnes de confiance. Vérifiez le destinataire et le montant. Refusez les propositions suspectes. Une fois confirmée, Yukina ne peut pas annuler la transaction.",
+    "**🌸 •** Je ne suis pas responsable des accords privés entre membres.",
+    "🌸 **Transaction terminée**",
+    "・<:1000008462:1572808081027637319> {sender} a transféré **{amount}** à {recipient}.",
+    "💴 **Solde de {user} :** {balance} KZ · rang #{rank}"
+  ],
+  "ja-JP": [
+    "**⏳ •** 承認期限は **{timestamp}** です！",
+    "**⚠️ •** 信頼できる人にのみキズナを送ってください。宛先と金額を確認し、不審な提案は承認しないでください。確定後はYukinaによる取り消しはできません。",
+    "**🌸 •** メンバー間の個人的な約束には責任を負いません。",
+    "🌸 **取引完了**",
+    "・<:1000008462:1572808081027637319> {sender} が {recipient} に **{amount}** を送金しました。",
+    "💴 **{user} の残高:** {balance} KZ · 順位 #{rank}"
+  ],
+  "de-DE": [
+    "**⏳ •** Ihr habt bis **{timestamp}** Zeit zur Bestätigung!",
+    "**⚠️ •** Sende Kizunas nur an vertrauenswürdige Personen. Prüfe Empfänger und Betrag. Lehne verdächtige Angebote ab. Nach Bestätigung kann Yukina die Transaktion nicht rückgängig machen.",
+    "**🌸 •** Ich bin nicht für private Vereinbarungen zwischen Mitgliedern verantwortlich.",
+    "🌸 **Transaktion abgeschlossen**",
+    "・<:1000008462:1572808081027637319> {sender} hat **{amount}** an {recipient} übertragen.",
+    "💴 **Guthaben von {user}:** {balance} KZ · Rang #{rank}"
+  ],
+  "it-IT": [
+    "**⏳ •** Avete tempo fino a **{timestamp}** per accettare!",
+    "**⚠️ •** Invia Kizunas solo a persone fidate. Controlla destinatario e importo. Non accettare proposte sospette. Dopo la conferma Yukina non può annullare la transazione.",
+    "**🌸 •** Non sono responsabile degli accordi privati tra membri.",
+    "🌸 **Transazione completata**",
+    "・<:1000008462:1572808081027637319> {sender} ha trasferito **{amount}** a {recipient}.",
+    "💴 **Saldo di {user}:** {balance} KZ · posizione #{rank}"
+  ],
+  "ko-KR": [
+    "**⏳ •** **{timestamp}**까지 수락해야 합니다!",
+    "**⚠️ •** 신뢰하는 사람에게만 키즈나를 보내세요. 받는 사람과 금액을 확인하고 의심스러운 제안은 수락하지 마세요. 확정 후 Yukina는 거래를 취소할 수 없습니다.",
+    "**🌸 •** 회원 간 개인적인 약속에 대해 책임지지 않습니다.",
+    "🌸 **거래 완료**",
+    "・<:1000008462:1572808081027637319> {sender} 님이 {recipient} 님에게 **{amount}**을 송금했습니다.",
+    "💴 **{user} 잔액:** {balance} KZ · 순위 #{rank}"
+  ],
+  "zh-CN": [
+    "**⏳ •** 请在 **{timestamp}** 前接受！",
+    "**⚠️ •** 只向信任的人发送绊币。请核对收款人和金额，不要接受可疑提议。确认后 Yukina 无法撤销交易。",
+    "**🌸 •** 我不对成员之间的私人约定负责。",
+    "🌸 **交易完成**",
+    "・<:1000008462:1572808081027637319> {sender} 向 {recipient} 转账 **{amount}**。",
+    "💴 **{user} 的余额：** {balance} KZ · 排名 #{rank}"
+  ],
+  "zh-TW": [
+    "**⏳ •** 請在 **{timestamp}** 前接受！",
+    "**⚠️ •** 只向信任的人傳送羈絆幣。請核對收款人和金額，不要接受可疑提議。確認後 Yukina 無法撤銷交易。",
+    "**🌸 •** 我不對成員之間的私人約定負責。",
+    "🌸 **交易完成**",
+    "・<:1000008462:1572808081027637319> {sender} 向 {recipient} 轉帳 **{amount}**。",
+    "💴 **{user} 的餘額：** {balance} KZ · 排名 #{rank}"
+  ],
+  "ru-RU": [
+    "**⏳ •** Принять можно до **{timestamp}**!",
+    "**⚠️ •** Отправляйте кидзуны только тем, кому доверяете. Проверьте получателя и сумму. Не принимайте подозрительные предложения. После подтверждения Yukina не сможет отменить перевод.",
+    "**🌸 •** Я не отвечаю за личные договорённости участников.",
+    "🌸 **Транзакция завершена**",
+    "・<:1000008462:1572808081027637319> {sender} перевёл(а) **{amount}** пользователю {recipient}.",
+    "💴 **Баланс {user}:** {balance} KZ · ранг #{rank}"
+  ],
+  "ar-SA": [
+    "**⏳ •** لديكما حتى **{timestamp}** للقبول!",
+    "**⚠️ •** أرسل الكيزونا لأشخاص تثق بهم فقط. تحقق من المستلم والمبلغ ولا تقبل العروض المشبوهة. بعد التأكيد لا تستطيع Yukina إلغاء المعاملة.",
+    "**🌸 •** لست مسؤولاً عن الاتفاقات الخاصة بين الأعضاء.",
+    "🌸 **اكتملت المعاملة**",
+    "・<:1000008462:1572808081027637319> حوّل {sender} مبلغ **{amount}** إلى {recipient}.",
+    "💴 **رصيد {user}:** {balance} KZ · الترتيب #{rank}"
+  ],
+  "hi-IN": [
+    "**⏳ •** स्वीकार करने के लिए **{timestamp}** तक का समय है!",
+    "**⚠️ •** केवल भरोसेमंद लोगों को किज़ुना भेजें। प्राप्तकर्ता और राशि जाँचें। संदिग्ध प्रस्ताव स्वीकार न करें। पुष्टि के बाद Yukina लेनदेन वापस नहीं कर सकती।",
+    "**🌸 •** सदस्यों के निजी समझौतों के लिए मैं ज़िम्मेदार नहीं हूँ।",
+    "🌸 **लेनदेन पूरा**",
+    "・<:1000008462:1572808081027637319> {sender} ने {recipient} को **{amount}** भेजे।",
+    "💴 **{user} का बैलेंस:** {balance} KZ · रैंक #{rank}"
+  ],
+  "bn-IN": [
+    "**⏳ •** গ্রহণের সময়সীমা **{timestamp}**!",
+    "**⚠️ •** শুধু বিশ্বস্ত ব্যক্তিকে কিজুনা পাঠান। প্রাপক ও পরিমাণ যাচাই করুন। সন্দেহজনক প্রস্তাব গ্রহণ করবেন না। নিশ্চিত হলে Yukina লেনদেন ফেরাতে পারবে না।",
+    "**🌸 •** সদস্যদের ব্যক্তিগত চুক্তির জন্য আমি দায়ী নই।",
+    "🌸 **লেনদেন সম্পন্ন**",
+    "・<:1000008462:1572808081027637319> {sender} {recipient}-কে **{amount}** পাঠিয়েছেন।",
+    "💴 **{user}-এর ব্যালেন্স:** {balance} KZ · র‍্যাঙ্ক #{rank}"
+  ],
+  "nl-NL": [
+    "**⏳ •** Accepteer vóór **{timestamp}**!",
+    "**⚠️ •** Stuur Kizunas alleen naar vertrouwde mensen. Controleer ontvanger en bedrag. Accepteer geen verdachte voorstellen. Na bevestiging kan Yukina de transactie niet terugdraaien.",
+    "**🌸 •** Ik ben niet verantwoordelijk voor privéafspraken tussen leden.",
+    "🌸 **Transactie voltooid**",
+    "・<:1000008462:1572808081027637319> {sender} heeft **{amount}** overgemaakt aan {recipient}.",
+    "💴 **Saldo van {user}:** {balance} KZ · rang #{rank}"
+  ],
+  "pl-PL": [
+    "**⏳ •** Macie czas do **{timestamp}** na akceptację!",
+    "**⚠️ •** Wysyłaj Kizunas tylko zaufanym osobom. Sprawdź odbiorcę i kwotę. Nie przyjmuj podejrzanych propozycji. Po potwierdzeniu Yukina nie może cofnąć transakcji.",
+    "**🌸 •** Nie odpowiadam za prywatne umowy między członkami.",
+    "🌸 **Transakcja zakończona**",
+    "・<:1000008462:1572808081027637319> {sender} przekazał(a) **{amount}** użytkownikowi {recipient}.",
+    "💴 **Saldo {user}:** {balance} KZ · ranga #{rank}"
+  ],
+  "tr-TR": [
+    "**⏳ •** Kabul etmek için son zaman: **{timestamp}**!",
+    "**⚠️ •** Kizunaları yalnızca güvendiğin kişilere gönder. Alıcıyı ve miktarı kontrol et. Şüpheli teklifleri kabul etme. Onaydan sonra Yukina işlemi geri alamaz.",
+    "**🌸 •** Üyeler arasındaki özel anlaşmalardan sorumlu değilim.",
+    "🌸 **İşlem tamamlandı**",
+    "・<:1000008462:1572808081027637319> {sender}, {recipient} kişisine **{amount}** aktardı.",
+    "💴 **{user} bakiyesi:** {balance} KZ · sıra #{rank}"
+  ],
+  "uk-UA": [
+    "**⏳ •** Прийняти можна до **{timestamp}**!",
+    "**⚠️ •** Надсилайте кізуни лише тим, кому довіряєте. Перевірте одержувача й суму. Не приймайте підозрілих пропозицій. Після підтвердження Yukina не зможе скасувати транзакцію.",
+    "**🌸 •** Я не відповідаю за приватні домовленості учасників.",
+    "🌸 **Транзакцію завершено**",
+    "・<:1000008462:1572808081027637319> {sender} переказав(ла) **{amount}** користувачу {recipient}.",
+    "💴 **Баланс {user}:** {balance} KZ · ранг #{rank}"
+  ],
+  "vi-VN": [
+    "**⏳ •** Bạn có đến **{timestamp}** để chấp nhận!",
+    "**⚠️ •** Chỉ gửi Kizuna cho người đáng tin. Kiểm tra người nhận và số tiền. Không chấp nhận đề xuất đáng ngờ. Sau khi xác nhận, Yukina không thể hoàn tác giao dịch.",
+    "**🌸 •** Tôi không chịu trách nhiệm về thỏa thuận riêng giữa các thành viên.",
+    "🌸 **Giao dịch hoàn tất**",
+    "・<:1000008462:1572808081027637319> {sender} đã chuyển **{amount}** cho {recipient}.",
+    "💴 **Số dư của {user}:** {balance} KZ · hạng #{rank}"
+  ],
+  "th-TH": [
+    "**⏳ •** ยอมรับได้ถึง **{timestamp}**!",
+    "**⚠️ •** ส่งคิซึนะให้คนที่ไว้ใจเท่านั้น ตรวจสอบผู้รับและจำนวน อย่ารับข้อเสนอที่น่าสงสัย เมื่อยืนยันแล้ว Yukina ไม่สามารถย้อนธุรกรรมได้",
+    "**🌸 •** ฉันไม่รับผิดชอบข้อตกลงส่วนตัวระหว่างสมาชิก",
+    "🌸 **ธุรกรรมเสร็จสมบูรณ์**",
+    "・<:1000008462:1572808081027637319> {sender} โอน **{amount}** ให้ {recipient}",
+    "💴 **ยอดของ {user}:** {balance} KZ · อันดับ #{rank}"
+  ],
+  "id-ID": [
+    "**⏳ •** Terima sebelum **{timestamp}**!",
+    "**⚠️ •** Kirim Kizuna hanya kepada orang tepercaya. Periksa penerima dan jumlahnya. Jangan terima usulan mencurigakan. Setelah dikonfirmasi, Yukina tidak dapat membatalkan transaksi.",
+    "**🌸 •** Saya tidak bertanggung jawab atas kesepakatan pribadi antaranggota.",
+    "🌸 **Transaksi selesai**",
+    "・<:1000008462:1572808081027637319> {sender} mentransfer **{amount}** kepada {recipient}.",
+    "💴 **Saldo {user}:** {balance} KZ · peringkat #{rank}"
+  ],
+  "ms-MY": [
+    "**⏳ •** Terima sebelum **{timestamp}**!",
+    "**⚠️ •** Hantar Kizuna hanya kepada orang yang dipercayai. Semak penerima dan jumlah. Jangan terima cadangan mencurigakan. Selepas disahkan, Yukina tidak boleh membatalkan transaksi.",
+    "**🌸 •** Saya tidak bertanggungjawab atas perjanjian peribadi antara ahli.",
+    "🌸 **Transaksi selesai**",
+    "・<:1000008462:1572808081027637319> {sender} memindahkan **{amount}** kepada {recipient}.",
+    "💴 **Baki {user}:** {balance} KZ · kedudukan #{rank}"
+  ],
+  "sv-SE": [
+    "**⏳ •** Godkänn senast **{timestamp}**!",
+    "**⚠️ •** Skicka Kizunas endast till personer du litar på. Kontrollera mottagare och belopp. Acceptera inte misstänkta förslag. Efter bekräftelse kan Yukina inte återställa transaktionen.",
+    "**🌸 •** Jag ansvarar inte för privata avtal mellan medlemmar.",
+    "🌸 **Transaktion slutförd**",
+    "・<:1000008462:1572808081027637319> {sender} överförde **{amount}** till {recipient}.",
+    "💴 **Saldo för {user}:** {balance} KZ · rank #{rank}"
+  ],
+  "da-DK": [
+    "**⏳ •** Accepter inden **{timestamp}**!",
+    "**⚠️ •** Send kun Kizunas til personer, du stoler på. Kontrollér modtager og beløb. Accepter ikke mistænkelige forslag. Efter bekræftelse kan Yukina ikke fortryde transaktionen.",
+    "**🌸 •** Jeg er ikke ansvarlig for private aftaler mellem medlemmer.",
+    "🌸 **Transaktion fuldført**",
+    "・<:1000008462:1572808081027637319> {sender} overførte **{amount}** til {recipient}.",
+    "💴 **Saldo for {user}:** {balance} KZ · rang #{rank}"
+  ],
+  "fi-FI": [
+    "**⏳ •** Hyväksy viimeistään **{timestamp}**!",
+    "**⚠️ •** Lähetä Kizunoita vain luotettaville ihmisille. Tarkista vastaanottaja ja summa. Älä hyväksy epäilyttäviä ehdotuksia. Vahvistettua tapahtumaa Yukina ei voi perua.",
+    "**🌸 •** En vastaa jäsenten yksityisistä sopimuksista.",
+    "🌸 **Tapahtuma valmis**",
+    "・<:1000008462:1572808081027637319> {sender} siirsi **{amount}** käyttäjälle {recipient}.",
+    "💴 **Käyttäjän {user} saldo:** {balance} KZ · sijoitus #{rank}"
+  ]
+};
+for (const [lang,[proposalExpire,proposalSafety,proposalDisclaimer,transactionCompleted,transactionLine,balanceLine]] of Object.entries(publicRows)) Object.assign(overrides[lang] ||= {}, {proposalExpire,proposalSafety,proposalDisclaimer,transactionCompleted,transactionLine,balanceLine});
+
 const LOCALES=Object.fromEntries(LANGS.map(l=>[l,{...base,...(overrides[l]||{})}]));
 function getMessage(language,key,vars={}){const t=LOCALES[language]?.[key]||LOCALES["pt-BR"][key]||key;return String(t).replace(/\{([a-zA-Z0-9_]+)\}/g,(_,n)=>Object.prototype.hasOwnProperty.call(vars,n)?String(vars[n]):"");}
 module.exports={LOCALES,getMessage};
