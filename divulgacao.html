@@ -4,7 +4,7 @@
 .categories{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}.category-btn{background:#21152f;color:#eadbf4;border:1px solid #74558a;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}.category-btn:hover{border-color:#f4a5db}.category-btn[aria-pressed="true"]{background:linear-gradient(110deg,#f58bc9,#ad90f1);color:#21132b;border-color:transparent;font-weight:700}.category-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style></head><body><main><header><strong>🌸 Yukina · Diretório</strong><a href="https://discord.gg/9e5uFSAnU">Comunidade</a></header>
 <h1>Divulgação de servidores</h1><p>Encontre novas comunidades no Discord. Descubra servidores impulsionados pelos membros com o Bump da Yukina.</p>
-<div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"><select id="sort" aria-label="Ordenar"><option value="recent">Mais recentes</option><option value="top">Mais bumps</option><option value="new">Mais novos</option></select></div>
+<div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"><select id="sort" aria-label="Ordenar"><option value="top">Mais bumps</option><option value="new">Mais novos</option></select></div>
 <nav id="categories" class="categories" aria-label="Filtrar por categoria"></nav>
 <div id="status" role="status">Carregando servidores...</div><section class="grid" id="grid"></section><footer>Para divulgar seu servidor, configure /bump no Discord.</footer></main>
 <script>
@@ -14,7 +14,7 @@ function categoryButtons(){const nav=$('categories');nav.replaceChildren();for(c
 categoryButtons();
 function render(){const q=$('search').value.toLocaleLowerCase(),cat=selectedCategory,sort=$('sort').value;
 let list=servers.filter(s=>(!cat||s.category===cat)&&[s.name,s.description,s.category].join(' ').toLocaleLowerCase().includes(q));
-list.sort((a,b)=>sort==='top'?b.bumps-a.bumps:sort==='new'?b.createdAt-a.createdAt:b.lastBumpAt-a.lastBumpAt);
+list.sort((a,b)=>sort==='top'?b.bumps-a.bumps:b.createdAt-a.createdAt);
 $('grid').replaceChildren();$('status').textContent=list.length+' servidor(es) encontrado(s).';
 for(const s of list){const card=document.createElement('article');card.className='card';
 for(const [tag,cls,txt] of [['span','tag',s.category],['h2','',s.name],['p','',s.description],['div','stats','🌸 '+s.bumps+' bumps']]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;card.append(el)}
