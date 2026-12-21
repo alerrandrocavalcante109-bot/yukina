@@ -16,6 +16,7 @@
 .card-head.cover-only::after{display:none}
 .card-head .icon-fallback{display:grid;place-items:center}
 .server-meta{margin:0;width:100%;min-height:56px;border-radius:0 0 22px 22px}
+.server-meta .meta-name{flex-basis:100%;font-size:18px;overflow-wrap:anywhere;white-space:normal;line-height:1.25}
 </style></head><body><main><header><strong>🌸 Yukina · Diretório</strong><a href="https://discord.gg/9e5uFSAnU">Comunidade</a></header>
 <h1>Divulgação de servidores</h1><p>Encontre novas comunidades no Discord. Descubra servidores impulsionados pelos membros com o Bump da Yukina.</p>
 <div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"></div>
@@ -54,8 +55,8 @@ const count=n=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString('pt-BR')
 const total=document.createElement('span');total.textContent='👥 '+count(s.members)+' membros';
 const online=document.createElement('span');const dot=document.createElement('i');dot.className='online-dot';online.append(dot,document.createTextNode(count(s.online)+' online'));
 const category=document.createElement('span');category.textContent='🏷️ '+(s.category||'Outros');
-meta.append(total,online,category);card.append(head,meta,body);
-for(const [tag,cls,txt] of [['h2','',s.name],['p','',s.description],['div','stats','🌸 '+s.bumps+' bumps']]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
+const serverName=document.createElement('strong');serverName.className='meta-name';serverName.textContent=s.name;meta.append(serverName,total,online,category);card.append(head,meta,body);
+for(const [tag,cls,txt] of [['p','',s.description],['div','stats','🌸 '+s.bumps+' bumps']]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
 const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);$('grid').append(card)}
 }
 $('search').addEventListener('input',render);
