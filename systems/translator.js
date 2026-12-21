@@ -3,6 +3,7 @@
 const { EmbedBuilder } = require("discord.js");
 const { getCollection } = require("../system-storage");
 const { getVipCollection } = require("../vip-store");
+const translationLocale = require("./idioma/locales/traduzir-mensagem");
 
 const COLOR = 0xB9DDF5;
 const MAX_INPUT = 4500;
@@ -284,33 +285,37 @@ async function translateWithCredits(userId, text) {
   }
 }
 
-function buildTranslationEmbed(result, user) {
+function buildTranslationEmbed(result, user, language = "pt-BR") {
+  const t = (key, vars) => translationLocale.getMessage(language, key, vars);
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setAuthor({ name: "Yukina · Tradução", iconURL: user.displayAvatarURL({ size: 128 }) })
+    .setAuthor({ name: t("author"), iconURL: user.displayAvatarURL({ size: 128 }) })
     .setDescription(
-      "**📝 Frase original**\n" + result.original.slice(0, 1900) +
-      "\n\n**🌸 Tradução para português**\n" + result.translated.slice(0, 1900)
+      "**" + t("original") + "**\n" + result.original.slice(0, 1900) +
+      "\n\n**" + t("translated") + "**\n" + result.translated.slice(0, 1900)
     )
     .addFields({
-      name: "❄️ Créditos utilizados",
-      value: result.creditsSpent + " tokens · Restam " + result.creditsRemaining + "/" + (result.dailyLimit || DAILY_CREDITS),
+      name: t("credits"),
+      value: result.creditsSpent + " " + t("creditCount", { remaining: result.creditsRemaining, limit: result.dailyLimit || DAILY_CREDITS }),
     })
-    .setFooter({ text: "Créditos renovados diariamente à meia-noite · Horário de Brasília" })
+    .setFooter({ text: t("footer") })
     .setTimestamp();
 }
 
-function errorMessage(error) {
-  if (error?.message === "EMPTY") return "🌙 Não encontrei uma frase para traduzir.";
-  if (error?.message === "TOO_LONG") return "🫧 A frase é muito longa. Envie um texto com até " + MAX_INPUT + " caracteres.";
-  if (error?.message === "TRANSLATION_NOT_CONFIGURED") return "❄️ O serviço de tradução ainda está sendo configurado. Tente novamente mais tarde.";
-  if (error?.message === "UNSUPPORTED_LANGUAGE") return "🌙 Ainda não consigo traduzir esse idioma. Atualmente aceito português, inglês, espanhol, francês, japonês, russo e chinês.";
+function errorMessage(error, language = "pt-BR") {
+  const t = (key, vars) => translationLocale.getMessage(language, key, vars);
+  if (error?.message === "EMPTY") return t("empty");
+  if (error?.message === "TOO_LONG") return t("tooLong", { max: MAX_INPUT });
+  if (error?.message === "TRANSLATION_NOT_CONFIGURED") return t("failure");
+  if (error?.message === "UNSUPPORTED_LANGUAGE") return t("unsupported");
   if (error?.message === "INSUFFICIENT_CREDITS") {
-    return "❄️ Seus créditos diários são insuficientes para essa tradução. Você tem **" +
-      Number(error.credits || 0) + "** tokens e precisa de **" + Number(error.cost || 0) +
-      "**. Seu limite diário é de **" + Number(error.limit || DAILY_CREDITS) + "** créditos, renovados à meia-noite (horário de Brasília).";
+    return t("insufficient", {
+      credits: Number(error.credits || 0),
+      cost: Number(error.cost || 0),
+      limit: Number(error.limit || DAILY_CREDITS),
+    });
   }
-  return "❄️ Não consegui realizar a tradução agora. Tente novamente em alguns instantes. Seus créditos foram preservados.";
+  return t("failure");
 }
 
 module.exports = {
