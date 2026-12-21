@@ -13,7 +13,7 @@ Object.assign(overrides["pt-BR"], {
   proposalAccept:"**🏧 •** Para concluir a transferência, você e {recipient} precisam aceitar a transação clicando no botão abaixo.",
   proposalRefused:"🌸 **Yukina Pay · Proposta cancelada**\nA proposta foi recusada e nenhuma Kizuna foi movimentada."
 });
-Object.assign(overrides["en-US"], {
+Object.assign(overrides["en-US"] ||= {}, {
   proposalTransfer:"{sender} is about to transfer **{amount}** <:1000008301:1572057568086335508> to {recipient}!",
   proposalRefused:"🌸 **Yukina Pay · Proposal cancelled**\nThe proposal was refused and no Kizunas were moved."
 });
