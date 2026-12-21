@@ -92,9 +92,9 @@ function proposalText(proposal, language = "pt-BR") {
   return [
     localized(language, "proposalTitle"),
     "",
-    "<@" + proposal.senderId + "> está prestes a transferir **" + format(proposal.amount) + "** <:1000008301:1572057568086335508> para <@" + proposal.recipientId + ">!",
+    localized(language, "proposalTransfer", { sender: "<@" + proposal.senderId + ">", amount: format(proposal.amount, language), recipient: "<@" + proposal.recipientId + ">" }),
     "",
-    "**🏧 •** Para concluir a transferência, você e <@" + proposal.recipientId + "> precisam aceitar a transação clicando no botão abaixo.",
+    localized(language, "proposalAccept", { recipient: "<@" + proposal.recipientId + ">" }),
     "",
     localized(language, "proposalExpire", { timestamp: "<t:" + timestamp + ":F> (<t:" + timestamp + ":R>)" }),
     "",
@@ -281,7 +281,7 @@ async function handleButton(interaction) {
       }
       proposal = await proposalCollection.findOne({ id: proposalId });
       await interaction.message.edit({
-        content: "🌸 **Yukina Pay · Proposta cancelada**\nTudo bem: nem todo acordo precisa ser concluído. A proposta foi recusada e nenhuma Kizuna foi movimentada.",
+        content: localized(await getUserLanguage(interaction.user.id), "proposalRefused"),
         components: [],
         allowedMentions: { parse: [] },
       });
