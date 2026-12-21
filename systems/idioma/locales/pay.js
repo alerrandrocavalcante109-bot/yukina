@@ -184,6 +184,29 @@ const buttonRows={
   ]
 };
 for (const [lang,[acceptButton,expiredButton,completedButton,transferSuccess]] of Object.entries(buttonRows)) Object.assign(overrides[lang] ||= {}, {acceptButton,expiredButton,completedButton,transferSuccess});
+
+Object.assign(overrides["pt-BR"], {
+ insufficientBalance:"🌸 {sender}, você não tem Kizunas suficientes para iniciar a transferência.\\n\\n💴 **Necessário:** {total} KZ\\n💰 **Seu saldo:** {available} KZ\\n🏮 **Faltam:** {missing} KZ\\n\\nSão {count} destinatário(s), com {amount} KZ para cada um.",
+ proposalMissing:"🍃 Esta proposta não existe mais ou foi removida.",
+ wrongGuild:"🏮 Esta proposta pertence a outro servidor.",
+ notParticipant:"🏮 {user}, esta transferência não é sua. Apenas {sender} e {recipient} podem aceitá-la ou recusá-la.",
+ proposalClosed:"🍃 Esta proposta já foi encerrada.",
+ proposalExpired:"⏳ Esta proposta expirou e foi cancelada.",
+ alreadyAnswered:"🍃 Esta proposta já foi respondida ou encerrada.",
+ alreadyAnsweredOpen:"🍃 Esta proposta já foi respondida ou expirou.",
+ acceptanceRemoved:"🌸 Sua aceitação foi removida. Você pode aceitar novamente enquanto a proposta estiver aberta.",
+ acceptanceRegistered:"🌸 Sua aceitação foi registrada. Clique novamente para removê-la.",
+ processing:"🌙 As duas confirmações foram recebidas. A Yukina está concluindo o acordo.",
+ transferInsufficient:"🍃 **Yukina Pay · Proposta cancelada**\\n\\n{sender} e {recipient}, o saldo disponível mudou antes da confirmação final. Nenhuma Kizuna foi transferida.",
+ transferFailed:"🌙 **Yukina Pay · Não foi possível concluir**\\n\\n{sender} e {recipient}, o banco de dados não confirmou a transferência. A proposta foi encerrada.",
+ transferFailedEphemeral:"🌙 Não foi possível concluir a transferência.",
+ transactionCompleted:"🌸 **Transação concluída**",
+ transactionLine:"・<:1000008462:1572808081027637319> {sender} transferiu **{amount}** para {recipient}.",
+ balanceLine:"💴 **Saldo de {user}:** {balance} KZ · rank #{rank}",
+ transferSuccess:"🌸 Transferência concluída com sucesso.",
+ processFailed:"🌙 Não consegui processar esta proposta agora. Tente novamente em breve."
+});
+
 const LOCALES=Object.fromEntries(LANGS.map(l=>[l,{...base,...(overrides[l]||{})}]));
 function getMessage(language,key,vars={}){const t=LOCALES[language]?.[key]||LOCALES["pt-BR"][key]||key;return String(t).replace(/\{([a-zA-Z0-9_]+)\}/g,(_,n)=>Object.prototype.hasOwnProperty.call(vars,n)?String(vars[n]):"");}
 module.exports={LOCALES,getMessage};
