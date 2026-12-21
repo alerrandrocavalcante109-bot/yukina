@@ -23,12 +23,12 @@ module.exports = async function directory(req,res,url) {
     }
     const db=await database(), servers=db.collection("bump_servers");
     if(p==="/api/bump/servers") {
-      const docs=await servers.find({enabled:true,bumps:{$gt:0}},{projection:{name:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).limit(500).toArray();
+      const docs=await servers.find({enabled:true},{projection:{name:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).toArray();
       return json(200,{ok:true,servers:docs.map(s=>({id:String(s._id),name:s.name,description:s.description,category:s.category,bumps:Number(s.bumps)||0,lastBumpAt:new Date(s.lastBumpAt||0).getTime(),createdAt:new Date(s.createdAt||0).getTime()}))});
     }
     const match=p.match(/^\/api\/bump\/join\/(\d{15,22})$/);
     if(match) {
-      const s=await servers.findOne({_id:match[1],enabled:true,bumps:{$gt:0}});
+      const s=await servers.findOne({_id:match[1],enabled:true});
       if(!s || !/^https:\/\/discord\.gg\/[a-zA-Z0-9-]+$/.test(s.invite||"")) return json(404,{ok:false});
       await servers.updateOne({_id:s._id},{$inc:{directoryClicks:1}});
       res.writeHead(302,{Location:s.invite,"Cache-Control":"no-store"});res.end();return true;
