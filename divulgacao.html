@@ -7,8 +7,9 @@
 <div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"></div>
 <nav id="categories" class="categories" aria-label="Filtrar por categoria"></nav>
 <div id="status" role="status">Carregando servidores...</div><section class="grid" id="grid"></section><footer>Para divulgar seu servidor, configure /bump no Discord.</footer></main>
+<script src="/api-config.js"></script>
 <script>
-const API='https://yukina-jspa.onrender.com';
+const API=String(window.YUKINA_API_URL || "").replace(/\/$/,"");
 const $=id=>document.getElementById(id);let servers=[],selectedCategory="";
 const categories=["Anime e Mangá","Jogos","Comunidades","Amizade","Música","Programação","Tecnologia","RPG","Estudos","Entretenimento","Arte","Economia","Outros"];
 function categoryButtons(){const nav=$('categories');nav.replaceChildren();for(const c of ["",...categories]){const b=document.createElement("button");b.type="button";b.className="category-btn";b.textContent=c||"Todas as categorias";b.setAttribute("aria-pressed",String(c===selectedCategory));b.addEventListener("click",()=>{selectedCategory=c;categoryButtons();render()});nav.append(b)}}
