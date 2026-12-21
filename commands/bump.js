@@ -46,7 +46,7 @@ async function run(ctx) {
     if (!code) return reply("Informe um convite válido do Discord.", true);
     const inv = await client.fetchInvite(code).catch(()=>null);
     if (!inv || inv.guild?.id !== guildId) return reply("O convite precisa pertencer a este servidor e estar válido.", true);
-    await servers.updateOne({_id:guildId}, {$set:{guildId, name:guild.name, description:options.descricao.trim(), category:options.categoria, invite:"https://discord.gg/"+code, enabled:true, updatedAt:new Date()}, $setOnInsert:{bumps:0,nextAt:0,createdAt:new Date()}}, {upsert:true});
+    await servers.updateOne({_id:guildId}, {$set:{guildId, name:guild.name, icon:guild.iconURL({size:256}) || null, banner:guild.bannerURL({size:1024}) || null, description:options.descricao.trim(), category:options.categoria, invite:"https://discord.gg/"+code, enabled:true, updatedAt:new Date()}, $setOnInsert:{bumps:0,nextAt:0,createdAt:new Date()}}, {upsert:true});
     return reply("🌸 Divulgação configurada! Use /bump divulgar.", true);
   }
   if (sub === "ranking") {
@@ -77,6 +77,7 @@ async function run(ctx) {
   await counters.updateOne({_id:key},{$setOnInsert:{count:0}},{upsert:true});
   const counter = await counters.findOneAndUpdate({_id:key,count:{$lt:5}},{$inc:{count:1}},{returnDocument:"before"});
   const reward = counter ? rewards[counter.count] : 0;
+  await servers.updateOne({_id:guildId}, {$set:{name:guild.name, icon:guild.iconURL({size:256}) || null, banner:guild.bannerURL({size:1024}) || null}});
   const eventId = guildId+":"+now;
   await history.insertOne({_id:eventId,guildId,userId:user.id,at:new Date(now),reward});
   if (reward) {
