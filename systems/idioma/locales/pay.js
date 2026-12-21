@@ -43,6 +43,147 @@ const proposalRows={
 "fi-FI":["{sender} on siirtämässä **{amount}** <:1000008301:1572057568086335508> käyttäjälle {recipient}!","**🏧 •** Viimeistelläksenne siirron sinun ja käyttäjän {recipient} on hyväksyttävä se alla olevalla painikkeella.","🌸 **Yukina Pay · Ehdotus peruttu**\nEhdotus hylättiin eikä Kizunoita siirretty."]
 };
 for(const [lang,[proposalTransfer,proposalAccept,proposalRefused]] of Object.entries(proposalRows)) Object.assign(overrides[lang] ||= {}, {proposalTransfer,proposalAccept,proposalRefused});
+const buttonRows={
+  "es-ES": [
+    "Aceptar {count}/2",
+    "Transferencia expirada.",
+    "Transferencia completada",
+    "Transferencia completada correctamente."
+  ],
+  "fr-FR": [
+    "Accepter {count}/2",
+    "Transfert expiré.",
+    "Transfert terminé",
+    "Transfert effectué avec succès."
+  ],
+  "ja-JP": [
+    "承認 {count}/2",
+    "送金期限切れ。",
+    "送金完了",
+    "送金が正常に完了しました。"
+  ],
+  "de-DE": [
+    "Annehmen {count}/2",
+    "Überweisung abgelaufen.",
+    "Überweisung abgeschlossen",
+    "Überweisung erfolgreich abgeschlossen."
+  ],
+  "it-IT": [
+    "Accetta {count}/2",
+    "Trasferimento scaduto.",
+    "Trasferimento completato",
+    "Trasferimento completato con successo."
+  ],
+  "ko-KR": [
+    "수락 {count}/2",
+    "송금 기한 만료.",
+    "송금 완료",
+    "송금이 완료되었습니다."
+  ],
+  "zh-CN": [
+    "接受 {count}/2",
+    "转账已过期。",
+    "转账完成",
+    "转账成功。"
+  ],
+  "zh-TW": [
+    "接受 {count}/2",
+    "轉帳已過期。",
+    "轉帳完成",
+    "轉帳成功。"
+  ],
+  "ru-RU": [
+    "Принять {count}/2",
+    "Срок перевода истёк.",
+    "Перевод завершён",
+    "Перевод успешно завершён."
+  ],
+  "ar-SA": [
+    "قبول {count}/2",
+    "انتهت صلاحية التحويل.",
+    "اكتمل التحويل",
+    "تم التحويل بنجاح."
+  ],
+  "hi-IN": [
+    "स्वीकार करें {count}/2",
+    "ट्रांसफ़र की समय सीमा समाप्त।",
+    "ट्रांसफ़र पूरा",
+    "ट्रांसफ़र सफलतापूर्वक पूरा हुआ।"
+  ],
+  "bn-IN": [
+    "গ্রহণ করুন {count}/2",
+    "স্থানান্তরের সময় শেষ।",
+    "স্থানান্তর সম্পন্ন",
+    "স্থানান্তর সফল হয়েছে।"
+  ],
+  "nl-NL": [
+    "Accepteren {count}/2",
+    "Overdracht verlopen.",
+    "Overdracht voltooid",
+    "Overdracht geslaagd."
+  ],
+  "pl-PL": [
+    "Akceptuj {count}/2",
+    "Przelew wygasł.",
+    "Przelew ukończony",
+    "Przelew zakończony pomyślnie."
+  ],
+  "tr-TR": [
+    "Kabul et {count}/2",
+    "Aktarımın süresi doldu.",
+    "Aktarım tamamlandı",
+    "Aktarım başarıyla tamamlandı."
+  ],
+  "uk-UA": [
+    "Прийняти {count}/2",
+    "Термін переказу минув.",
+    "Переказ завершено",
+    "Переказ успішно завершено."
+  ],
+  "vi-VN": [
+    "Chấp nhận {count}/2",
+    "Giao dịch đã hết hạn.",
+    "Đã hoàn tất chuyển",
+    "Chuyển thành công."
+  ],
+  "th-TH": [
+    "ยอมรับ {count}/2",
+    "การโอนหมดเวลาแล้ว",
+    "โอนสำเร็จ",
+    "โอนสำเร็จแล้ว"
+  ],
+  "id-ID": [
+    "Terima {count}/2",
+    "Transfer kedaluwarsa.",
+    "Transfer selesai",
+    "Transfer berhasil."
+  ],
+  "ms-MY": [
+    "Terima {count}/2",
+    "Pindahan tamat tempoh.",
+    "Pindahan selesai",
+    "Pindahan berjaya."
+  ],
+  "sv-SE": [
+    "Acceptera {count}/2",
+    "Överföringen har löpt ut.",
+    "Överföring slutförd",
+    "Överföringen lyckades."
+  ],
+  "da-DK": [
+    "Acceptér {count}/2",
+    "Overførslen er udløbet.",
+    "Overførsel fuldført",
+    "Overførslen lykkedes."
+  ],
+  "fi-FI": [
+    "Hyväksy {count}/2",
+    "Siirto vanhentui.",
+    "Siirto valmis",
+    "Siirto onnistui."
+  ]
+};
+for (const [lang,[acceptButton,expiredButton,completedButton,transferSuccess]] of Object.entries(buttonRows)) Object.assign(overrides[lang] ||= {}, {acceptButton,expiredButton,completedButton,transferSuccess});
 const LOCALES=Object.fromEntries(LANGS.map(l=>[l,{...base,...(overrides[l]||{})}]));
 function getMessage(language,key,vars={}){const t=LOCALES[language]?.[key]||LOCALES["pt-BR"][key]||key;return String(t).replace(/\{([a-zA-Z0-9_]+)\}/g,(_,n)=>Object.prototype.hasOwnProperty.call(vars,n)?String(vars[n]):"");}
 module.exports={LOCALES,getMessage};
