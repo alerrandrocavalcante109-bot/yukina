@@ -43,6 +43,7 @@ const proposalRows={
 "fi-FI":["{sender} on siirtämässä **{amount}** <:1000008301:1572057568086335508> käyttäjälle {recipient}!","**🏧 •** Viimeistelläksenne siirron sinun ja käyttäjän {recipient} on hyväksyttävä se alla olevalla painikkeella.","🌸 **Yukina Pay · Ehdotus peruttu**\nEhdotus hylättiin eikä Kizunoita siirretty."]
 };
 for(const [lang,[proposalTransfer,proposalAccept,proposalRefused]] of Object.entries(proposalRows)) Object.assign(overrides[lang] ||= {}, {proposalTransfer,proposalAccept,proposalRefused});
+overrides["en-US"] ||= {}; overrides["en-US"].proposalRefused ||= "🌸 **Yukina Pay · Proposal cancelled**\nThe proposal was refused and no Kizunas were moved.";
 const buttonRows={
   "es-ES": [
     "Aceptar {count}/2",
