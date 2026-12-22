@@ -273,3 +273,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Commits: a8c0d2e, 3b4332b, 9bb9da7.
 
 - Correção adicional: inicialização do catálogo en-US antes de Object.assign (commit 310a543). Catálogo executado isoladamente no ambiente de validação: 25 idiomas carregados e interpolação de botão de-DE verificada. Sintaxe de commands/pay.js e locales/pay.js compilada com Function; não equivale a teste do bot. Pay continua pendente de tradução integral.
+
+
+## Auditoria de Pay — 22/12/2026
+- Reconsultados o progresso, `commands/pay.js` e `systems/idioma/locales/pay.js` antes da edição.
+- Confirmada integração do idioma salvo na proposta e reutilização nas interações; mensagens de proposta e recusa, botões e mensagens públicas já têm traduções dedicadas em parte dos idiomas.
+- O catálogo contém 25 idiomas e 38 chaves, mas a auditoria comparativa encontrou várias chaves ainda iguais ao inglês em 23 idiomas (incluindo erros de validação, saldo insuficiente, falhas de processamento e respostas privadas). Portanto, Pay NÃO está completo. O catálogo não deve ser marcado como 25/25 traduzido apenas por conter as chaves herdadas.
+- Corrigida a inicialização defensiva do override en-US para a mensagem de recusa (commit 50446bf).
+- Validação executada: compilação sintática de `commands/pay.js` e `systems/idioma/locales/pay.js` via `new Function`; catálogo carregado com 25 idiomas e 38 chaves. Comparação com en-US identificou as chaves ainda herdadas. Não executados testes de runtime, banco MongoDB, Discord ou deploy Render.
+- Próximo passo: traduzir manualmente as chaves restantes para cada idioma, depois localizar metadados do Slash Command e verificar o caminho de expiração após reinício.
