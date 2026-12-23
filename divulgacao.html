@@ -68,7 +68,7 @@ const total=document.createElement('span');total.textContent='👥 '+count(s.mem
 const online=document.createElement('span');const dot=document.createElement('i');dot.className='online-dot';online.append(dot,document.createTextNode(count(s.online)+' online'));
 const category=document.createElement('span');category.textContent='🏷️ '+(s.category||'Outros');
 const serverName=document.createElement('strong');serverName.className='meta-name';serverName.textContent=s.name;meta.append(serverName,total,online,category);card.append(head,meta,body);
-for(const [tag,cls,txt] of [['p','',s.description],['div','stats','🌸 '+s.bumps+' bumps']]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
+for(const [tag,cls,txt] of [['p','',s.description]]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
 const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);$('grid').append(card)}
 }
 $('search').addEventListener('input',render);
