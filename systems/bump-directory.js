@@ -21,7 +21,7 @@ async function mediaFor(s, client) {
     try { guild = await client.guilds.fetch(id); } catch {}
   }
   let icon = guild?.iconURL({size:256}) || s.icon || null;
-  let banner = guild?.bannerURL({size:1024}) || s.banner || null;
+  let banner = guild?.bannerURL({size:4096}) || s.banner || null;
   if ((!icon || !banner) && client?.fetchInvite && s.invite) {
     try {
       const invite = await client.fetchInvite(s.invite);
@@ -61,6 +61,19 @@ module.exports = async function directory(req,res,url,client) {
       const docs=await servers.find({enabled:true},{projection:{name:1,invite:1,icon:1,banner:1,members:1,online:1,description:1,category:1,bumps:1,lastBumpAt:1,createdAt:1}}).sort({lastBumpAt:-1}).toArray();
       const cards = await Promise.all(docs.map(async s => ({id:String(s._id),...await mediaFor(s, client),name:s.name,description:String(s.description ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim(),category:s.category,bumps:Number(s.bumps)||0,lastBumpAt:new Date(s.lastBumpAt||0).getTime(),createdAt:new Date(s.createdAt||0).getTime()})));
       return json(200,{ok:true,servers:cards});
+    }
+    const detail=p.match(/^\/api\/bump\/server\/(\d{15,22})$/);
+    if(detail) {
+      const s=await servers.findOne({_id:detail[1],enabled:true});
+      if(!s) return json(404,{ok:false});
+      let guild=client?.guilds?.cache?.get(detail[1]);
+      if(!guild && client?.guilds?.fetch) {try {guild=await client.guilds.fetch(detail[1]);} catch {}}
+      let roles=null,owner=null;
+      if(guild){
+        try {await guild.roles.fetch(); roles=guild.roles.cache.filter(r=>r.id!==guild.id).size;} catch {}
+        try {const member=await guild.fetchOwner(); owner={id:member.id,name:member.user?.globalName||member.user?.username||member.id};} catch {if(guild.ownerId) owner={id:guild.ownerId,name:guild.ownerId};}
+      }
+      return json(200,{ok:true,server:{id:String(s._id),...await mediaFor(s,client),name:s.name,description:s.description,category:s.category,createdAt:guild?.createdTimestamp??null,roles,owner}});
     }
     const match=p.match(/^\/api\/bump\/join\/(\d{15,22})$/);
     if(match) {
