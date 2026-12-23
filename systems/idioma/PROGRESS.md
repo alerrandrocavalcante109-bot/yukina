@@ -290,3 +290,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Commits: eb865feb51e3bf65d9d9819446a023dc3088d572 e bef7d1e007cc68f3272c6af0b4f3d67882552531.
 - Sintaxe do catálogo validada por compilação JavaScript antes de cada commit. Não houve teste de runtime, Discord, MongoDB ou confirmação de deploy Render.
 - Pay continua parcial: outros idiomas ainda herdam mensagens em inglês; revisar também metadados Slash e expiração após reinício. Demais comandos e fluxos continuam sujeitos à auditoria geral. Automação não concluída.
+
+## Pay — ampliação das traduções manuais (23 de dezembro de 2026)
+- Reconsultados o acompanhamento, `commands/pay.js` e `systems/idioma/locales/pay.js` na branch `main` antes das alterações.
+- Ampliadas as traduções manuais de respostas, validações, estados de proposta, confirmação, expiração, falhas, conclusão, saldo/rank e botões. Foram concluídas as chaves restantes para espanhol, francês, japonês, coreano, chinês simplificado/tradicional, russo, árabe, hindi, bengali, neerlandês, polonês, turco, ucraniano, vietnamita, tailandês, indonésio, malaio, sueco, dinamarquês e finlandês; também foram corrigidos títulos de proposta que ainda herdavam o inglês.
+- Auditoria do catálogo: 25 códigos carregados, 38 chaves por idioma; nenhum dos 24 idiomas não-base ficou com texto idêntico ao inglês-base. As 38 chaves referenciadas por `commands/pay.js` existem no catálogo e não foram encontrados placeholders divergentes.
+- Sintaxe de `commands/pay.js` compilada e catálogo executado isoladamente com sucesso. Isto não substitui teste de runtime com Discord/MongoDB.
+- Ainda pendente no Pay: descrições/metadados do Slash Command e opções continuam em português; conferir se todos os fluxos de expiração/recuperação são exercitados em runtime. Por isso, Pay permanece parcialmente concluído (`[~]`), não marcado como totalmente validado.
+- Commits desta etapa: `3d7ecdc85ddfcd5b27a997c43f227911ede70270`, `1203e75ccc38c05f577b019e4dc6dfe80e64b378`, `344c113b160ce1f44a8039ce1a0128e9c7041814`, `1a3d30449ec61c0a1d899e9a44425917c1a86e65`, `9616e33f1aa98a6c244ee2075ccaac5ec4412693`, `c5c4713b111d7a42e4c9ef551e11c763e9b9802a`.
+- A auditoria geral dos demais comandos e handlers continua pendente. Não houve teste de runtime no Discord, teste de banco de dados ou confirmação de deploy Render.
