@@ -282,3 +282,11 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Corrigida a inicialização defensiva do override en-US para a mensagem de recusa (commit 50446bf).
 - Validação executada: compilação sintática de `commands/pay.js` e `systems/idioma/locales/pay.js` via `new Function`; catálogo carregado com 25 idiomas e 38 chaves. Comparação com en-US identificou as chaves ainda herdadas. Não executados testes de runtime, banco MongoDB, Discord ou deploy Render.
 - Próximo passo: traduzir manualmente as chaves restantes para cada idioma, depois localizar metadados do Slash Command e verificar o caminho de expiração após reinício.
+
+
+## Pay — continuidade (23/12/2026)
+- Reconsultados o acompanhamento, commands/pay.js e o catálogo na main.
+- Adicionadas traduções manuais alemãs e italianas para as respostas restantes de validação, saldo, propostas, confirmações, falhas e processamento. Reutilizado o catálogo existente; lógica de pagamento não alterada.
+- Commits: eb865feb51e3bf65d9d9819446a023dc3088d572 e bef7d1e007cc68f3272c6af0b4f3d67882552531.
+- Sintaxe do catálogo validada por compilação JavaScript antes de cada commit. Não houve teste de runtime, Discord, MongoDB ou confirmação de deploy Render.
+- Pay continua parcial: outros idiomas ainda herdam mensagens em inglês; revisar também metadados Slash e expiração após reinício. Demais comandos e fluxos continuam sujeitos à auditoria geral. Automação não concluída.
