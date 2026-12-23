@@ -425,6 +425,32 @@ Object.assign(overrides["de-DE"], {
  invalidDuration:"⏳ Ungültige Dauer. Verwende 30s, 5m, 1h oder 1d (maximal 7 Tage)."
 });
 
+Object.assign(overrides['it-IT'], {
+  "insufficientBalance": "🌸 {sender}, non hai abbastanza Kizunas per iniziare il trasferimento.\n\n💴 **Richiesto:** {total} KZ\n💰 **Saldo:** {available} KZ\n🏮 **Mancano:** {missing} KZ\n\n{count} destinatari, {amount} KZ ciascuno.",
+  "proposalMissing": "🍃 Questa proposta non esiste più o è stata rimossa.",
+  "wrongGuild": "🏮 Questa proposta appartiene a un altro server.",
+  "notParticipant": "🏮 {user}, questo trasferimento non è tuo. Solo {sender} e {recipient} possono accettarlo o rifiutarlo.",
+  "proposalClosed": "🍃 Questa proposta è già stata chiusa.",
+  "proposalExpired": "⏳ Questa proposta è scaduta ed è stata annullata.",
+  "alreadyAnswered": "🍃 Questa proposta ha già ricevuto risposta o è stata chiusa.",
+  "alreadyAnsweredOpen": "🍃 Questa proposta ha già ricevuto risposta o è scaduta. Riprova se è ancora aperta.",
+  "acceptanceRemoved": "🌸 La tua accettazione è stata rimossa. Puoi accettare di nuovo finché la proposta è aperta.",
+  "acceptanceRegistered": "🌸 La tua accettazione è stata registrata. Clicca di nuovo per rimuoverla.",
+  "processing": "🌙 Entrambe le conferme sono state ricevute. Yukina sta completando l’accordo.",
+  "transferInsufficient": "🍃 **Yukina Pay · Proposta annullata**\n\n{sender} e {recipient}, il saldo disponibile è cambiato prima della conferma finale. Nessuna Kizuna è stata trasferita.",
+  "transferFailed": "🌙 **Yukina Pay · Impossibile completare**\n\n{sender} e {recipient}, il database non ha confermato il trasferimento. La proposta è stata chiusa.",
+  "transferFailedEphemeral": "🌙 Impossibile completare il trasferimento. Nessuna operazione parziale è stata mantenuta.",
+  "processFailed": "🌙 Impossibile elaborare la proposta ora. Riprova tra poco.",
+  "notGuild": "🌸 Yukina Pay è utilizzabile solo in un server.",
+  "invalidRecipients": "🏮 Menziona uno o più membri validi. Non puoi inviare a te stesso, ai bot o più volte allo stesso destinatario.",
+  "noMembers": "🏮 Nessuno dei destinatari indicati è membro di questo server.",
+  "invalidAmount": "💴 Importo non valido. Usa 1500, 1.5k, 2m, 3b, 1t, all o half.",
+  "totalTooHigh": "💴 Il totale è troppo alto. Riduci l’importo o il numero di destinatari.",
+  "noneCreated": "🌙 Nessuna proposta pubblicata. Riprova.",
+  "createFailed": "🌙 Impossibile avviare i trasferimenti. Controlla la connessione al database e riprova.",
+  "created": "🌸 {count} proposte di trasferimento create con successo.",
+  "invalidDuration": "⏳ Durata non valida. Usa 30s, 5m, 1h o 1d (massimo 7 giorni)."
+});
 const LOCALES=Object.fromEntries(LANGS.map(l=>[l,{...base,...(overrides[l]||{})}]));
 function getMessage(language,key,vars={}){const t=LOCALES[language]?.[key]||LOCALES["pt-BR"][key]||key;return String(t).replace(/\{([a-zA-Z0-9_]+)\}/g,(_,n)=>Object.prototype.hasOwnProperty.call(vars,n)?String(vars[n]):"");}
 module.exports={LOCALES,getMessage};
