@@ -397,6 +397,34 @@ const publicRows={
 };
 for (const [lang,[proposalExpire,proposalSafety,proposalDisclaimer,transactionCompleted,transactionLine,balanceLine]] of Object.entries(publicRows)) Object.assign(overrides[lang] ||= {}, {proposalExpire,proposalSafety,proposalDisclaimer,transactionCompleted,transactionLine,balanceLine});
 
+
+Object.assign(overrides["de-DE"], {
+ insufficientBalance:"🌸 {sender}, du hast nicht genug Kizunas für diese Überweisung.\\n\\n💴 **Benötigt:** {total} KZ\\n💰 **Dein Guthaben:** {available} KZ\\n🏮 **Fehlend:** {missing} KZ\\n\\nFür {count} Empfänger mit jeweils {amount} KZ.",
+ proposalMissing:"🍃 Dieser Vorschlag existiert nicht mehr oder wurde entfernt.",
+ wrongGuild:"🏮 Dieser Vorschlag gehört zu einem anderen Server.",
+ notParticipant:"🏮 {user}, diese Überweisung gehört nicht dir. Nur {sender} und {recipient} können sie annehmen oder ablehnen.",
+ proposalClosed:"🍃 Dieser Vorschlag wurde bereits geschlossen.",
+ proposalExpired:"⏳ Dieser Vorschlag ist abgelaufen und wurde abgebrochen.",
+ alreadyAnswered:"🍃 Dieser Vorschlag wurde bereits beantwortet oder geschlossen.",
+ alreadyAnsweredOpen:"🍃 Dieser Vorschlag wurde bereits beantwortet oder ist abgelaufen. Versuche es erneut, falls er noch offen ist.",
+ acceptanceRemoved:"🌸 Deine Bestätigung wurde entfernt. Solange der Vorschlag offen ist, kannst du erneut bestätigen.",
+ acceptanceRegistered:"🌸 Deine Bestätigung wurde gespeichert. Klicke erneut, um sie zu entfernen.",
+ processing:"🌙 Beide Bestätigungen sind eingegangen. Yukina schließt die Vereinbarung ab.",
+ transferInsufficient:"🍃 **Yukina Pay · Vorschlag abgebrochen**\\n\\n{sender} und {recipient}, das verfügbare Guthaben hat sich vor der endgültigen Bestätigung geändert. Es wurden keine Kizunas übertragen.",
+ transferFailed:"🌙 **Yukina Pay · Abschluss nicht möglich**\\n\\n{sender} und {recipient}, die Datenbank hat die Überweisung nicht bestätigt. Der Vorschlag wurde geschlossen.",
+ transferFailedEphemeral:"🌙 Die Überweisung konnte nicht abgeschlossen werden. Es wurde keine Teiloperation beibehalten.",
+ processFailed:"🌙 Dieser Vorschlag konnte gerade nicht verarbeitet werden. Versuche es gleich noch einmal.",
+ notGuild:"🌸 Yukina Pay kann nur auf einem Server verwendet werden.",
+ invalidRecipients:"🏮 Erwähne einen oder mehrere gültige Servermitglieder. Du kannst nicht an dich selbst, Bots oder denselben Empfänger mehrfach senden.",
+ noMembers:"🏮 Keiner der genannten Empfänger ist Mitglied dieses Servers.",
+ invalidAmount:"💴 Ungültiger Betrag. Verwende 1500, 1.5k, 2m, 3b, 1t, all oder half.",
+ totalTooHigh:"💴 Der Gesamtbetrag ist zu hoch. Reduziere den Betrag oder die Anzahl der Empfänger.",
+ noneCreated:"🌙 Es konnte kein Vorschlag veröffentlicht werden. Versuche es erneut.",
+ createFailed:"🌙 Die Überweisungen konnten gerade nicht gestartet werden. Prüfe die Datenbankverbindung und versuche es erneut.",
+ created:"🌸 {count} Überweisungsvorschlag/-vorschläge erfolgreich erstellt.",
+ invalidDuration:"⏳ Ungültige Dauer. Verwende 30s, 5m, 1h oder 1d (maximal 7 Tage)."
+});
+
 const LOCALES=Object.fromEntries(LANGS.map(l=>[l,{...base,...(overrides[l]||{})}]));
 function getMessage(language,key,vars={}){const t=LOCALES[language]?.[key]||LOCALES["pt-BR"][key]||key;return String(t).replace(/\{([a-zA-Z0-9_]+)\}/g,(_,n)=>Object.prototype.hasOwnProperty.call(vars,n)?String(vars[n]):"");}
 module.exports={LOCALES,getMessage};
