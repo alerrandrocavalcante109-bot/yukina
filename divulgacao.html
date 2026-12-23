@@ -36,7 +36,7 @@
 .detail-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .detail-fact{padding:12px;background:#30203f;border-radius:10px;overflow-wrap:anywhere}
 .back-link{display:inline-block;margin-bottom:18px}
-</style></head><body><main><header><strong>🌸 Yukina · Diretório</strong><a href="https://discord.gg/9e5uFSAnU">Comunidade</a></header>
+.card{position:relative}.card .info-button{position:absolute;top:10px;right:10px;z-index:4;display:grid;place-items:center;width:38px;height:38px;border:1px solid #cda7e5;border-radius:50%;background:#21152f;color:#fff;font-size:21px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #0006}.info-button:hover{background:#75458d}.info-button:focus-visible{outline:2px solid white;outline-offset:2px}</style></head><body><main><header><strong>🌸 Yukina · Diretório</strong><a href="https://discord.gg/9e5uFSAnU">Comunidade</a></header>
 <h1>Divulgação de servidores</h1><p>Encontre novas comunidades no Discord. Descubra servidores impulsionados pelos membros com o Bump da Yukina.</p>
 <div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"></div>
 <nav id="categories" class="categories" aria-label="Filtrar por categoria"></nav>
@@ -91,7 +91,7 @@ const online=document.createElement('span');const dot=document.createElement('i'
 const category=document.createElement('span');category.textContent='🏷️ '+(s.category||'Outros');
 const serverName=document.createElement('strong');serverName.className='meta-name';serverName.textContent=s.name;meta.append(serverName,total,online,category);card.append(head,meta,body);
 for(const [tag,cls,txt] of [['p','',s.description]]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
-const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);card.tabIndex=0;card.setAttribute('aria-label','Informações de '+s.name);card.addEventListener('click',e=>{if(!e.target.closest('a,button'))showServer(s)});card.addEventListener('keydown',e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showServer(s,head,meta)}});$('grid').append(card)}
+const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);const info=document.createElement('button');info.type='button';info.className='info-button';info.textContent='ⓘ';info.title='Informações do servidor';info.setAttribute('aria-label','Informações de '+s.name);info.addEventListener('click',e=>{e.stopPropagation();showServer(s)});card.append(info);card.tabIndex=0;card.setAttribute('aria-label','Informações de '+s.name);card.addEventListener('click',e=>{if(!e.target.closest('a,button'))showServer(s)});card.addEventListener('keydown',e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showServer(s,head,meta)}});$('grid').append(card)}
 }
 async function openServerPage(id){
   document.querySelector('main').hidden=true;
