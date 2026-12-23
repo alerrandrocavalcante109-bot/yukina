@@ -85,6 +85,8 @@ async function run(ctx) {
     await database.collection("economy_balances").updateOne({userId:String(user.id),bumpCredits:{$ne:eventId}},
       {$inc:{balance:reward},$addToSet:{bumpCredits:eventId},$set:{updatedAt:new Date(now)},$setOnInsert:{userId:String(user.id),createdAt:new Date(now)}},{upsert:true});
   }
+  // A divulgação por DM usa o mesmo evento de Bump, sem temporizador próprio.
+  require("../components/buttons/bump-dm").send(client,guildId).catch(e=>console.error("[Bump DM]",e.message));
   return reply({embeds:[embed("🌸 Bump realizado!", "O servidor foi impulsionado com sucesso.\n\nRecompensa: **+"+reward+" KZ**\nPróximo Bump: <t:"+Math.ceil((now+COOLDOWN)/1000)+":R>")]});
 }
 async function safe(ctx) {
