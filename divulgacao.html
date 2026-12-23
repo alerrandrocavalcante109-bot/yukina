@@ -28,12 +28,20 @@
 #server-dialog .detail-content{padding:20px;display:flex;flex-direction:column;gap:14px}
 #server-dialog .server-meta{border-radius:12px;padding:12px;color:#24132e}#server-dialog h2,#server-dialog p{margin:0;overflow-wrap:anywhere}
 #server-dialog .close-detail{position:absolute;right:10px;top:10px;z-index:5;border:1px solid #74558a;background:#21152f;color:white;border-radius:50%;width:38px;height:38px;font-size:24px}
+#server-page[hidden],main[hidden]{display:none!important}
+#server-page .card-head{border-radius:18px 18px 0 0}
+.detail-panel{border:1px solid #694b80;border-radius:18px;overflow:hidden;background:#21152f}
+.detail-content{padding:22px;display:flex;flex-direction:column;gap:14px}
+.detail-content h2,.detail-content p{margin:0}
+.detail-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.detail-fact{padding:12px;background:#30203f;border-radius:10px;overflow-wrap:anywhere}
+.back-link{display:inline-block;margin-bottom:18px}
 </style></head><body><main><header><strong>🌸 Yukina · Diretório</strong><a href="https://discord.gg/9e5uFSAnU">Comunidade</a></header>
 <h1>Divulgação de servidores</h1><p>Encontre novas comunidades no Discord. Descubra servidores impulsionados pelos membros com o Bump da Yukina.</p>
 <div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"></div>
 <nav id="categories" class="categories" aria-label="Filtrar por categoria"></nav>
 <div id="status" role="status">Carregando servidores...</div><section class="grid" id="grid"></section><footer>Para divulgar seu servidor, configure /bump no Discord.</footer></main>
-<dialog id="server-dialog" aria-labelledby="detail-title"><button class="close-detail" type="button" aria-label="Fechar informações">×</button><div id="detail-head"></div><div class="detail-content"><h2 id="detail-title"></h2><div id="detail-stats"></div><p id="detail-description"></p><a id="detail-join" class="join" target="_blank" rel="noopener noreferrer">Entrar no servidor</a></div></dialog>
+<main id="server-page" hidden></main>
 <script src="/api-config.js"></script>
 <script>
 const API=String(window.YUKINA_API_URL || "").replace(/\/$/,"");
@@ -52,16 +60,8 @@ function highResolutionBanner(src){
   }catch{}
   return src;
 }
-const dialog=$('server-dialog');
-dialog.querySelector('.close-detail').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
-function showServer(s,head,meta){
-  $('detail-head').replaceChildren(head.cloneNode(true));
-  $('detail-title').textContent=s.name;
-  $('detail-stats').replaceChildren(...Array.from(meta.children).slice(1).map(n=>n.cloneNode(true)));
-  $('detail-description').textContent=s.description||'';
-  $('detail-join').href=API+'/api/bump/join/'+encodeURIComponent(s.id);
-  dialog.showModal();
+function showServer(s){
+  const url=new URL(location.href);url.searchParams.set('servidor',s.id);location.href=url.toString();
 }
 function render(){const q=$('search').value.toLocaleLowerCase(),cat=selectedCategory;
 let list=servers.filter(s=>(!cat||s.category===cat)&&[s.name,s.description,s.category].join(' ').toLocaleLowerCase().includes(q));
@@ -91,8 +91,38 @@ const online=document.createElement('span');const dot=document.createElement('i'
 const category=document.createElement('span');category.textContent='🏷️ '+(s.category||'Outros');
 const serverName=document.createElement('strong');serverName.className='meta-name';serverName.textContent=s.name;meta.append(serverName,total,online,category);card.append(head,meta,body);
 for(const [tag,cls,txt] of [['p','',s.description]]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
-const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);card.tabIndex=0;card.setAttribute('aria-label','Informações de '+s.name);card.addEventListener('click',e=>{if(!e.target.closest('a,button'))showServer(s,head,meta)});card.addEventListener('keydown',e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showServer(s,head,meta)}});$('grid').append(card)}
+const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);card.tabIndex=0;card.setAttribute('aria-label','Informações de '+s.name);card.addEventListener('click',e=>{if(!e.target.closest('a,button'))showServer(s)});card.addEventListener('keydown',e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showServer(s,head,meta)}});$('grid').append(card)}
 }
+async function openServerPage(id){
+  document.querySelector('main').hidden=true;
+  const page=$('server-page');page.hidden=false;page.textContent='Carregando informações...';
+  try{
+    const response=await fetch(API+'/api/bump/server/'+encodeURIComponent(id));
+    if(!response.ok)throw Error();
+    const {server:s}=await response.json();
+    page.replaceChildren();
+    const back=document.createElement('a');back.className='back-link';back.textContent='← Voltar à divulgação';
+    const url=new URL(location.href);url.searchParams.delete('servidor');back.href=url.toString();page.append(back);
+    const panel=document.createElement('article');panel.className='detail-panel';
+    const head=document.createElement('div');head.className='card-head';
+    const cover=highResolutionBanner(s.banner)||s.icon;
+    if(cover){const img=document.createElement('img');img.className='card-cover';img.alt='Banner';img.src=cover;head.classList.add(s.banner?'has-banner':'cover-only');head.append(img)}
+    if(s.icon){const img=document.createElement('img');img.className='server-icon';img.alt='Foto do servidor';img.src=s.icon;head.append(img)}
+    const body=document.createElement('div');body.className='detail-content';
+    const title=document.createElement('h2');title.textContent=s.name;body.append(title);
+    const facts=document.createElement('div');facts.className='detail-facts';
+    const number=n=>typeof n==='number'?n.toLocaleString('pt-BR'):'Não informado';
+    const date=s.createdAt?new Date(s.createdAt).toLocaleDateString('pt-BR'):'Não informado';
+    for(const [label,value] of [['Membros',number(s.members)],['Online',number(s.online)],['ID do servidor',s.id],['Cargos',number(s.roles)],['Criado em',date],['Dono',s.owner?.name||'Não informado'],['Categoria',s.category||'Outros']]){
+      const item=document.createElement('div');item.className='detail-fact';const name=document.createElement('strong');name.textContent=label;const val=document.createElement('div');val.textContent=value;item.append(name,val);facts.append(item);
+    }
+    body.append(facts);const desc=document.createElement('p');desc.textContent=s.description||'Sem descrição.';body.append(desc);
+    const join=document.createElement('a');join.className='join';join.textContent='Entrar no servidor';join.href=API+'/api/bump/join/'+encodeURIComponent(s.id);join.target='_blank';join.rel='noopener noreferrer';body.append(join);
+    panel.append(head,body);page.append(panel);
+  }catch{page.textContent='Não foi possível carregar este servidor.';const back=document.createElement('a');back.href=location.pathname;back.textContent=' ← Voltar';page.append(back)}
+}
+const serverId=new URL(location.href).searchParams.get('servidor');
+if(serverId)openServerPage(serverId);
 $('search').addEventListener('input',render);
-fetch(API+'/api/bump/servers').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{servers=d.servers;render()}).catch(()=>{$('status').textContent='Não foi possível carregar os servidores. Tente novamente mais tarde.'});
+if(!serverId)fetch(API+'/api/bump/servers').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{servers=d.servers;render()}).catch(()=>{$('status').textContent='Não foi possível carregar os servidores. Tente novamente mais tarde.'});
 </script></body></html>
