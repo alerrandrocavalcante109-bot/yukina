@@ -1106,6 +1106,13 @@ Object.assign(overrides["fi-FI"] ||= {}, {
   "created": "🌸 Luotiin {count} siirtoehdotusta.",
   "invalidDuration": "⏳ Virheellinen kesto. Käytä 30s, 5m, 1h tai 1d (enintään 7 päivää)."
 });
+
+// Titulos localizados das propostas que ainda usavam o texto-base.
+overrides["de-DE"].proposalTitle="# 💸 Kizuna-Überweisung";
+overrides["it-IT"].proposalTitle="# 💸 Pagamento Kizunas";
+overrides["ko-KR"].proposalTitle="# 💸 키즈나 송금";
+overrides["zh-CN"].proposalTitle="# 💸 绊币转账";
+overrides["zh-TW"].proposalTitle="# 💸 羈絆幣轉帳";
 const LOCALES=Object.fromEntries(LANGS.map(l=>[l,{...base,...(overrides[l]||{})}]));
 function getMessage(language,key,vars={}){const t=LOCALES[language]?.[key]||LOCALES["pt-BR"][key]||key;return String(t).replace(/\{([a-zA-Z0-9_]+)\}/g,(_,n)=>Object.prototype.hasOwnProperty.call(vars,n)?String(vars[n]):"");}
 module.exports={LOCALES,getMessage};
