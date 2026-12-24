@@ -299,3 +299,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Ainda pendente no Pay: descrições/metadados do Slash Command e opções continuam em português; conferir se todos os fluxos de expiração/recuperação são exercitados em runtime. Por isso, Pay permanece parcialmente concluído (`[~]`), não marcado como totalmente validado.
 - Commits desta etapa: `3d7ecdc85ddfcd5b27a997c43f227911ede70270`, `1203e75ccc38c05f577b019e4dc6dfe80e64b378`, `344c113b160ce1f44a8039ce1a0128e9c7041814`, `1a3d30449ec61c0a1d899e9a44425917c1a86e65`, `9616e33f1aa98a6c244ee2075ccaac5ec4412693`, `c5c4713b111d7a42e4c9ef551e11c763e9b9802a`.
 - A auditoria geral dos demais comandos e handlers continua pendente. Não houve teste de runtime no Discord, teste de banco de dados ou confirmação de deploy Render.
+
+
+## Pay — metadados Slash localizados (24/12/2026)
+- Reconsultados o acompanhamento, `commands/pay.js`, `systems/idioma/locales/pay.js` e a infraestrutura de idioma antes da edição.
+- Adicionadas localizações nativas do Discord para as descrições do comando `/kizunas`, subcomando `/pagar` e quatro opções (`usuario`, `valor`, `aceitacao`, `tempo`). Textos manuais redigidos para os idiomas disponíveis na enumeração de locales do Discord; os códigos bn-IN e ms-MY não possuem locale correspondente aceito pela API do Discord e permanecem disponíveis nas respostas do bot pelo catálogo normal.
+- Preservados nomes, tipos, obrigatoriedade, ordem das opções, aliases, IDs de componentes e lógica financeira. Nenhuma regra de transferência ou expiração foi modificada.
+- Validação executada: `commands/pay.js` compilado com `new Function`; revisão das seis posições de descrição e mapeamento de locales. Não foi executado o registro real dos comandos na API do Discord, teste MongoDB/runtime nem deploy Render.
+- Pay permanece parcialmente concluído até validação de runtime dos fluxos de expiração/recuperação e revisão do registro de comandos. Próxima etapa geral: continuar auditoria de comandos pendentes, começando por comandos listados no inventário do repositório.
+- Commit: `708b01d304585fca7d87055c8410d0dbb4df5a0a`.
