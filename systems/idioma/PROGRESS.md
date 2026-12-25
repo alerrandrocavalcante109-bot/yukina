@@ -308,3 +308,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação executada: `commands/pay.js` compilado com `new Function`; revisão das seis posições de descrição e mapeamento de locales. Não foi executado o registro real dos comandos na API do Discord, teste MongoDB/runtime nem deploy Render.
 - Pay permanece parcialmente concluído até validação de runtime dos fluxos de expiração/recuperação e revisão do registro de comandos. Próxima etapa geral: continuar auditoria de comandos pendentes, começando por comandos listados no inventário do repositório.
 - Commit: `708b01d304585fca7d87055c8410d0dbb4df5a0a`.
+
+
+## AFK — metadados Slash (25/12/2026)
+- Reconsultados o acompanhamento e os arquivos atuais do comando AFK, catálogo e infraestrutura de idioma na branch main.
+- O fluxo AFK já utilizava catálogo manual nos 25 idiomas para respostas, avisos automáticos, retorno e motivo; a auditoria desta execução identificou descrições do Slash ainda apenas em português.
+- Adicionadas descrições localizadas para o comando raiz, subcomando `afk` e opção `motivo`, com locales suportados pelo Discord. Códigos bn-IN e ms-MY permanecem no catálogo de respostas, mas não são enviados como locales de metadados porque não têm correspondência aceita pela API do Discord.
+- Mantidos nomes, aliases, limite de motivo, persistência, hooks e comportamento de desativação. Nenhuma lógica de ausência foi alterada.
+- Validação: compilação sintática de `commands/afk.js` com `new Function`; inspeção dos três pontos de descrição e do mapa de locales. Não executados testes de runtime/Discord, nem deploy Render.
+- Commit: `be57512760e60e582baa0ecfb34174e2afcf06b1`. AFK permanece parcialmente validado até publicação/sincronização dos metadados no Discord; auditoria geral de comandos pendente.
