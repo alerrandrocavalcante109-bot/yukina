@@ -317,3 +317,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Mantidos nomes, aliases, limite de motivo, persistência, hooks e comportamento de desativação. Nenhuma lógica de ausência foi alterada.
 - Validação: compilação sintática de `commands/afk.js` com `new Function`; inspeção dos três pontos de descrição e do mapa de locales. Não executados testes de runtime/Discord, nem deploy Render.
 - Commit: `be57512760e60e582baa0ecfb34174e2afcf06b1`. AFK permanece parcialmente validado até publicação/sincronização dos metadados no Discord; auditoria geral de comandos pendente.
+
+
+## Advertências — metadados Slash (26/12/2026)
+- Reconsultados o inventário da branch, o progresso, os dois comandos e o catálogo warnings antes da edição. Próximo conjunto escolhido: `advertencias` e `advertir-membro`.
+- O catálogo `systems/idioma/locales/warnings.js` já contém 24 mensagens manuais em todos os 25 idiomas; não foi duplicado nem reescrito.
+- Adicionadas descrições nativas do Discord localizadas para `/advertencias` e sua opção `usuario`; também para `/advertir membro` e as opções `usuario` e `motivo`. Usados 23 locales aceitos pelo Discord; bn-IN e ms-MY continuam cobertos nas respostas do bot, mas não têm locale correspondente aceito para metadados.
+- Preservados nomes, aliases, permissões, limites, botões, IDs, tempos e fluxo de confirmação. Nenhuma lógica de moderação alterada.
+- Validação: compilação sintática de ambos os comandos e do catálogo; catálogo carregado com 25 idiomas, 24 chaves e nenhuma chave ausente. Não executados testes de runtime/Discord nem deploy Render.
+- Commits: `1f5157409bf967eade3d216ece4b6e095940eebf` e `6ffadc52c2d079e37d7d59bd9814633b7bdb628c`. Auditoria geral permanece pendente; verificar também handlers de botões da advertência e sincronização real dos metadados Slash.
