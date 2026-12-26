@@ -232,7 +232,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
       privateReply: true,
     });
   } catch (error) {
-    console.error("[Yukina Pay] Não foi possível criar as propostas:", error);
+    console.error("[Yukina Pay] Não foi possível criar as propostas de transferencias:", error);
     return send({
       content: localized(language, "createFailed"),
       flags: MessageFlags.Ephemeral,
