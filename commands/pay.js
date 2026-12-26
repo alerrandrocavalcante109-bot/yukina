@@ -22,6 +22,11 @@ let balances = null;
 
 const PHRASE = "Uma nova troca foi proposta! Que este acordo seja marcado pela confiança e pelo respeito.";
 
+const PAY_SLASH_DESCRIPTIONS={"pt-BR":["Comandos relacionados às Kizunas.","Transfira Kizunas para outro membro.","Pessoa que receberá as Kizunas.","Quantidade de Kizunas (ex: 1500, 1.5k, 2m, all ou half).","Registrar sua aceitação automaticamente?","Prazo para aceitar (ex: 30s, 5m, 1h ou 1d)."],"en-US":["Commands related to Kizunas.","Transfer Kizunas to another member.","Person who will receive the Kizunas.","Kizuna amount (e.g. 1500, 1.5k, 2m, all or half).","Register your acceptance automatically?","Time limit to accept (e.g. 30s, 5m, 1h or 1d)."],"es-ES":["Comandos relacionados con las Kizunas.","Transfiere Kizunas a otro miembro.","Persona que recibirá las Kizunas.","Cantidad de Kizunas (p. ej., 1500, 1.5k, 2m, all o half).","¿Registrar tu aceptación automáticamente?","Plazo para aceptar (p. ej., 30s, 5m, 1h o 1d)."],"fr-FR":["Commandes liées aux Kizunas.","Transférez des Kizunas à un autre membre.","Personne qui recevra les Kizunas.","Quantité de Kizunas (ex. : 1500, 1.5k, 2m, all ou half).","Enregistrer automatiquement votre acceptation ?","Délai pour accepter (ex. : 30s, 5m, 1h ou 1d)."],"ja-JP":["キズナ関連のコマンド。","他のメンバーにキズナを送金します。","キズナを受け取るメンバー。","送金するキズナの量（例：1500、1.5k、2m、all、half）。","自分の承認を自動登録しますか？","承認期限（例：30s、5m、1h、1d）。"],"de-DE":["Befehle rund um Kizunas.","Überweise Kizunas an ein anderes Mitglied.","Person, die die Kizunas erhält.","Kizuna-Betrag (z. B. 1500, 1.5k, 2m, all oder half).","Deine Zustimmung automatisch registrieren?","Frist zur Zustimmung (z. B. 30s, 5m, 1h oder 1d)."],"it-IT":["Comandi relativi alle Kizunas.","Trasferisci Kizunas a un altro membro.","Persona che riceverà le Kizunas.","Quantità di Kizunas (es. 1500, 1.5k, 2m, all o half).","Registrare automaticamente la tua accettazione?","Tempo per accettare (es. 30s, 5m, 1h o 1d)."],"ko-KR":["키즈나 관련 명령어입니다.","다른 멤버에게 키즈나를 송금합니다.","키즈나를 받을 사람입니다.","키즈나 수량(예: 1500, 1.5k, 2m, all 또는 half).","수락을 자동으로 등록할까요?","수락 제한 시간(예: 30s, 5m, 1h 또는 1d)."],"zh-CN":["与绊币相关的命令。","向其他成员转账绊币。","接收绊币的成员。","绊币数量（例如：1500、1.5k、2m、all 或 half）。","是否自动记录你的接受？","接受期限（例如：30s、5m、1h 或 1d）。"],"zh-TW":["與羈絆幣相關的指令。","向其他成員轉帳羈絆幣。","接收羈絆幣的成員。","羈絆幣數量（例如：1500、1.5k、2m、all 或 half）。","是否自動記錄你的接受？","接受期限（例如：30s、5m、1h 或 1d）。"],"ru-RU":["Команды, связанные с кидзунами.","Переведите кидзуны другому участнику.","Получатель кидзун.","Количество кидзун (например: 1500, 1.5k, 2m, all или half).","Автоматически зарегистрировать ваше согласие?","Срок подтверждения (например: 30s, 5m, 1h или 1d)."],"ar-SA":["أوامر متعلقة بكيزونا.","حوّل كيزونا إلى عضو آخر.","الشخص الذي سيستلم كيزونا.","كمية كيزونا (مثل 1500 أو 1.5k أو 2m أو all أو half).","هل تريد تسجيل موافقتك تلقائيًا؟","مهلة القبول (مثل 30s أو 5m أو 1h أو 1d)."],"hi-IN":["किज़ुना से संबंधित कमांड।","किसी अन्य सदस्य को किज़ुना भेजें।","किज़ुना प्राप्त करने वाला व्यक्ति।","किज़ुना की मात्रा (जैसे 1500, 1.5k, 2m, all या half)।","क्या आपकी स्वीकृति अपने-आप दर्ज करें?","स्वीकार करने की समय-सीमा (जैसे 30s, 5m, 1h या 1d)।"],"bn-IN":["কিজুনা-সম্পর্কিত কমান্ড।","অন্য সদস্যকে কিজুনা পাঠান।","যিনি কিজুনা পাবেন।","কিজুনার পরিমাণ (যেমন 1500, 1.5k, 2m, all বা half)।","আপনার সম্মতি কি স্বয়ংক্রিয়ভাবে নথিভুক্ত হবে?","সম্মতির সময়সীমা (যেমন 30s, 5m, 1h বা 1d)।"],"nl-NL":["Commando's voor Kizunas.","Maak Kizunas over naar een ander lid.","Persoon die de Kizunas ontvangt.","Aantal Kizunas (bijv. 1500, 1.5k, 2m, all of half).","Je acceptatie automatisch registreren?","Termijn om te accepteren (bijv. 30s, 5m, 1h of 1d)."],"pl-PL":["Polecenia związane z Kizunas.","Przekaż Kizunas innemu członkowi.","Osoba, która otrzyma Kizunas.","Liczba Kizunas (np. 1500, 1.5k, 2m, all lub half).","Automatycznie zarejestrować Twoją akceptację?","Czas na akceptację (np. 30s, 5m, 1h lub 1d)."],"tr-TR":["Kizunalarla ilgili komutlar.","Başka bir üyeye Kizuna aktar.","Kizunaları alacak kişi.","Kizuna miktarı (örn. 1500, 1.5k, 2m, all veya half).","Onayın otomatik kaydedilsin mi?","Kabul süresi (örn. 30s, 5m, 1h veya 1d)."],"uk-UA":["Команди, пов’язані з кізунами.","Переказати кізуни іншому учаснику.","Особа, яка отримає кізуни.","Кількість кізун (наприклад, 1500, 1.5k, 2m, all або half).","Автоматично зареєструвати вашу згоду?","Час на прийняття (наприклад, 30s, 5m, 1h або 1d)."],"vi-VN":["Các lệnh liên quan đến Kizuna.","Chuyển Kizuna cho thành viên khác.","Người sẽ nhận Kizuna.","Số Kizuna (ví dụ: 1500, 1.5k, 2m, all hoặc half).","Tự động ghi nhận sự chấp thuận của bạn?","Thời hạn chấp nhận (ví dụ: 30s, 5m, 1h hoặc 1d)."],"th-TH":["คำสั่งที่เกี่ยวข้องกับคิซึนะ","โอนคิซึนะให้สมาชิกคนอื่น","ผู้ที่จะได้รับคิซึนะ","จำนวนคิซึนะ (เช่น 1500, 1.5k, 2m, all หรือ half)","บันทึกการยอมรับของคุณโดยอัตโนมัติหรือไม่","เวลาสำหรับยอมรับ (เช่น 30s, 5m, 1h หรือ 1d)"],"id-ID":["Perintah terkait Kizuna.","Transfer Kizuna ke anggota lain.","Orang yang akan menerima Kizuna.","Jumlah Kizuna (mis. 1500, 1.5k, 2m, all atau half).","Catat persetujuanmu secara otomatis?","Batas waktu untuk menerima (mis. 30s, 5m, 1h atau 1d)."],"ms-MY":["Perintah berkaitan Kizuna.","Pindahkan Kizuna kepada ahli lain.","Orang yang akan menerima Kizuna.","Jumlah Kizuna (cth. 1500, 1.5k, 2m, all atau half).","Daftarkan penerimaan anda secara automatik?","Tempoh untuk menerima (cth. 30s, 5m, 1h atau 1d)."],"sv-SE":["Kommandon relaterade till Kizunas.","Överför Kizunas till en annan medlem.","Personen som tar emot Kizunas.","Antal Kizunas (t.ex. 1500, 1.5k, 2m, all eller half).","Ska ditt godkännande registreras automatiskt?","Tidsgräns för att godkänna (t.ex. 30s, 5m, 1h eller 1d)."],"da-DK":["Kommandoer relateret til Kizunas.","Overfør Kizunas til et andet medlem.","Personen, der modtager Kizunas.","Antal Kizunas (f.eks. 1500, 1.5k, 2m, all eller half).","Registrer din accept automatisk?","Frist for accept (f.eks. 30s, 5m, 1h eller 1d)."],"fi-FI":["Kizunoihin liittyvät komennot.","Siirrä Kizunoita toiselle jäsenelle.","Henkilö, joka vastaanottaa Kizunat.","Kizunoiden määrä (esim. 1500, 1.5k, 2m, all tai half).","Kirjataanko hyväksyntäsi automaattisesti?","Hyväksymisaika (esim. 30s, 5m, 1h tai 1d)."]};
+const PAY_DISCORD_LOCALES={"pt-BR":"pt-BR","en-US":"en-US","es-ES":"es-ES","fr-FR":"fr","ja-JP":"ja","de-DE":"de","it-IT":"it","ko-KR":"ko","zh-CN":"zh-CN","zh-TW":"zh-TW","ru-RU":"ru","ar-SA":"ar","hi-IN":"hi","nl-NL":"nl","pl-PL":"pl","tr-TR":"tr","uk-UA":"uk","vi-VN":"vi","th-TH":"th","id-ID":"id","sv-SE":"sv-SE","da-DK":"da","fi-FI":"fi"};
+function payDescriptions(index){return Object.fromEntries(Object.entries(PAY_SLASH_DESCRIPTIONS).map(([language,values])=>[PAY_DISCORD_LOCALES[language],values[index]]).filter(([locale])=>Boolean(locale)));}
+
+
 async function getCollections() {
   if (proposals && balances) return { proposals, balances };
   if (!MONGODB_URI) throw new Error("MONGODB_URI não está configurada.");
@@ -92,9 +97,9 @@ function proposalText(proposal, language = "pt-BR") {
   return [
     localized(language, "proposalTitle"),
     "",
-    "<@" + proposal.senderId + "> está prestes a transferir **" + format(proposal.amount) + "** <:1000008301:1572057568086335508> para <@" + proposal.recipientId + ">!",
+    localized(language, "proposalTransfer", { sender: "<@" + proposal.senderId + ">", amount: format(proposal.amount, language), recipient: "<@" + proposal.recipientId + ">" }),
     "",
-    "**🏧 •** Para concluir a transferência, você e <@" + proposal.recipientId + "> precisam aceitar a transação clicando no botão abaixo.",
+    localized(language, "proposalAccept", { recipient: "<@" + proposal.recipientId + ">" }),
     "",
     localized(language, "proposalExpire", { timestamp: "<t:" + timestamp + ":F> (<t:" + timestamp + ":R>)" }),
     "",
@@ -195,6 +200,7 @@ async function createProposals({ guild, sender, recipients, amountInput, autoAcc
         senderId: String(sender.id),
         recipientId: String(recipient.id),
         amount,
+        language,
         batchSize: validRecipients.length,
         batchIndex: index + 1,
         acceptedBy: autoAccept ? [String(sender.id)] : [],
@@ -255,20 +261,21 @@ async function handleButton(interaction) {
     if (String(interaction.guildId) !== String(proposal.guildId)) {
       return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "wrongGuild"), flags: MessageFlags.Ephemeral });
     }
+    const language = proposal.language || await getUserLanguage(proposal.senderId);
     const userId = String(interaction.user.id);
     if (userId !== proposal.senderId && userId !== proposal.recipientId) {
       return interaction.followUp({
-        content: localized(await getUserLanguage(interaction.user.id), "notParticipant", { user: "<@"+userId+">", sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
+        content: localized(language, "notParticipant", { user: "<@"+userId+">", sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
         flags: MessageFlags.Ephemeral,
         allowedMentions: { users: [userId, proposal.senderId, proposal.recipientId], parse: [] },
       });
     }
     if (proposal.status !== "pending") {
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "proposalClosed"), flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(language, "proposalClosed"), flags: MessageFlags.Ephemeral });
     }
     if (new Date(proposal.expiresAt).getTime() <= Date.now()) {
-      await expireProposal(interaction.client, proposalId);
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "proposalExpired"), flags: MessageFlags.Ephemeral });
+      await expireProposal(interaction.client, proposalId, language);
+      return interaction.followUp({ content: localized(language, "proposalExpired"), flags: MessageFlags.Ephemeral });
     }
 
     if (action === "refuse") {
@@ -277,11 +284,11 @@ async function handleButton(interaction) {
         { $set: { status: "cancelled", closedAt: new Date(), refusedBy: userId } }
       );
       if (!cancelled.modifiedCount) {
-        return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "alreadyAnswered"), flags: MessageFlags.Ephemeral });
+        return interaction.followUp({ content: localized(language, "alreadyAnswered"), flags: MessageFlags.Ephemeral });
       }
       proposal = await proposalCollection.findOne({ id: proposalId });
       await interaction.message.edit({
-        content: "🌸 **Yukina Pay · Proposta cancelada**\nTudo bem: nem todo acordo precisa ser concluído. A proposta foi recusada e nenhuma Kizuna foi movimentada.",
+        content: localized(language, "proposalRefused"),
         components: [],
         allowedMentions: { parse: [] },
       });
@@ -302,19 +309,19 @@ async function handleButton(interaction) {
     proposal = await proposalCollection.findOne({ id: proposalId });
     if (!proposal) return;
     if (!changed.modifiedCount) {
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "alreadyAnsweredOpen"), flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(language, "alreadyAnsweredOpen"), flags: MessageFlags.Ephemeral });
     }
 
     if (proposal.acceptedBy.length < 2) {
       await interaction.message.edit({
-        content: proposalText(proposal, await getUserLanguage(interaction.user.id)),
-        components: buildRows(proposal, false, false, false, await getUserLanguage(interaction.user.id)),
+        content: proposalText(proposal, language),
+        components: buildRows(proposal, false, false, false, language),
         allowedMentions: { parse: [] },
       });
       return interaction.followUp({
         content: wasAccepted
-          ? localized(await getUserLanguage(interaction.user.id), "acceptanceRemoved")
-          : localized(await getUserLanguage(interaction.user.id), "acceptanceRegistered"),
+          ? localized(language, "acceptanceRemoved")
+          : localized(language, "acceptanceRegistered"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -329,7 +336,7 @@ async function handleButton(interaction) {
       { $set: { status: "processing", processingAt: new Date() } }
     );
     if (!claim.modifiedCount) {
-      return interaction.followUp({ content: localized(await getUserLanguage(interaction.user.id), "processing"), flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: localized(language, "processing"), flags: MessageFlags.Ephemeral });
     }
 
     const session = mongoClient.startSession();
@@ -376,13 +383,13 @@ async function handleButton(interaction) {
       );
       await interaction.message.edit({
         content: transferError.code === "INSUFFICIENT_BALANCE"
-          ? localized(await getUserLanguage(interaction.user.id), "transferInsufficient", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" })
-          : localized(await getUserLanguage(interaction.user.id), "transferFailed", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
+          ? localized(language, "transferInsufficient", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" })
+          : localized(language, "transferFailed", { sender: "<@"+proposal.senderId+">", recipient: "<@"+proposal.recipientId+">" }),
         components: [],
         allowedMentions: { parse: [] },
       }).catch(() => {});
       return interaction.followUp({
-        content: localized(await getUserLanguage(interaction.user.id), "transferFailedEphemeral"),
+        content: localized(language, "transferFailedEphemeral"),
         flags: MessageFlags.Ephemeral,
       });
     }
@@ -411,23 +418,23 @@ async function handleButton(interaction) {
       { $set: { status: "completed", completedAt: new Date() } }
     );
     await interaction.message.edit({
-      content: proposalText(proposal, await getUserLanguage(interaction.user.id)),
-      components: buildRows(proposal, true, true, false, await getUserLanguage(interaction.user.id)),
+      content: proposalText(proposal, language),
+      components: buildRows(proposal, true, true, false, language),
       allowedMentions: { parse: [] },
     }).catch(error => console.warn("[Yukina Pay] Transferência concluída, mas não consegui editar a proposta:", error.message));
     await interaction.channel.send({
       content: [
-        localized(await getUserLanguage(interaction.user.id), "transactionCompleted"),
+        localized(language, "transactionCompleted"),
         "",
-        localized(await getUserLanguage(interaction.user.id), "transactionLine", { sender: "<@"+proposal.senderId+">", amount: format(proposal.amount, await getUserLanguage(interaction.user.id)), recipient: "<@"+proposal.recipientId+">" }),
+        localized(language, "transactionLine", { sender: "<@"+proposal.senderId+">", amount: format(proposal.amount, language), recipient: "<@"+proposal.recipientId+">" }),
         "",
-        localized(await getUserLanguage(interaction.user.id), "balanceLine", { user: "<@"+proposal.senderId+">", balance: format(senderBalance, await getUserLanguage(interaction.user.id)), rank: senderRank }),
-        localized(await getUserLanguage(interaction.user.id), "balanceLine", { user: "<@"+proposal.recipientId+">", balance: format(recipientBalance, await getUserLanguage(interaction.user.id)), rank: recipientRank }),
+        localized(language, "balanceLine", { user: "<@"+proposal.senderId+">", balance: format(senderBalance, language), rank: senderRank }),
+        localized(language, "balanceLine", { user: "<@"+proposal.recipientId+">", balance: format(recipientBalance, language), rank: recipientRank }),
       ].join("\n"),
       allowedMentions: { users: [proposal.senderId, proposal.recipientId], parse: [] },
     }).catch(() => {});
     return interaction.followUp({
-      content: localized(await getUserLanguage(interaction.user.id), "transferSuccess"),
+      content: localized(language, "transferSuccess"),
       flags: MessageFlags.Ephemeral,
     });
   } catch (error) {
@@ -443,21 +450,23 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("kizunas")
     .setDescription("Comandos relacionados às Kizunas.")
+    .setDescriptionLocalizations(payDescriptions(0))
     .addSubcommand(subcommand =>
       subcommand
         .setName("pagar")
         .setDescription("Transfira Kizunas para outro membro.")
+        .setDescriptionLocalizations(payDescriptions(1))
         .addUserOption(option =>
-          option.setName("usuario").setDescription("Pessoa que receberá as Kizunas.").setRequired(true)
+          option.setName("usuario").setDescription("Pessoa que receberá as Kizunas.").setDescriptionLocalizations(payDescriptions(2)).setRequired(true)
         )
         .addStringOption(option =>
-          option.setName("valor").setDescription("Quantidade de Kizunas (ex: 1500, 1.5k, 2m, all ou half).").setRequired(true)
+          option.setName("valor").setDescription("Quantidade de Kizunas (ex: 1500, 1.5k, 2m, all ou half).").setDescriptionLocalizations(payDescriptions(3)).setRequired(true)
         )
         .addBooleanOption(option =>
-          option.setName("aceitacao").setDescription("Registrar sua aceitação automaticamente?").setRequired(false)
+          option.setName("aceitacao").setDescription("Registrar sua aceitação automaticamente?").setDescriptionLocalizations(payDescriptions(4)).setRequired(false)
         )
         .addStringOption(option =>
-          option.setName("tempo").setDescription("Prazo para aceitar (ex: 30s, 5m, 1h ou 1d).").setRequired(false)
+          option.setName("tempo").setDescription("Prazo para aceitar (ex: 30s, 5m, 1h ou 1d).").setDescriptionLocalizations(payDescriptions(5)).setRequired(false)
         )
     )
     .setDMPermission(false),

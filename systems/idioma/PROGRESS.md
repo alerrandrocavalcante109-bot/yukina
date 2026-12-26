@@ -253,3 +253,76 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação estática: compilação dos quatro arquivos JavaScript via parser `new Function`, e carregamento dos dois catálogos: 25 idiomas, 13 chaves cada, nenhuma chave ausente. Não executados testes de runtime, MongoDB, Discord ou deploy.
 - Pendências gerais permanecem: inventariar todos os comandos/fluxos, traduzir e integrar os comandos restantes, revisar metadados/descrições Slash localizadas e validar integrações. Não considerar a internacionalização concluída.
 - Commit: afbc12913f18f3ed41923a80ef8d2fe971651a69.
+
+
+
+## Tradução por menu de contexto (21/12/2026)
+- Consultados o acompanhamento e os arquivos atuais de `commands/traduzir-mensagem.js`, `systems/translator.js`, `systems/idioma/index.js` e os catálogos existentes antes da edição.
+- Criado `systems/idioma/locales/traduzir-mensagem.js` com 25 entradas manuais para os textos do embed (autor, rótulos, créditos e rodapé) e erros de texto vazio, limite, idioma não suportado, créditos insuficientes e falha.
+- Integrado o comando de contexto para consultar o idioma individual; o motor reutiliza o catálogo no embed e nas mensagens de erro. O serviço de tradução já existente, detecção de idioma de origem, cobrança/devolução de créditos e destino em português foram mantidos sem alteração.
+- Pendências: nome do menu de contexto `Traduzir para português` continua estático por ser metadado do comando; revisar compatibilidade com o registro de comandos e cobertura de exceções não previstas. O recurso externo de tradução não foi alterado nem criado.
+- Validação: revisão estática dos imports, nomes de chaves e placeholders. Não foi possível executar `node --check`, testes automatizados, runtime no Discord ou deploy Render nesta execução.
+- Commits: `ceae517`, `c2524d9` e `500c18b`.
+
+
+## Continuidade de pay — 21/12/2026
+- Consultados o acompanhamento, commands/pay.js, o catálogo pay e a infraestrutura de idioma na main.
+- Localizados os textos fixos da proposta e da recusa; corrigida a expressão de interpolação de variáveis no catálogo. Traduções manuais desses três textos nos 25 idiomas; botões e mensagem de sucesso ampliados nos demais idiomas.
+- Preservados IDs, regras de confirmação, prazos e transação. Ainda NÃO concluído: diversas mensagens de validação, erros, saldo, confirmação, expiração e resultado continuam em inglês por fallback nos idiomas sem tradução dedicada. Auditar também metadados do Slash e idioma da expiração após reinício.
+- Validação estática por revisão de referências; sintaxe automatizada, runtime Discord e deploy Render não executados nesta etapa.
+- Commits: a8c0d2e, 3b4332b, 9bb9da7.
+
+- Correção adicional: inicialização do catálogo en-US antes de Object.assign (commit 310a543). Catálogo executado isoladamente no ambiente de validação: 25 idiomas carregados e interpolação de botão de-DE verificada. Sintaxe de commands/pay.js e locales/pay.js compilada com Function; não equivale a teste do bot. Pay continua pendente de tradução integral.
+
+
+## Auditoria de Pay — 22/12/2026
+- Reconsultados o progresso, `commands/pay.js` e `systems/idioma/locales/pay.js` antes da edição.
+- Confirmada integração do idioma salvo na proposta e reutilização nas interações; mensagens de proposta e recusa, botões e mensagens públicas já têm traduções dedicadas em parte dos idiomas.
+- O catálogo contém 25 idiomas e 38 chaves, mas a auditoria comparativa encontrou várias chaves ainda iguais ao inglês em 23 idiomas (incluindo erros de validação, saldo insuficiente, falhas de processamento e respostas privadas). Portanto, Pay NÃO está completo. O catálogo não deve ser marcado como 25/25 traduzido apenas por conter as chaves herdadas.
+- Corrigida a inicialização defensiva do override en-US para a mensagem de recusa (commit 50446bf).
+- Validação executada: compilação sintática de `commands/pay.js` e `systems/idioma/locales/pay.js` via `new Function`; catálogo carregado com 25 idiomas e 38 chaves. Comparação com en-US identificou as chaves ainda herdadas. Não executados testes de runtime, banco MongoDB, Discord ou deploy Render.
+- Próximo passo: traduzir manualmente as chaves restantes para cada idioma, depois localizar metadados do Slash Command e verificar o caminho de expiração após reinício.
+
+
+## Pay — continuidade (23/12/2026)
+- Reconsultados o acompanhamento, commands/pay.js e o catálogo na main.
+- Adicionadas traduções manuais alemãs e italianas para as respostas restantes de validação, saldo, propostas, confirmações, falhas e processamento. Reutilizado o catálogo existente; lógica de pagamento não alterada.
+- Commits: eb865feb51e3bf65d9d9819446a023dc3088d572 e bef7d1e007cc68f3272c6af0b4f3d67882552531.
+- Sintaxe do catálogo validada por compilação JavaScript antes de cada commit. Não houve teste de runtime, Discord, MongoDB ou confirmação de deploy Render.
+- Pay continua parcial: outros idiomas ainda herdam mensagens em inglês; revisar também metadados Slash e expiração após reinício. Demais comandos e fluxos continuam sujeitos à auditoria geral. Automação não concluída.
+
+## Pay — ampliação das traduções manuais (23 de dezembro de 2026)
+- Reconsultados o acompanhamento, `commands/pay.js` e `systems/idioma/locales/pay.js` na branch `main` antes das alterações.
+- Ampliadas as traduções manuais de respostas, validações, estados de proposta, confirmação, expiração, falhas, conclusão, saldo/rank e botões. Foram concluídas as chaves restantes para espanhol, francês, japonês, coreano, chinês simplificado/tradicional, russo, árabe, hindi, bengali, neerlandês, polonês, turco, ucraniano, vietnamita, tailandês, indonésio, malaio, sueco, dinamarquês e finlandês; também foram corrigidos títulos de proposta que ainda herdavam o inglês.
+- Auditoria do catálogo: 25 códigos carregados, 38 chaves por idioma; nenhum dos 24 idiomas não-base ficou com texto idêntico ao inglês-base. As 38 chaves referenciadas por `commands/pay.js` existem no catálogo e não foram encontrados placeholders divergentes.
+- Sintaxe de `commands/pay.js` compilada e catálogo executado isoladamente com sucesso. Isto não substitui teste de runtime com Discord/MongoDB.
+- Ainda pendente no Pay: descrições/metadados do Slash Command e opções continuam em português; conferir se todos os fluxos de expiração/recuperação são exercitados em runtime. Por isso, Pay permanece parcialmente concluído (`[~]`), não marcado como totalmente validado.
+- Commits desta etapa: `3d7ecdc85ddfcd5b27a997c43f227911ede70270`, `1203e75ccc38c05f577b019e4dc6dfe80e64b378`, `344c113b160ce1f44a8039ce1a0128e9c7041814`, `1a3d30449ec61c0a1d899e9a44425917c1a86e65`, `9616e33f1aa98a6c244ee2075ccaac5ec4412693`, `c5c4713b111d7a42e4c9ef551e11c763e9b9802a`.
+- A auditoria geral dos demais comandos e handlers continua pendente. Não houve teste de runtime no Discord, teste de banco de dados ou confirmação de deploy Render.
+
+
+## Pay — metadados Slash localizados (24/12/2026)
+- Reconsultados o acompanhamento, `commands/pay.js`, `systems/idioma/locales/pay.js` e a infraestrutura de idioma antes da edição.
+- Adicionadas localizações nativas do Discord para as descrições do comando `/kizunas`, subcomando `/pagar` e quatro opções (`usuario`, `valor`, `aceitacao`, `tempo`). Textos manuais redigidos para os idiomas disponíveis na enumeração de locales do Discord; os códigos bn-IN e ms-MY não possuem locale correspondente aceito pela API do Discord e permanecem disponíveis nas respostas do bot pelo catálogo normal.
+- Preservados nomes, tipos, obrigatoriedade, ordem das opções, aliases, IDs de componentes e lógica financeira. Nenhuma regra de transferência ou expiração foi modificada.
+- Validação executada: `commands/pay.js` compilado com `new Function`; revisão das seis posições de descrição e mapeamento de locales. Não foi executado o registro real dos comandos na API do Discord, teste MongoDB/runtime nem deploy Render.
+- Pay permanece parcialmente concluído até validação de runtime dos fluxos de expiração/recuperação e revisão do registro de comandos. Próxima etapa geral: continuar auditoria de comandos pendentes, começando por comandos listados no inventário do repositório.
+- Commit: `708b01d304585fca7d87055c8410d0dbb4df5a0a`.
+
+
+## AFK — metadados Slash (25/12/2026)
+- Reconsultados o acompanhamento e os arquivos atuais do comando AFK, catálogo e infraestrutura de idioma na branch main.
+- O fluxo AFK já utilizava catálogo manual nos 25 idiomas para respostas, avisos automáticos, retorno e motivo; a auditoria desta execução identificou descrições do Slash ainda apenas em português.
+- Adicionadas descrições localizadas para o comando raiz, subcomando `afk` e opção `motivo`, com locales suportados pelo Discord. Códigos bn-IN e ms-MY permanecem no catálogo de respostas, mas não são enviados como locales de metadados porque não têm correspondência aceita pela API do Discord.
+- Mantidos nomes, aliases, limite de motivo, persistência, hooks e comportamento de desativação. Nenhuma lógica de ausência foi alterada.
+- Validação: compilação sintática de `commands/afk.js` com `new Function`; inspeção dos três pontos de descrição e do mapa de locales. Não executados testes de runtime/Discord, nem deploy Render.
+- Commit: `be57512760e60e582baa0ecfb34174e2afcf06b1`. AFK permanece parcialmente validado até publicação/sincronização dos metadados no Discord; auditoria geral de comandos pendente.
+
+
+## Advertências — metadados Slash (26/12/2026)
+- Reconsultados o inventário da branch, o progresso, os dois comandos e o catálogo warnings antes da edição. Próximo conjunto escolhido: `advertencias` e `advertir-membro`.
+- O catálogo `systems/idioma/locales/warnings.js` já contém 24 mensagens manuais em todos os 25 idiomas; não foi duplicado nem reescrito.
+- Adicionadas descrições nativas do Discord localizadas para `/advertencias` e sua opção `usuario`; também para `/advertir membro` e as opções `usuario` e `motivo`. Usados 23 locales aceitos pelo Discord; bn-IN e ms-MY continuam cobertos nas respostas do bot, mas não têm locale correspondente aceito para metadados.
+- Preservados nomes, aliases, permissões, limites, botões, IDs, tempos e fluxo de confirmação. Nenhuma lógica de moderação alterada.
+- Validação: compilação sintática de ambos os comandos e do catálogo; catálogo carregado com 25 idiomas, 24 chaves e nenhuma chave ausente. Não executados testes de runtime/Discord nem deploy Render.
+- Commits: `1f5157409bf967eade3d216ece4b6e095940eebf` e `6ffadc52c2d079e37d7d59bd9814633b7bdb628c`. Auditoria geral permanece pendente; verificar também handlers de botões da advertência e sincronização real dos metadados Slash.

@@ -1,0 +1,128 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Divulgação de servidores · Yukina</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100a1b;color:#fff4ff;font:16px system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 10% 0%,#552449 0,transparent 42%),radial-gradient(ellipse at 90% 10%,#38245c 0,transparent 40%)}main{max-width:1150px;margin:auto;padding:24px 20px 60px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}a{color:#f9b5e5;text-decoration:none}h1{font-size:clamp(36px,7vw,72px);letter-spacing:-.05em;margin:38px 0 8px;background:linear-gradient(100deg,#ff9ed8,#b69aff);background-clip:text;color:transparent}p{color:#d5c4df;line-height:1.6}.filters{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}input,select{background:#21152f;color:white;border:1px solid #74558a;border-radius:12px;padding:13px;font:inherit}input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:40px}.card{border:1px solid #694b80;border-radius:18px;background:#21152f;padding:20px;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}.card h2{margin:0;font-size:22px}.tag{color:#f4b5e3;font-size:13px}.card p{margin:0;white-space:normal}.stats{color:#c8b4d8;font-size:14px}.join{margin-top:auto;display:block;text-align:center;background:linear-gradient(110deg,#f58bc9,#ad90f1);color:#21132b;border-radius:12px;padding:12px;font-weight:700}button{cursor:pointer}#status{padding:20px 0;color:#d5c4df}footer{margin-top:30px;color:#bda8cc} @media(max-width:500px){header{flex-wrap:wrap}.filters>*{width:100%}}
+.categories{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}.category-btn{background:#21152f;color:#eadbf4;border:1px solid #74558a;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}.category-btn:hover{border-color:#f4a5db}.category-btn[aria-pressed="true"]{background:linear-gradient(110deg,#f58bc9,#ad90f1);color:#21132b;border-color:transparent;font-weight:700}.category-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.server-icon{width:100%;height:160px;object-fit:cover;object-position:center;border-radius:12px;background:#382449;display:block}.card{align-items:stretch}.card p{overflow-wrap:anywhere}.icon-fallback{display:grid;place-items:center;font-size:28px;color:#f4b5e3}
+.card{padding:0;overflow:hidden;gap:0}.card-head{position:relative;height:190px;background:#382449;display:flex;justify-content:center;align-items:center;isolation:isolate}.card-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}.card-head.has-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(33,21,47,.65));z-index:-1}.card-head .server-icon{width:96px;height:96px;border:4px solid #21152f;border-radius:50%;box-shadow:0 3px 14px #100a1b99;position:relative;top:12px;object-fit:cover}.card-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}.card-head.cover-only .card-cover{z-index:0}.card-head.cover-only::after{display:none}
+.card-head{height:180px;overflow:hidden;align-items:flex-end;padding-bottom:12px}.card-head .card-cover{z-index:0;object-fit:cover;object-position:center}.card-head.has-banner::after{z-index:1;pointer-events:none}.card-head .server-icon{z-index:2;top:auto;flex-shrink:0;width:100px;height:100px}.card-head .icon-fallback{display:grid}.card-head.cover-only{padding-bottom:0}.card-head.cover-only .card-cover{z-index:0}.card-head:not(.has-banner):not(.cover-only){background:linear-gradient(135deg,#55305e,#302147)}
+.server-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;margin:0;width:100%;padding:14px 12px;min-height:56px;border-radius:0 0 22px 22px;background:linear-gradient(110deg,#a86be0,#f38acb);color:#24132e;font-size:13px;font-weight:700;text-align:center}.server-meta span{white-space:nowrap}.server-meta .online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#176f45;margin-right:4px}.card-body{padding-top:12px}
+
+/* Media layer: keep banner and avatar independent at every viewport size. */
+.card-head{height:auto;aspect-ratio:16/9;min-height:160px;padding:0;display:block;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#55305e,#302147)}
+.card-head .card-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;display:block}
+.card-head.has-banner::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(transparent 60%,rgba(33,21,47,.45))}
+.card-head .server-icon{position:absolute;z-index:2;left:50%;top:auto;bottom:10px;transform:translateX(-50%);width:clamp(72px,22%,108px);height:auto;aspect-ratio:1;object-fit:cover;object-position:center;border:3px solid #21152f;border-radius:50%;background:#382449;box-shadow:0 3px 12px #100a1b99}
+.card-head.cover-only .card-cover{object-fit:cover;object-position:center;filter:none;transform:none;background:#382449}
+.card-head.cover-only::after{display:none}
+.card-head .icon-fallback{display:grid;place-items:center}
+.server-meta{margin:0;width:100%;min-height:56px;border-radius:0 0 22px 22px}
+.server-meta .meta-name{flex-basis:100%;font-size:18px;overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+.card-head .server-icon{left:12px;bottom:10px;transform:none}
+
+/* Explicit vertical spacing between directory cards, including mobile. */
+#grid{row-gap:64px;column-gap:24px}
+@media(max-width:600px){#grid{row-gap:80px}}
+.card{cursor:pointer}.card:focus-visible{outline:2px solid #f5a3e0;outline-offset:3px}
+#server-dialog{background:#21152f;color:#fff4ff;border:1px solid #74558a;border-radius:18px;padding:0;width:min(520px,92vw);max-height:90vh;overflow:auto}
+#server-dialog::backdrop{background:rgba(10,5,18,.8)}
+#server-dialog .detail-content{padding:20px;display:flex;flex-direction:column;gap:14px}
+#server-dialog .server-meta{border-radius:12px;padding:12px;color:#24132e}#server-dialog h2,#server-dialog p{margin:0;overflow-wrap:anywhere}
+#server-dialog .close-detail{position:absolute;right:10px;top:10px;z-index:5;border:1px solid #74558a;background:#21152f;color:white;border-radius:50%;width:38px;height:38px;font-size:24px}
+#server-page[hidden],main[hidden]{display:none!important}
+#server-page .card-head{border-radius:18px 18px 0 0}
+.detail-panel{border:1px solid #694b80;border-radius:18px;overflow:hidden;background:#21152f}
+.detail-content{padding:22px;display:flex;flex-direction:column;gap:14px}
+.detail-content h2,.detail-content p{margin:0}
+.detail-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.detail-fact{padding:12px;background:#30203f;border-radius:10px;overflow-wrap:anywhere}
+.back-link{display:inline-block;margin-bottom:18px}
+.card{position:relative}.card .info-button{position:absolute;top:10px;right:10px;z-index:4;display:grid;place-items:center;width:38px;height:38px;border:1px solid #cda7e5;border-radius:50%;background:#21152f;color:#fff;font-size:21px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #0006}.info-button:hover{background:#75458d}.info-button:focus-visible{outline:2px solid white;outline-offset:2px}</style></head><body><main><header><strong>🌸 Yukina · Diretório</strong><a href="https://discord.gg/9e5uFSAnU">Comunidade</a></header>
+<h1>Divulgação de servidores</h1><p>Encontre novas comunidades no Discord. Descubra servidores impulsionados pelos membros com o Bump da Yukina.</p>
+<div class="filters"><input id="search" placeholder="Buscar servidor..." aria-label="Buscar servidor"></div>
+<nav id="categories" class="categories" aria-label="Filtrar por categoria"></nav>
+<div id="status" role="status">Carregando servidores...</div><section class="grid" id="grid"></section><footer>Para divulgar seu servidor, configure /bump no Discord.</footer></main>
+<main id="server-page" hidden></main>
+<script src="/api-config.js"></script>
+<script>
+const API=String(window.YUKINA_API_URL || "").replace(/\/$/,"");
+const $=id=>document.getElementById(id);let servers=[],selectedCategory="";
+const categories=["Anime e Mangá","Jogos","Comunidades","Amizade","Música","Programação","Tecnologia","RPG","Estudos","Entretenimento","Arte","Economia","Outros"];
+function categoryButtons(){const nav=$('categories');nav.replaceChildren();for(const c of ["",...categories]){const b=document.createElement("button");b.type="button";b.className="category-btn";b.textContent=c||"Todas as categorias";b.setAttribute("aria-pressed",String(c===selectedCategory));b.addEventListener("click",()=>{selectedCategory=c;categoryButtons();render()});nav.append(b)}}
+categoryButtons();
+function highResolutionBanner(src){
+  if(!src)return null;
+  try{
+    const url=new URL(src);
+    if((url.hostname==='cdn.discordapp.com'||url.hostname==='media.discordapp.net') && url.pathname.startsWith('/banners/')){
+      url.searchParams.set('size','4096');
+      return url.toString();
+    }
+  }catch{}
+  return src;
+}
+function showServer(s){
+  const url=new URL(location.href);url.searchParams.set('servidor',s.id);location.href=url.toString();
+}
+function render(){const q=$('search').value.toLocaleLowerCase(),cat=selectedCategory;
+let list=servers.filter(s=>(!cat||s.category===cat)&&[s.name,s.description,s.category].join(' ').toLocaleLowerCase().includes(q));
+list.sort((a,b)=>b.bumps-a.bumps||b.lastBumpAt-a.lastBumpAt);
+$('grid').replaceChildren();$('status').textContent=list.length+' servidor(es) encontrado(s).';
+for(const s of list){const card=document.createElement('article');card.className='card';
+const head=document.createElement('div');head.className='card-head';
+const body=document.createElement('div');body.className='card-body';
+const cover=highResolutionBanner(s.banner) || s.icon;
+function addCover(src, banner){
+  const img=document.createElement('img');img.className='card-cover';img.alt='';img.loading='eager';
+  head.classList.add(banner?'has-banner':'cover-only');
+  img.addEventListener('error',()=>{img.remove();head.classList.remove('has-banner','cover-only');if(banner&&s.icon) addCover(s.icon,false)},{once:true});
+  img.src=src;head.prepend(img);
+}
+if(cover) addCover(cover,!!s.banner);
+if(s.icon){
+  const icon=document.createElement('img');icon.className='server-icon';icon.alt='Ícone de '+s.name;icon.loading='eager';
+  icon.addEventListener('error',()=>icon.remove(),{once:true});icon.src=s.icon;head.append(icon);
+}
+if(!cover){const fallback=document.createElement('div');fallback.className='server-icon icon-fallback';fallback.textContent='🌸';head.append(fallback)}
+
+const meta=document.createElement('div');meta.className='server-meta';
+const count=n=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString('pt-BR'):'—';
+const total=document.createElement('span');total.textContent='👥 '+count(s.members)+' membros';
+const online=document.createElement('span');const dot=document.createElement('i');dot.className='online-dot';online.append(dot,document.createTextNode(count(s.online)+' online'));
+const category=document.createElement('span');category.textContent='🏷️ '+(s.category||'Outros');
+const serverName=document.createElement('strong');serverName.className='meta-name';serverName.textContent=s.name;meta.append(serverName,total,online,category);card.append(head,meta,body);
+for(const [tag,cls,txt] of [['p','',s.description]]){const el=document.createElement(tag);el.className=cls;el.textContent=txt;body.append(el)}
+const a=document.createElement('a');a.className='join';a.textContent='Entrar no servidor';a.href=API+'/api/bump/join/'+encodeURIComponent(s.id);a.target='_blank';a.rel='noopener noreferrer';body.append(a);const info=document.createElement('button');info.type='button';info.className='info-button';info.textContent='ⓘ';info.title='Informações do servidor';info.setAttribute('aria-label','Informações de '+s.name);info.addEventListener('click',e=>{e.stopPropagation();showServer(s)});card.append(info);card.tabIndex=0;card.setAttribute('aria-label','Informações de '+s.name);card.addEventListener('click',e=>{if(!e.target.closest('a,button'))showServer(s)});card.addEventListener('keydown',e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showServer(s,head,meta)}});$('grid').append(card)}
+}
+async function openServerPage(id){
+  document.querySelector('main').hidden=true;
+  const page=$('server-page');page.hidden=false;page.textContent='Carregando informações...';
+  try{
+    const response=await fetch(API+'/api/bump/server/'+encodeURIComponent(id));
+    if(!response.ok)throw Error();
+    const {server:s}=await response.json();
+    page.replaceChildren();
+    const back=document.createElement('a');back.className='back-link';back.textContent='← Voltar à divulgação';
+    const url=new URL(location.href);url.searchParams.delete('servidor');back.href=url.toString();page.append(back);
+    const panel=document.createElement('article');panel.className='detail-panel';
+    const head=document.createElement('div');head.className='card-head';
+    const cover=highResolutionBanner(s.banner)||s.icon;
+    if(cover){const img=document.createElement('img');img.className='card-cover';img.alt='Banner';img.src=cover;head.classList.add(s.banner?'has-banner':'cover-only');head.append(img)}
+    if(s.icon){const img=document.createElement('img');img.className='server-icon';img.alt='Foto do servidor';img.src=s.icon;head.append(img)}
+    const body=document.createElement('div');body.className='detail-content';
+    const title=document.createElement('h2');title.textContent=s.name;body.append(title);
+    const facts=document.createElement('div');facts.className='detail-facts';
+    const number=n=>typeof n==='number'?n.toLocaleString('pt-BR'):'Não informado';
+    const date=s.createdAt?new Date(s.createdAt).toLocaleDateString('pt-BR'):'Não informado';
+    for(const [label,value] of [['Membros',number(s.members)],['Online',number(s.online)],['ID do servidor',s.id],['Cargos',number(s.roles)],['Criado em',date],['Dono',s.owner?.name||'Não informado'],['Categoria',s.category||'Outros']]){
+      const item=document.createElement('div');item.className='detail-fact';const name=document.createElement('strong');name.textContent=label;const val=document.createElement('div');val.textContent=value;item.append(name,val);facts.append(item);
+    }
+    body.append(facts);const desc=document.createElement('p');desc.textContent=s.description||'Sem descrição.';body.append(desc);
+    const join=document.createElement('a');join.className='join';join.textContent='Entrar no servidor';join.href=API+'/api/bump/join/'+encodeURIComponent(s.id);join.target='_blank';join.rel='noopener noreferrer';body.append(join);
+    panel.append(head,body);page.append(panel);
+  }catch{page.textContent='Não foi possível carregar este servidor.';const back=document.createElement('a');back.href=location.pathname;back.textContent=' ← Voltar';page.append(back)}
+}
+const serverId=new URL(location.href).searchParams.get('servidor');
+if(serverId)openServerPage(serverId);
+$('search').addEventListener('input',render);
+if(!serverId)fetch(API+'/api/bump/servers').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{servers=d.servers;render()}).catch(()=>{$('status').textContent='Não foi possível carregar os servidores. Tente novamente mais tarde.'});
+</script></body></html>

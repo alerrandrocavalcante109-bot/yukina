@@ -8,6 +8,39 @@ const languageSystem = require("../systems/idioma");
 const afkLocale = require("../systems/idioma/locales/afk");
 function tr(language, key, variables) { return afkLocale.getMessage(language, key, variables); }
 const DATA_FILE = path.join(process.cwd(), "data", "afk-status.json");
+
+const AFK_DISCORD_LOCALES = {
+  "pt-BR":"pt-BR","en-US":"en-US","es-ES":"es-ES","fr-FR":"fr","ja-JP":"ja","de-DE":"de","it-IT":"it","ko-KR":"ko","zh-CN":"zh-CN","zh-TW":"zh-TW","ru-RU":"ru","ar-SA":"ar","hi-IN":"hi","nl-NL":"nl","pl-PL":"pl","tr-TR":"tr","uk-UA":"uk","vi-VN":"vi","th-TH":"th","id-ID":"id","sv-SE":"sv-SE","da-DK":"da","fi-FI":"fi"
+};
+const AFK_DESCRIPTIONS = {
+  "pt-BR":["Ative ou gerencie sua ausência.","Ative o estado de ausência.","Motivo da ausência (opcional)."],
+  "en-US":["Activate or manage your away status.","Activate your away status.","Reason for your absence (optional)."],
+  "es-ES":["Activa o administra tu estado de ausencia.","Activa el estado de ausencia.","Motivo de la ausencia (opcional)."],
+  "fr-FR":["Activez ou gérez votre statut d’absence.","Activez le statut d’absence.","Motif de l’absence (facultatif)."],
+  "ja-JP":["離席状態を有効化または管理します。","離席状態を有効にします。","不在の理由（任意）。"],
+  "de-DE":["Aktiviere oder verwalte deinen Abwesenheitsstatus.","Aktiviere den Abwesenheitsstatus.","Grund für deine Abwesenheit (optional)."],
+  "it-IT":["Attiva o gestisci il tuo stato di assenza.","Attiva lo stato di assenza.","Motivo dell’assenza (facoltativo)."],
+  "ko-KR":["자리 비움 상태를 활성화하거나 관리합니다.","자리 비움 상태를 활성화합니다.","자리 비움 사유(선택 사항)."],
+  "zh-CN":["启用或管理你的离开状态。","启用离开状态。","离开原因（可选）。"],
+  "zh-TW":["啟用或管理你的離開狀態。","啟用離開狀態。","離開原因（選填）。"],
+  "ru-RU":["Включите или настройте статус отсутствия.","Включить статус отсутствия.","Причина отсутствия (необязательно)."],
+  "ar-SA":["فعّل حالة الغياب أو أدرها.","فعّل حالة الغياب.","سبب الغياب (اختياري)."],
+  "hi-IN":["अपनी अनुपस्थिति स्थिति चालू या प्रबंधित करें।","अनुपस्थिति स्थिति चालू करें।","अनुपस्थिति का कारण (वैकल्पिक)।"],
+  "nl-NL":["Activeer of beheer je afwezigheidsstatus.","Activeer je afwezigheidsstatus.","Reden van afwezigheid (optioneel)."],
+  "pl-PL":["Włącz lub zarządzaj statusem nieobecności.","Włącz status nieobecności.","Powód nieobecności (opcjonalnie)."],
+  "tr-TR":["Uzakta durumunu etkinleştir veya yönet.","Uzakta durumunu etkinleştir.","Uzakta olma nedeni (isteğe bağlı)."],
+  "uk-UA":["Увімкніть або налаштуйте статус відсутності.","Увімкнути статус відсутності.","Причина відсутності (необов’язково)."],
+  "vi-VN":["Bật hoặc quản lý trạng thái vắng mặt.","Bật trạng thái vắng mặt.","Lý do vắng mặt (không bắt buộc)."],
+  "th-TH":["เปิดหรือจัดการสถานะไม่อยู่","เปิดสถานะไม่อยู่","เหตุผลที่ไม่อยู่ (ไม่บังคับ)"],
+  "id-ID":["Aktifkan atau kelola status sedang pergi.","Aktifkan status sedang pergi.","Alasan ketidakhadiran (opsional)."],
+  "sv-SE":["Aktivera eller hantera din frånvarostatus.","Aktivera frånvarostatus.","Orsak till frånvaron (valfritt)."],
+  "da-DK":["Aktivér eller administrer din fraværsstatus.","Aktivér fraværsstatus.","Årsag til fraværet (valgfrit)."],
+  "fi-FI":["Ota poissaolotila käyttöön tai hallitse sitä.","Ota poissaolotila käyttöön.","Poissaolon syy (valinnainen)."]
+};
+function afkDescriptionLocalizations(index) {
+  return Object.fromEntries(Object.entries(AFK_DESCRIPTIONS).map(([language, values]) => [AFK_DISCORD_LOCALES[language], values[index]]).filter(([locale]) => Boolean(locale)));
+}
+
 const active = new Map();
 const hooked = new WeakSet();
 let localData;
@@ -129,9 +162,10 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("ativar")
     .setDescription("Ative ou gerencie sua ausência.")
+    .setDescriptionLocalizations(afkDescriptionLocalizations(0))
     .setDMPermission(false)
-    .addSubcommand(sub => sub.setName("afk").setDescription("Ative o estado de ausência.")
-      .addStringOption(option => option.setName("motivo").setDescription("Motivo da ausência (opcional).").setRequired(false).setMaxLength(350))),
+    .addSubcommand(sub => sub.setName("afk").setDescription("Ative o estado de ausência.").setDescriptionLocalizations(afkDescriptionLocalizations(1))
+      .addStringOption(option => option.setName("motivo").setDescription("Motivo da ausência (opcional).").setDescriptionLocalizations(afkDescriptionLocalizations(2)).setRequired(false).setMaxLength(350))),
   name: "afk",
   aliases: ["ausente", "ausentar"],
   async execute(interaction) {

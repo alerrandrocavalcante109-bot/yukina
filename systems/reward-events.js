@@ -25,12 +25,22 @@ function parseRep(content) {
 }
 function bumpUser(message) {
   const actor = message.interactionMetadata?.user?.id || message.interaction?.user?.id;
-  if (actor) return actor;
+  if (actor && actor !== DISBOARD) return String(actor);
   const mentioned = message.mentions?.users;
   return mentioned?.size === 1 ? mentioned.first()?.id || null : null;
 }
 function isBump(content) { return /\bbump (?:done|successful|completed)\b|\bbump (?:realizado|concluído|concluido|feito)\b/iu.test(String(content || "")); }
-function textOf(m) { return [m.content, ...(m.embeds || []).flatMap(e => [e.title,e.description,...(e.fields || []).map(f=>f.value)])].filter(Boolean).join("\n"); }
+function textOf(m) { const parts=[m.content];
+  for(const e of m.embeds || []) parts.push(e.title,e.description,e.author?.name,e.footer?.text,...(e.fields || []).flatMap(f=>[f.name,f.value]));
+  function walk(c) {
+    if(!c) return;
+    const v=c.data || c;
+    if(typeof v.content==="string") parts.push(v.content);
+    for(const child of c.components || []) walk(child);
+    if(c.accessory) walk(c.accessory);
+  }
+  for(const c of m.components || []) walk(c);
+  return parts.filter(Boolean).join("\n"); }
 async function reward(kind, m, userId, giverId) {
   const d = await db(), configs = d.collection(kind+"_configs"), ledger = d.collection(kind+"_rewards");
   const guildId = m.guildId, now = new Date();
@@ -39,7 +49,7 @@ async function reward(kind, m, userId, giverId) {
     let paid = false;
     await session.withTransaction(async () => {
       const config = kind === "bump" ? await configs.findOne({guildId, enabled:true, channelId:m.channelId}, {session}) : null;
-      if (kind === "bump" && !config) return;
+      if (kind === "bump" && !config) { console.warn("[Bump] Canal sem configuração ativa:", guildId, m.channelId); return; }
       const amount = kind === "bump" ? (config.amount ?? 50000) : 10000;
       if (!Number.isSafeInteger(amount) || amount <= 0) return;
       if (kind === "bump") {
@@ -62,13 +72,14 @@ function install(bot) {
     if (!m.guildId || !m.author?.bot) return;
     try {
       const content=textOf(m);
+      if(m.author.id===DISBOARD) console.log("[DISBOARD] Mensagem recebida:",m.id,JSON.stringify(content), "interação:",m.interactionMetadata?.user?.id || m.interaction?.user?.id || "ausente", "menções:", [...m.mentions.users.keys()]);
       if(m.author.id===LORITTA) {
         const p=parseRep(content);
         if(p) await reward("loritta",m,p.giverId,p.userId);
       } else if(m.author.id===DISBOARD && isBump(content)) {
         const userId=bumpUser(m);
-        if(userId) await reward("bump",m,String(userId));
-        else console.warn("[Bump] Confirmação sem usuário identificável:",m.id);
+        if(userId) { const paid=await reward("bump",m,String(userId)); console.log("[Bump] Resultado:",m.id,userId,paid); }
+        else console.warn("[Bump] Confirmação sem usuário identificável:",m.id,JSON.stringify(content));
       }
     } catch(e) { console.error("[Recompensas]",e); }
   });
