@@ -27,3 +27,256 @@ module.exports = Object.freeze({
   "da-DK": { noWarnings:"❄️ {user} har ingen registrerede advarsler på denne server.", unavailableDate:"Dato ikke tilgængelig", reason:"Årsag", moderator:"Moderator", title:"🌸 Advarselshistorik", member:"Medlem", total:"I alt", showingRecent:"Viser de 10 seneste.", serverOnly:"❄️ Denne kommando virker kun på en server.", usage:"Brug: Yadvertencias @bruger. Ywarnings virker også.", requiredReason:"En årsag til advarslen er påkrævet.", permission:"Du skal have tilladelsen **Moderer medlemmer**.", selfTarget:"Du kan ikke advare dig selv eller Yukina.", notMember:"Denne bruger er ikke medlem af serveren.", hierarchy:"Advarslen blev blokeret af Discords rollehierarki.", requestTitle:"🌸 **Anmodning om advarsel**", guidance:"*Vejledning skal gives ansvarligt.*", ask:"<@{moderator}>, vil du advare <@{target}>?", community:"*Må denne vejledning bidrage til ro og respekt i fællesskabet.*", acceptTime:"⏳ **Tid til at acceptere: 5 minutter.**", warnButton:"Advar medlem", discreetButton:"Diskret advarsel", prefixUsage:"Brug: Yadvertir @bruger årsag. Årsag er påkrævet. Ywarn virker også.", prefixReason:"🌸 Angiv den påkrævede årsag. Eksempel: Yadvertir @bruger upassende adfærd." },
   "fi-FI": { noWarnings:"❄️ Käyttäjällä {user} ei ole varoituksia tällä palvelimella.", unavailableDate:"Päivämäärää ei ole saatavilla", reason:"Syy", moderator:"Moderaattori", title:"🌸 Varoitushistoria", member:"Jäsen", total:"Yhteensä", showingRecent:"Näytetään 10 uusinta.", serverOnly:"❄️ Tämä komento toimii vain palvelimella.", usage:"Käyttö: Yadvertencias @käyttäjä. Myös Ywarnings toimii.", requiredReason:"Varoituksen syy on pakollinen.", permission:"Tarvitset **Jäsenten moderointi** -oikeuden.", selfTarget:"Et voi varoittaa itseäsi tai Yukinaa.", notMember:"Käyttäjä ei ole tämän palvelimen jäsen.", hierarchy:"Discordin roolihierarkia esti varoituksen.", requestTitle:"🌸 **Varoituspyyntö**", guidance:"*Ohjausta tulee antaa vastuullisesti.*", ask:"<@{moderator}>, haluatko varoittaa käyttäjää <@{target}>?", community:"*Olkoon tämä ohjaus yhteisön rauhan ja kunnioituksen hyväksi.*", acceptTime:"⏳ **Hyväksymisaika: 5 minuuttia.**", warnButton:"Varoita jäsentä", discreetButton:"Huomaamaton varoitus", prefixUsage:"Käyttö: Yadvertir @käyttäjä syy. Syy on pakollinen. Myös Ywarn toimii.", prefixReason:"🌸 Anna pakollinen syy. Esimerkki: Yadvertir @käyttäjä sopimaton käytös." }
 });
+const HANDLER_KEYS = {
+  "pt-BR": {
+    "confirmationUsed": "Esta confirmação expirou ou já foi usada. Execute o comando novamente.",
+    "confirmationOwner": "Somente quem iniciou esta solicitação pode confirmar.",
+    "confirmationExpired": "Esta confirmação expirou. Execute o comando novamente.",
+    "confirmationBlocked": "Advertência bloqueada: permissões ou hierarquia de cargos não permitem esta ação.",
+    "confirmationProcessing": "⏳ Confirmação recebida. A Yukina está registrando a advertência...",
+    "discreetSuccess": "❄️ A advertência foi registrada discretamente no histórico do membro, sem anúncio público.",
+    "warningSuccess": "🌸 A advertência foi registrada no histórico do membro. Que esta orientação ajude a preservar o respeito e a tranquilidade da comunidade.",
+    "warningSaveError": "❌ Não consegui salvar a advertência no banco de dados. Nenhum registro foi confirmado."
+  },
+  "en-US": {
+    "confirmationUsed": "This confirmation expired or was already used. Run the command again.",
+    "confirmationOwner": "Only the person who started this request can confirm it.",
+    "confirmationExpired": "This confirmation expired. Run the command again.",
+    "confirmationBlocked": "Warning blocked: permissions or role hierarchy do not allow this action.",
+    "confirmationProcessing": "⏳ Confirmation received. Yukina is recording the warning...",
+    "discreetSuccess": "❄️ The warning was discreetly added to the member's history, without a public announcement.",
+    "warningSuccess": "🌸 The warning was added to the member's history. May this guidance help preserve respect and peace in the community.",
+    "warningSaveError": "❌ I couldn't save the warning to the database. No record was confirmed."
+  },
+  "es-ES": {
+    "confirmationUsed": "Esta confirmación caducó o ya se utilizó. Ejecuta el comando de nuevo.",
+    "confirmationOwner": "Solo quien inició esta solicitud puede confirmarla.",
+    "confirmationExpired": "Esta confirmación caducó. Ejecuta el comando de nuevo.",
+    "confirmationBlocked": "Advertencia bloqueada: los permisos o la jerarquía de roles no permiten esta acción.",
+    "confirmationProcessing": "⏳ Confirmación recibida. Yukina está registrando la advertencia...",
+    "discreetSuccess": "❄️ La advertencia se registró discretamente en el historial del miembro, sin anuncio público.",
+    "warningSuccess": "🌸 La advertencia se registró en el historial del miembro. Que esta orientación ayude a preservar el respeto y la tranquilidad de la comunidad.",
+    "warningSaveError": "❌ No pude guardar la advertencia en la base de datos. No se confirmó ningún registro."
+  },
+  "fr-FR": {
+    "confirmationUsed": "Cette confirmation a expiré ou a déjà été utilisée. Relancez la commande.",
+    "confirmationOwner": "Seule la personne ayant lancé cette demande peut la confirmer.",
+    "confirmationExpired": "Cette confirmation a expiré. Relancez la commande.",
+    "confirmationBlocked": "Avertissement bloqué : les permissions ou la hiérarchie des rôles ne permettent pas cette action.",
+    "confirmationProcessing": "⏳ Confirmation reçue. Yukina enregistre l’avertissement...",
+    "discreetSuccess": "❄️ L’avertissement a été ajouté discrètement à l’historique du membre, sans annonce publique.",
+    "warningSuccess": "🌸 L’avertissement a été ajouté à l’historique du membre. Que ce conseil préserve le respect et la sérénité de la communauté.",
+    "warningSaveError": "❌ Impossible d’enregistrer l’avertissement dans la base de données. Aucun enregistrement n’a été confirmé."
+  },
+  "ja-JP": {
+    "confirmationUsed": "この確認は期限切れ、または使用済みです。コマンドを再実行してください。",
+    "confirmationOwner": "このリクエストを開始した人だけが確認できます。",
+    "confirmationExpired": "確認の期限が切れました。コマンドを再実行してください。",
+    "confirmationBlocked": "権限またはロール階層により警告できません。",
+    "confirmationProcessing": "⏳ 確認を受け取りました。Yukinaが警告を記録しています…",
+    "discreetSuccess": "❄️ 警告は公開通知なしでメンバーの履歴に記録されました。",
+    "warningSuccess": "🌸 警告をメンバーの履歴に記録しました。コミュニティの尊重と平穏につながりますように。",
+    "warningSaveError": "❌ データベースに警告を保存できませんでした。記録は確定していません。"
+  },
+  "de-DE": {
+    "confirmationUsed": "Diese Bestätigung ist abgelaufen oder wurde bereits verwendet. Führe den Befehl erneut aus.",
+    "confirmationOwner": "Nur die Person, die diese Anfrage gestartet hat, kann sie bestätigen.",
+    "confirmationExpired": "Diese Bestätigung ist abgelaufen. Führe den Befehl erneut aus.",
+    "confirmationBlocked": "Verwarnung blockiert: Berechtigungen oder Rollenrangfolge erlauben diese Aktion nicht.",
+    "confirmationProcessing": "⏳ Bestätigung erhalten. Yukina speichert die Verwarnung...",
+    "discreetSuccess": "❄️ Die Verwarnung wurde ohne öffentliche Ankündigung diskret im Verlauf des Mitglieds gespeichert.",
+    "warningSuccess": "🌸 Die Verwarnung wurde im Verlauf des Mitglieds gespeichert. Möge dieser Hinweis Respekt und Ruhe in der Community fördern.",
+    "warningSaveError": "❌ Die Verwarnung konnte nicht in der Datenbank gespeichert werden. Es wurde kein Eintrag bestätigt."
+  },
+  "it-IT": {
+    "confirmationUsed": "Questa conferma è scaduta o è già stata usata. Esegui di nuovo il comando.",
+    "confirmationOwner": "Solo chi ha avviato questa richiesta può confermarla.",
+    "confirmationExpired": "Questa conferma è scaduta. Esegui di nuovo il comando.",
+    "confirmationBlocked": "Avvertimento bloccato: permessi o gerarchia dei ruoli non consentono questa azione.",
+    "confirmationProcessing": "⏳ Conferma ricevuta. Yukina sta registrando l’avvertimento...",
+    "discreetSuccess": "❄️ L’avvertimento è stato registrato in modo discreto nella cronologia del membro, senza annuncio pubblico.",
+    "warningSuccess": "🌸 L’avvertimento è stato registrato nella cronologia del membro. Che questo richiamo favorisca rispetto e serenità nella comunità.",
+    "warningSaveError": "❌ Impossibile salvare l’avvertimento nel database. Nessuna registrazione è stata confermata."
+  },
+  "ko-KR": {
+    "confirmationUsed": "이 확인은 만료되었거나 이미 사용되었습니다. 명령어를 다시 실행하세요.",
+    "confirmationOwner": "요청을 시작한 사람만 확인할 수 있습니다.",
+    "confirmationExpired": "확인이 만료되었습니다. 명령어를 다시 실행하세요.",
+    "confirmationBlocked": "권한 또는 역할 계층으로 인해 경고할 수 없습니다.",
+    "confirmationProcessing": "⏳ 확인을 받았습니다. Yukina가 경고를 기록하고 있습니다...",
+    "discreetSuccess": "❄️ 공개 알림 없이 멤버 기록에 비공개로 경고가 등록되었습니다.",
+    "warningSuccess": "🌸 멤버 기록에 경고가 등록되었습니다. 이 안내가 커뮤니티의 존중과 평온에 도움이 되길 바랍니다.",
+    "warningSaveError": "❌ 데이터베이스에 경고를 저장하지 못했습니다. 기록은 확정되지 않았습니다."
+  },
+  "zh-CN": {
+    "confirmationUsed": "此确认已过期或已使用。请重新执行命令。",
+    "confirmationOwner": "只有发起此请求的人才能确认。",
+    "confirmationExpired": "此确认已过期。请重新执行命令。",
+    "confirmationBlocked": "警告已被阻止：权限或角色层级不允许此操作。",
+    "confirmationProcessing": "⏳ 已收到确认。Yukina 正在记录警告……",
+    "discreetSuccess": "❄️ 警告已私下记录在成员历史中，没有公开公告。",
+    "warningSuccess": "🌸 警告已记录在成员历史中。愿这次提醒维护社区的尊重与安宁。",
+    "warningSaveError": "❌ 无法将警告保存到数据库。记录未获确认。"
+  },
+  "zh-TW": {
+    "confirmationUsed": "此確認已過期或已使用。請重新執行指令。",
+    "confirmationOwner": "只有發起此請求的人可以確認。",
+    "confirmationExpired": "此確認已過期。請重新執行指令。",
+    "confirmationBlocked": "警告已遭封鎖：權限或身分組層級不允許此操作。",
+    "confirmationProcessing": "⏳ 已收到確認。Yukina 正在記錄警告……",
+    "discreetSuccess": "❄️ 警告已私下記錄於成員歷史，沒有公開公告。",
+    "warningSuccess": "🌸 警告已記錄於成員歷史。願這次提醒維護社群的尊重與安寧。",
+    "warningSaveError": "❌ 無法將警告儲存至資料庫。紀錄尚未確認。"
+  },
+  "ru-RU": {
+    "confirmationUsed": "Подтверждение истекло или уже использовано. Выполните команду снова.",
+    "confirmationOwner": "Подтвердить может только автор этого запроса.",
+    "confirmationExpired": "Срок подтверждения истёк. Выполните команду снова.",
+    "confirmationBlocked": "Предупреждение заблокировано: права или иерархия ролей не позволяют это действие.",
+    "confirmationProcessing": "⏳ Подтверждение получено. Yukina записывает предупреждение...",
+    "discreetSuccess": "❄️ Предупреждение скрытно добавлено в историю участника без публичного объявления.",
+    "warningSuccess": "🌸 Предупреждение добавлено в историю участника. Пусть это наставление поможет сохранить уважение и спокойствие сообщества.",
+    "warningSaveError": "❌ Не удалось сохранить предупреждение в базе данных. Запись не подтверждена."
+  },
+  "ar-SA": {
+    "confirmationUsed": "انتهت صلاحية هذا التأكيد أو استُخدم بالفعل. نفّذ الأمر مجددًا.",
+    "confirmationOwner": "يمكن فقط لمن بدأ هذا الطلب تأكيده.",
+    "confirmationExpired": "انتهت صلاحية التأكيد. نفّذ الأمر مجددًا.",
+    "confirmationBlocked": "تم منع التحذير: الصلاحيات أو تسلسل الرتب لا يسمحان بهذا الإجراء.",
+    "confirmationProcessing": "⏳ تم استلام التأكيد. تقوم Yukina بتسجيل التحذير...",
+    "discreetSuccess": "❄️ تم تسجيل التحذير بسرية في سجل العضو دون إعلان عام.",
+    "warningSuccess": "🌸 تم تسجيل التحذير في سجل العضو. نأمل أن يساعد هذا التوجيه في الحفاظ على الاحترام والهدوء في المجتمع.",
+    "warningSaveError": "❌ تعذر حفظ التحذير في قاعدة البيانات. لم يتم تأكيد أي سجل."
+  },
+  "hi-IN": {
+    "confirmationUsed": "यह पुष्टि समाप्त हो गई है या पहले ही उपयोग की जा चुकी है। कमांड फिर चलाएँ।",
+    "confirmationOwner": "केवल अनुरोध शुरू करने वाला व्यक्ति इसकी पुष्टि कर सकता है।",
+    "confirmationExpired": "यह पुष्टि समाप्त हो गई है। कमांड फिर चलाएँ।",
+    "confirmationBlocked": "चेतावनी रोकी गई: अनुमतियाँ या भूमिका क्रम इस कार्रवाई की अनुमति नहीं देते।",
+    "confirmationProcessing": "⏳ पुष्टि प्राप्त हुई। Yukina चेतावनी दर्ज कर रही है...",
+    "discreetSuccess": "❄️ बिना सार्वजनिक घोषणा के सदस्य के इतिहास में चेतावनी निजी रूप से दर्ज की गई।",
+    "warningSuccess": "🌸 सदस्य के इतिहास में चेतावनी दर्ज की गई। यह मार्गदर्शन समुदाय में सम्मान और शांति बनाए रखने में सहायक हो।",
+    "warningSaveError": "❌ डेटाबेस में चेतावनी सहेजी नहीं जा सकी। कोई रिकॉर्ड पुष्ट नहीं हुआ।"
+  },
+  "bn-IN": {
+    "confirmationUsed": "এই নিশ্চিতকরণের মেয়াদ শেষ হয়েছে বা এটি আগেই ব্যবহৃত হয়েছে। কমান্ডটি আবার চালান।",
+    "confirmationOwner": "শুধু যিনি অনুরোধটি শুরু করেছেন তিনিই নিশ্চিত করতে পারবেন।",
+    "confirmationExpired": "এই নিশ্চিতকরণের মেয়াদ শেষ হয়েছে। কমান্ডটি আবার চালান।",
+    "confirmationBlocked": "সতর্কতা আটকে দেওয়া হয়েছে: অনুমতি বা ভূমিকার স্তর এই কাজের অনুমতি দেয় না।",
+    "confirmationProcessing": "⏳ নিশ্চিতকরণ পাওয়া গেছে। Yukina সতর্কতা নথিভুক্ত করছে...",
+    "discreetSuccess": "❄️ কোনো প্রকাশ্য ঘোষণা ছাড়াই সদস্যের ইতিহাসে গোপনে সতর্কতা নথিভুক্ত হয়েছে।",
+    "warningSuccess": "🌸 সদস্যের ইতিহাসে সতর্কতা নথিভুক্ত হয়েছে। এই নির্দেশনা সম্প্রদায়ের সম্মান ও শান্তি বজায় রাখতে সহায়ক হোক।",
+    "warningSaveError": "❌ ডেটাবেসে সতর্কতা সংরক্ষণ করা যায়নি। কোনো নথি নিশ্চিত হয়নি।"
+  },
+  "nl-NL": {
+    "confirmationUsed": "Deze bevestiging is verlopen of al gebruikt. Voer het commando opnieuw uit.",
+    "confirmationOwner": "Alleen degene die dit verzoek startte kan het bevestigen.",
+    "confirmationExpired": "Deze bevestiging is verlopen. Voer het commando opnieuw uit.",
+    "confirmationBlocked": "Waarschuwing geblokkeerd: machtigingen of rollenhierarchie staan deze actie niet toe.",
+    "confirmationProcessing": "⏳ Bevestiging ontvangen. Yukina registreert de waarschuwing...",
+    "discreetSuccess": "❄️ De waarschuwing is discreet aan de geschiedenis van het lid toegevoegd, zonder openbare aankondiging.",
+    "warningSuccess": "🌸 De waarschuwing is aan de geschiedenis van het lid toegevoegd. Moge dit respect en rust in de community bevorderen.",
+    "warningSaveError": "❌ De waarschuwing kon niet in de database worden opgeslagen. Er is geen registratie bevestigd."
+  },
+  "pl-PL": {
+    "confirmationUsed": "To potwierdzenie wygasło lub zostało już użyte. Uruchom polecenie ponownie.",
+    "confirmationOwner": "Tylko osoba, która rozpoczęła tę prośbę, może ją potwierdzić.",
+    "confirmationExpired": "To potwierdzenie wygasło. Uruchom polecenie ponownie.",
+    "confirmationBlocked": "Ostrzeżenie zablokowane: uprawnienia lub hierarchia ról nie pozwalają na tę czynność.",
+    "confirmationProcessing": "⏳ Otrzymano potwierdzenie. Yukina zapisuje ostrzeżenie...",
+    "discreetSuccess": "❄️ Ostrzeżenie zapisano dyskretnie w historii członka, bez publicznego ogłoszenia.",
+    "warningSuccess": "🌸 Ostrzeżenie zapisano w historii członka. Niech to pouczenie wspiera szacunek i spokój społeczności.",
+    "warningSaveError": "❌ Nie udało się zapisać ostrzeżenia w bazie danych. Żaden wpis nie został potwierdzony."
+  },
+  "tr-TR": {
+    "confirmationUsed": "Bu onayın süresi doldu veya zaten kullanıldı. Komutu yeniden çalıştır.",
+    "confirmationOwner": "Yalnızca bu isteği başlatan kişi onaylayabilir.",
+    "confirmationExpired": "Bu onayın süresi doldu. Komutu yeniden çalıştır.",
+    "confirmationBlocked": "Uyarı engellendi: izinler veya rol hiyerarşisi bu işleme izin vermiyor.",
+    "confirmationProcessing": "⏳ Onay alındı. Yukina uyarıyı kaydediyor...",
+    "discreetSuccess": "❄️ Uyarı, herkese açık duyuru yapılmadan üyenin geçmişine gizlice kaydedildi.",
+    "warningSuccess": "🌸 Uyarı üyenin geçmişine kaydedildi. Bu yönlendirme toplulukta saygı ve huzuru korumaya yardımcı olsun.",
+    "warningSaveError": "❌ Uyarı veritabanına kaydedilemedi. Hiçbir kayıt onaylanmadı."
+  },
+  "uk-UA": {
+    "confirmationUsed": "Термін дії підтвердження минув або його вже використано. Виконайте команду знову.",
+    "confirmationOwner": "Підтвердити може лише той, хто створив цей запит.",
+    "confirmationExpired": "Термін дії підтвердження минув. Виконайте команду знову.",
+    "confirmationBlocked": "Попередження заблоковано: дозволи або ієрархія ролей не дозволяють цю дію.",
+    "confirmationProcessing": "⏳ Підтвердження отримано. Yukina записує попередження...",
+    "discreetSuccess": "❄️ Попередження непомітно додано до історії учасника без публічного оголошення.",
+    "warningSuccess": "🌸 Попередження додано до історії учасника. Нехай це допоможе зберегти повагу та спокій спільноти.",
+    "warningSaveError": "❌ Не вдалося зберегти попередження в базі даних. Запис не підтверджено."
+  },
+  "vi-VN": {
+    "confirmationUsed": "Xác nhận này đã hết hạn hoặc đã được sử dụng. Hãy chạy lại lệnh.",
+    "confirmationOwner": "Chỉ người tạo yêu cầu này mới có thể xác nhận.",
+    "confirmationExpired": "Xác nhận này đã hết hạn. Hãy chạy lại lệnh.",
+    "confirmationBlocked": "Đã chặn cảnh cáo: quyền hoặc thứ bậc vai trò không cho phép hành động này.",
+    "confirmationProcessing": "⏳ Đã nhận xác nhận. Yukina đang ghi nhận cảnh cáo...",
+    "discreetSuccess": "❄️ Cảnh cáo đã được ghi kín vào lịch sử thành viên, không thông báo công khai.",
+    "warningSuccess": "🌸 Cảnh cáo đã được ghi vào lịch sử thành viên. Mong lời nhắc này giúp duy trì sự tôn trọng và yên bình của cộng đồng.",
+    "warningSaveError": "❌ Không thể lưu cảnh cáo vào cơ sở dữ liệu. Chưa có bản ghi nào được xác nhận."
+  },
+  "th-TH": {
+    "confirmationUsed": "การยืนยันนี้หมดอายุหรือถูกใช้ไปแล้ว กรุณาเรียกคำสั่งอีกครั้ง",
+    "confirmationOwner": "เฉพาะผู้ที่เริ่มคำขอนี้เท่านั้นที่ยืนยันได้",
+    "confirmationExpired": "การยืนยันนี้หมดอายุแล้ว กรุณาเรียกคำสั่งอีกครั้ง",
+    "confirmationBlocked": "ระงับการเตือน: สิทธิ์หรือระดับบทบาทไม่อนุญาตให้ดำเนินการนี้",
+    "confirmationProcessing": "⏳ ได้รับการยืนยันแล้ว Yukina กำลังบันทึกคำเตือน...",
+    "discreetSuccess": "❄️ บันทึกคำเตือนในประวัติสมาชิกแบบส่วนตัวโดยไม่มีประกาศสาธารณะ",
+    "warningSuccess": "🌸 บันทึกคำเตือนในประวัติสมาชิกแล้ว ขอให้คำแนะนำนี้ช่วยรักษาความเคารพและความสงบของชุมชน",
+    "warningSaveError": "❌ ไม่สามารถบันทึกคำเตือนลงฐานข้อมูลได้ ไม่มีการยืนยันรายการ"
+  },
+  "id-ID": {
+    "confirmationUsed": "Konfirmasi ini kedaluwarsa atau sudah digunakan. Jalankan perintah lagi.",
+    "confirmationOwner": "Hanya orang yang memulai permintaan ini yang dapat mengonfirmasi.",
+    "confirmationExpired": "Konfirmasi ini kedaluwarsa. Jalankan perintah lagi.",
+    "confirmationBlocked": "Peringatan diblokir: izin atau hierarki peran tidak mengizinkan tindakan ini.",
+    "confirmationProcessing": "⏳ Konfirmasi diterima. Yukina sedang mencatat peringatan...",
+    "discreetSuccess": "❄️ Peringatan dicatat secara pribadi di riwayat anggota tanpa pengumuman publik.",
+    "warningSuccess": "🌸 Peringatan dicatat di riwayat anggota. Semoga arahan ini menjaga rasa hormat dan ketenangan komunitas.",
+    "warningSaveError": "❌ Peringatan tidak dapat disimpan ke basis data. Tidak ada catatan yang dikonfirmasi."
+  },
+  "ms-MY": {
+    "confirmationUsed": "Pengesahan ini telah tamat tempoh atau telah digunakan. Jalankan arahan sekali lagi.",
+    "confirmationOwner": "Hanya orang yang memulakan permintaan ini boleh mengesahkannya.",
+    "confirmationExpired": "Pengesahan ini telah tamat tempoh. Jalankan arahan sekali lagi.",
+    "confirmationBlocked": "Amaran disekat: kebenaran atau hierarki peranan tidak membenarkan tindakan ini.",
+    "confirmationProcessing": "⏳ Pengesahan diterima. Yukina sedang merekodkan amaran...",
+    "discreetSuccess": "❄️ Amaran direkodkan secara sulit dalam sejarah ahli tanpa pengumuman umum.",
+    "warningSuccess": "🌸 Amaran direkodkan dalam sejarah ahli. Semoga panduan ini mengekalkan rasa hormat dan ketenangan komuniti.",
+    "warningSaveError": "❌ Amaran tidak dapat disimpan ke pangkalan data. Tiada rekod disahkan."
+  },
+  "sv-SE": {
+    "confirmationUsed": "Den här bekräftelsen har gått ut eller redan använts. Kör kommandot igen.",
+    "confirmationOwner": "Endast personen som startade begäran kan bekräfta den.",
+    "confirmationExpired": "Den här bekräftelsen har gått ut. Kör kommandot igen.",
+    "confirmationBlocked": "Varning blockerad: behörigheter eller rollhierarki tillåter inte åtgärden.",
+    "confirmationProcessing": "⏳ Bekräftelse mottagen. Yukina registrerar varningen...",
+    "discreetSuccess": "❄️ Varningen registrerades diskret i medlemmens historik utan offentligt meddelande.",
+    "warningSuccess": "🌸 Varningen registrerades i medlemmens historik. Må denna vägledning främja respekt och lugn i gemenskapen.",
+    "warningSaveError": "❌ Varningen kunde inte sparas i databasen. Ingen post bekräftades."
+  },
+  "da-DK": {
+    "confirmationUsed": "Denne bekræftelse er udløbet eller allerede brugt. Kør kommandoen igen.",
+    "confirmationOwner": "Kun personen, der startede anmodningen, kan bekræfte den.",
+    "confirmationExpired": "Denne bekræftelse er udløbet. Kør kommandoen igen.",
+    "confirmationBlocked": "Advarsel blokeret: tilladelser eller rolleh hierarki tillader ikke handlingen.",
+    "confirmationProcessing": "⏳ Bekræftelse modtaget. Yukina registrerer advarslen...",
+    "discreetSuccess": "❄️ Advarslen blev diskret føjet til medlemmets historik uden offentlig meddelelse.",
+    "warningSuccess": "🌸 Advarslen blev føjet til medlemmets historik. Må denne vejledning fremme respekt og ro i fællesskabet.",
+    "warningSaveError": "❌ Advarslen kunne ikke gemmes i databasen. Ingen registrering blev bekræftet."
+  },
+  "fi-FI": {
+    "confirmationUsed": "Tämä vahvistus on vanhentunut tai jo käytetty. Suorita komento uudelleen.",
+    "confirmationOwner": "Vain pyynnön aloittanut henkilö voi vahvistaa sen.",
+    "confirmationExpired": "Tämä vahvistus on vanhentunut. Suorita komento uudelleen.",
+    "confirmationBlocked": "Varoitus estettiin: käyttöoikeudet tai roolihierarkia eivät salli toimintoa.",
+    "confirmationProcessing": "⏳ Vahvistus vastaanotettu. Yukina tallentaa varoitusta...",
+    "discreetSuccess": "❄️ Varoitus lisättiin huomaamattomasti jäsenen historiaan ilman julkista ilmoitusta.",
+    "warningSuccess": "🌸 Varoitus lisättiin jäsenen historiaan. Toivottavasti ohjaus edistää yhteisön kunnioitusta ja rauhaa.",
+    "warningSaveError": "❌ Varoitusta ei voitu tallentaa tietokantaan. Tietuetta ei vahvistettu."
+  }
+};
+for (const [language, values] of Object.entries(HANDLER_KEYS)) Object.assign(module.exports[language], values);
