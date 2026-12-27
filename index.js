@@ -1109,8 +1109,16 @@ async function panelApi(req, res, url) {
   }
   if (url.pathname === "/api/turnstile/verify") {
     if (req.method !== "POST") return sendJson(res, 405, { ok: false, detail: "Use POST para validar o Turnstile." });
+    const serviceSecret = String(process.env.TURNSTILE_VERIFY_API_TOKEN || "").trim();
+    const suppliedSecret = String(req.headers["x-aeternus-service-token"] || "").trim();
+    if (!serviceSecret) return sendJson(res, 503, { ok: false, detail: "Validação entre serviços não configurada." });
+    const expectedBuffer = Buffer.from(serviceSecret);
+    const suppliedBuffer = Buffer.from(suppliedSecret);
+    if (!suppliedSecret || suppliedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(suppliedBuffer, expectedBuffer)) {
+      return sendJson(res, 401, { ok: false, detail: "Serviço não autorizado." });
+    }
     const secret = String(process.env.TURNSTILE_SECRET_KEY || "").trim();
-    if (!secret) return sendJson(res, 503, { ok: false, detail: "Configure TURNSTILE_SECRET_KEY nas variáveis de ambiente do Render." });
+    if (!secret) return sendJson(res, 503, { ok: false, detail: "TURNSTILE_SECRET_KEY não configurada." });
     try {
       const body = await readBody(req);
       const token = String(body.token || "").trim();
@@ -1126,8 +1134,9 @@ async function panelApi(req, res, url) {
       });
       const verification = await verifyResponse.json().catch(() => ({}));
       if (!verifyResponse.ok) return sendJson(res, 502, { ok: false, detail: "Não foi possível consultar o Cloudflare Turnstile." });
-      if (verification.success !== true) {
-        return sendJson(res, 403, { ok: false, detail: "O Cloudflare não confirmou a verificação. Tente novamente.", errors: verification["error-codes"] || [] });
+      const expectedHostname = String(process.env.AETERNUS_TURNSTILE_HOSTNAME || "aeternus-w7pq.onrender.com").trim().toLowerCase();
+      if (verification.success !== true || String(verification.hostname || "").toLowerCase() !== expectedHostname) {
+        return sendJson(res, 403, { ok: false, detail: "A verificação de segurança falhou. Atualize o CAPTCHA e tente novamente." });
       }
       return sendJson(res, 200, { ok: true, verified: true });
     } catch (error) {
