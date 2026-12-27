@@ -326,3 +326,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Preservados nomes, aliases, permissões, limites, botões, IDs, tempos e fluxo de confirmação. Nenhuma lógica de moderação alterada.
 - Validação: compilação sintática de ambos os comandos e do catálogo; catálogo carregado com 25 idiomas, 24 chaves e nenhuma chave ausente. Não executados testes de runtime/Discord nem deploy Render.
 - Commits: `1f5157409bf967eade3d216ece4b6e095940eebf` e `6ffadc52c2d079e37d7d59bd9814633b7bdb628c`. Auditoria geral permanece pendente; verificar também handlers de botões da advertência e sincronização real dos metadados Slash.
+
+
+## Auditoria de handlers de advertência — 2026-12-27
+- Reconsultados PROGRESS.md, commands/advertencias.js, commands/advertir-membro.js, systems/idioma/locales/warnings.js, interaction.js e components/buttons/advertencia-membro.js antes das alterações.
+- Corrigido o handler externo dos botões de advertência: confirmação expirada/usada, permissão de confirmação, hierarquia, processamento, registro discreto/público e falha de banco agora usam o idioma individual do usuário.
+- Adicionadas 8 chaves de interação com traduções manuais nos 25 idiomas. Preservados custom IDs, tempo de 5 minutos, verificações de permissão/hierarquia, gravação e contagem dos registros.
+- Commits: 106642dff1f49a381591652c0c399b99169a3c16 (catálogo) e 86cbcbe78f05988d814ae55025d222ae30f2468a (handler).
+- Validação: compilação JavaScript de warnings.js e advertencia-membro.js; carregamento isolado confirmou 25 idiomas e 8/8 chaves em cada idioma. Não houve runtime Discord/MongoDB nem deploy Render.
+- Ainda pendente: auditoria completa de todos os comandos/handlers, metadados Slash de advertencias/advertir e testes reais do fluxo. Não marcar advertências como integralmente concluído ainda.
