@@ -3,6 +3,8 @@ const { MessageFlags } = require("discord.js");
 const { PermissionFlagsBits } = require("discord.js");
 const command = require("../../commands/banir-membro");
 const MAX_TIMEOUT = 2147483647;
+const languageSystem = require("../../systems/idioma");
+const moderationLocale = require("../../systems/idioma/locales/moderation");
 function scheduleUnban(guild, userId, durationMs) {
   if (!durationMs) return;
   const unbanAt = Date.now() + durationMs;
@@ -29,25 +31,27 @@ module.exports = {
     const match = interaction.customId.match(/^banir-membro:(confirmar|silencioso):([a-z0-9]+)$/i);
     const mode = match[1], token = match[2];
     const item = command._pending.get(token);
-    if (!item) return interaction.update({ content: "Esta confirmação expirou ou já foi usada. Execute o comando novamente.", components: [] });
-    if (interaction.user.id !== item.moderatorId) return interaction.reply({ content: "Somente quem iniciou esta solicitação pode confirmar.", flags: MessageFlags.Ephemeral });
+    const language = await languageSystem.getUserLanguage(interaction.user.id);
+    const t = key => moderationLocale.getMessage(language, key);
+    if (!item) return interaction.update({ content: t("modConfirmUsed"), components: [] });
+    if (interaction.user.id !== item.moderatorId) return interaction.reply({ content: t("modConfirmOwner"), flags: MessageFlags.Ephemeral });
     if (Date.now() - item.createdAt > 5 * 60 * 1000) {
       command._pending.delete(token);
-      return interaction.update({ content: "Esta confirmação expirou. Execute o comando novamente.", components: [] });
+      return interaction.update({ content: t("modConfirmExpired"), components: [] });
     }
     const guild = await interaction.client.guilds.fetch(item.guildId).catch(() => null);
     const moderator = guild && await guild.members.fetch(item.moderatorId).catch(() => null);
     const botMember = guild && (guild.members.me || await guild.members.fetchMe().catch(() => null));
     if (!guild || !moderator || !moderator.permissions.has(PermissionFlagsBits.BanMembers) || !botMember?.permissions.has(PermissionFlagsBits.BanMembers)) {
       command._pending.delete(token);
-      return interaction.update({ content: "Banimento bloqueado: servidor, moderador ou permissões não estão mais disponíveis.", components: [] });
+      return interaction.update({ content: t("modActionUnavailable"), components: [] });
     }
     const targetMember = await guild.members.fetch(item.targetId).catch(() => null);
     if (targetMember && (targetMember.id === guild.ownerId || (moderator.id !== guild.ownerId && targetMember.roles.highest.position >= moderator.roles.highest.position) || targetMember.roles.highest.position >= botMember.roles.highest.position)) {
       command._pending.delete(token);
-      return interaction.update({ content: "Banimento bloqueado pela hierarquia de cargos do Discord.", components: [] });
+      return interaction.update({ content: t("modHierarchyBlocked"), components: [] });
     }
-    await interaction.update({ content: "⏳ Confirmação recebida. A Yukina está executando o banimento...", components: [] });
+    await interaction.update({ content: t("modProcessing"), components: [] });
     try {
       await guild.members.ban(item.targetId, { reason: (item.reason + " | Staff: " + moderator.user.tag + " (" + moderator.id + ")").slice(0, 500) });
       scheduleUnban(guild, item.targetId, item.durationMs);
@@ -61,7 +65,7 @@ module.exports = {
       });
     } catch (error) {
       console.error("[Banir membro] Falha ao banir:", error);
-      await interaction.followUp({ content: "❌ Não consegui banir o usuário. Confira as permissões e a hierarquia de cargos da Yukina.", flags: MessageFlags.Ephemeral });
+      await interaction.followUp({ content: t("modActionFailed"), flags: MessageFlags.Ephemeral });
     } finally {
       command._pending.delete(token);
     }
