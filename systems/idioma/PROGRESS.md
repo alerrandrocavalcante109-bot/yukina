@@ -335,3 +335,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Commits: 106642dff1f49a381591652c0c399b99169a3c16 (catálogo) e 86cbcbe78f05988d814ae55025d222ae30f2468a (handler).
 - Validação: compilação JavaScript de warnings.js e advertencia-membro.js; carregamento isolado confirmou 25 idiomas e 8/8 chaves em cada idioma. Não houve runtime Discord/MongoDB nem deploy Render.
 - Ainda pendente: auditoria completa de todos os comandos/handlers, metadados Slash de advertencias/advertir e testes reais do fluxo. Não marcar advertências como integralmente concluído ainda.
+
+
+## Moderação — botões de banimento e expulsão (28/12/2026)
+- Reconsultados PROGRESS.md, inventário da branch, comandos banir/expulsar, handlers de botões e catálogo moderation.js antes da edição. Próximo conjunto escolhido: confirmações de banimento e expulsão.
+- Adicionadas 8 mensagens comuns de interação (confirmação usada/expirada, responsável, indisponibilidade, hierarquia, processamento, falha e motivo padrão) com traduções manuais nos 25 idiomas em systems/idioma/locales/moderation.js.
+- Integrados os handlers components/buttons/banir-membro.js e expulsar-membro.js ao idioma individual do usuário; preservados custom IDs, tokens, prazos, permissões, hierarquia, execução da ação e limpeza de estado.
+- Validação sintática por compilação JavaScript de moderation.js e dos dois handlers. Catálogo carregado isoladamente: 25 locales e 15 chaves totais (7 base + 8 novas); amostra japonesa verificada.
+- Ainda pendente: textos públicos de resultado (silencioso/normal), mensagens de validação nos comandos, labels de botões e metadados Slash; verificar ainda o comportamento do agendamento de desbanimento após reinicialização. Não foram executados testes de runtime Discord/MongoDB nem deploy Render.
+- Commits: c77d29b074a738374a3ea40e387b9325bae8addc, 2e98551c8ad540fe70754b6af721cb8d2bf0f0b6, 87a122fbc4d68d2ca1c5b6f1f706e9b69af14b5c.
