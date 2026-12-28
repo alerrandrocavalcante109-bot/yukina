@@ -482,6 +482,262 @@ const EXTRA = {
 };
 const EXTRA_KEYS = ["channelNotFound","moderatorChannelPermission","botChannelPermission","lockAlready","lockFailure","unlockInherited","unlockNotLocked","unlockFailure"];
 for (const [locale, values] of Object.entries(EXTRA)) CATALOG[locale] = Object.freeze({ ...CATALOG[locale], ...Object.fromEntries(EXTRA_KEYS.map((key, index) => [key, values[index]])) });
+
+const INTERACTION_KEYS = ["modConfirmUsed","modConfirmOwner","modConfirmExpired","modActionUnavailable","modHierarchyBlocked","modProcessing","modActionFailed","modNoReason"];
+const INTERACTIONS = {
+  "pt-BR": [
+    "Esta confirmação expirou ou já foi usada. Execute o comando novamente.",
+    "Somente quem iniciou esta solicitação pode confirmar.",
+    "Esta confirmação expirou. Execute o comando novamente.",
+    "Ação bloqueada: servidor, moderador ou permissões não estão mais disponíveis.",
+    "Ação bloqueada pela hierarquia de cargos do Discord.",
+    "⏳ Confirmação recebida. A Yukina está executando a ação...",
+    "❌ Não foi possível concluir a ação. Confira as permissões e a hierarquia de cargos da Yukina.",
+    "Nenhum motivo informado."
+  ],
+  "en-US": [
+    "This confirmation expired or has already been used. Run the command again.",
+    "Only the person who started this request can confirm it.",
+    "This confirmation expired. Run the command again.",
+    "Action blocked: the server, moderator, or required permissions are no longer available.",
+    "Action blocked by the Discord role hierarchy.",
+    "⏳ Confirmation received. Yukina is carrying out the action...",
+    "❌ The action could not be completed. Check Yukina's permissions and role hierarchy.",
+    "No reason provided."
+  ],
+  "es-ES": [
+    "Esta confirmación ha caducado o ya se utilizó. Ejecuta el comando de nuevo.",
+    "Solo quien inició esta solicitud puede confirmarla.",
+    "Esta confirmación ha caducado. Ejecuta el comando de nuevo.",
+    "Acción bloqueada: el servidor, el moderador o los permisos ya no están disponibles.",
+    "Acción bloqueada por la jerarquía de roles de Discord.",
+    "⏳ Confirmación recibida. Yukina está realizando la acción...",
+    "❌ No se pudo completar la acción. Comprueba los permisos y la jerarquía de Yukina.",
+    "No se indicó ningún motivo."
+  ],
+  "fr-FR": [
+    "Cette confirmation a expiré ou a déjà été utilisée. Relancez la commande.",
+    "Seule la personne à l’origine de cette demande peut la confirmer.",
+    "Cette confirmation a expiré. Relancez la commande.",
+    "Action bloquée : serveur, modérateur ou permissions indisponibles.",
+    "Action bloquée par la hiérarchie des rôles Discord.",
+    "⏳ Confirmation reçue. Yukina effectue l’action...",
+    "❌ Impossible de terminer l’action. Vérifiez les permissions et la hiérarchie de Yukina.",
+    "Aucun motif indiqué."
+  ],
+  "ja-JP": [
+    "この確認は期限切れか、すでに使用されています。コマンドを再実行してください。",
+    "このリクエストを開始したユーザーのみ確認できます。",
+    "確認の有効期限が切れました。コマンドを再実行してください。",
+    "サーバー、モデレーター、または権限を利用できないため、操作を中止しました。",
+    "Discordのロール階層により操作がブロックされました。",
+    "⏳ 確認を受け付けました。Yukinaが処理しています...",
+    "❌ 操作を完了できません。Yukinaの権限とロール階層を確認してください。",
+    "理由は指定されていません。"
+  ],
+  "de-DE": [
+    "Diese Bestätigung ist abgelaufen oder wurde bereits verwendet. Führe den Befehl erneut aus.",
+    "Nur die Person, die diese Anfrage gestartet hat, kann sie bestätigen.",
+    "Diese Bestätigung ist abgelaufen. Führe den Befehl erneut aus.",
+    "Aktion blockiert: Server, Moderator oder erforderliche Berechtigungen sind nicht mehr verfügbar.",
+    "Aktion durch die Discord-Rollenhierarchie blockiert.",
+    "⏳ Bestätigung erhalten. Yukina führt die Aktion aus...",
+    "❌ Die Aktion konnte nicht abgeschlossen werden. Prüfe Yukinas Berechtigungen und Rollenrangfolge.",
+    "Kein Grund angegeben."
+  ],
+  "it-IT": [
+    "Questa conferma è scaduta o è già stata utilizzata. Esegui di nuovo il comando.",
+    "Solo chi ha avviato la richiesta può confermarla.",
+    "Questa conferma è scaduta. Esegui di nuovo il comando.",
+    "Azione bloccata: server, moderatore o autorizzazioni non sono più disponibili.",
+    "Azione bloccata dalla gerarchia dei ruoli di Discord.",
+    "⏳ Conferma ricevuta. Yukina sta eseguendo l'azione...",
+    "❌ Impossibile completare l'azione. Controlla i permessi e la gerarchia dei ruoli di Yukina.",
+    "Nessun motivo indicato."
+  ],
+  "ko-KR": [
+    "이 확인은 만료되었거나 이미 사용되었습니다. 명령어를 다시 실행하세요.",
+    "요청을 시작한 사용자만 확인할 수 있습니다.",
+    "확인이 만료되었습니다. 명령어를 다시 실행하세요.",
+    "서버, 운영자 또는 필요한 권한을 사용할 수 없어 작업이 차단되었습니다.",
+    "Discord 역할 계층으로 인해 작업이 차단되었습니다.",
+    "⏳ 확인되었습니다. Yukina가 작업을 수행하고 있습니다...",
+    "❌ 작업을 완료할 수 없습니다. Yukina의 권한과 역할 계층을 확인하세요.",
+    "사유가 제공되지 않았습니다."
+  ],
+  "zh-CN": [
+    "此确认已过期或已被使用。请重新运行命令。",
+    "只有发起此请求的人可以确认。",
+    "此确认已过期。请重新运行命令。",
+    "操作已阻止：服务器、管理员或所需权限已不可用。",
+    "Discord 角色层级阻止了此操作。",
+    "⏳ 已收到确认。Yukina 正在执行操作……",
+    "❌ 无法完成操作。请检查 Yukina 的权限和角色层级。",
+    "未提供原因。"
+  ],
+  "zh-TW": [
+    "此確認已過期或已使用。請重新執行指令。",
+    "只有發起此請求的人可以確認。",
+    "此確認已過期。請重新執行指令。",
+    "操作已封鎖：伺服器、管理員或必要權限已無法使用。",
+    "Discord 身分組階級阻止了此操作。",
+    "⏳ 已收到確認。Yukina 正在執行操作……",
+    "❌ 無法完成操作。請檢查 Yukina 的權限與身分組階級。",
+    "未提供原因。"
+  ],
+  "ru-RU": [
+    "Подтверждение истекло или уже использовано. Выполните команду снова.",
+    "Подтвердить запрос может только тот, кто его создал.",
+    "Срок подтверждения истёк. Выполните команду снова.",
+    "Действие заблокировано: сервер, модератор или необходимые права недоступны.",
+    "Действие заблокировано иерархией ролей Discord.",
+    "⏳ Подтверждение получено. Yukina выполняет действие...",
+    "❌ Не удалось выполнить действие. Проверьте права и иерархию ролей Yukina.",
+    "Причина не указана."
+  ],
+  "ar-SA": [
+    "انتهت صلاحية هذا التأكيد أو تم استخدامه بالفعل. أعد تنفيذ الأمر.",
+    "يمكن فقط لمن بدأ هذا الطلب تأكيده.",
+    "انتهت صلاحية التأكيد. أعد تنفيذ الأمر.",
+    "تم حظر الإجراء: الخادم أو المشرف أو الأذونات المطلوبة لم تعد متاحة.",
+    "تم حظر الإجراء بسبب تسلسل الرتب في Discord.",
+    "⏳ تم استلام التأكيد. تنفذ Yukina الإجراء الآن...",
+    "❌ تعذر إكمال الإجراء. تحقق من أذونات Yukina وتسلسل الرتب.",
+    "لم يتم تقديم سبب."
+  ],
+  "hi-IN": [
+    "यह पुष्टि समाप्त हो गई है या पहले ही उपयोग की जा चुकी है। कमांड फिर चलाएँ।",
+    "केवल अनुरोध शुरू करने वाला व्यक्ति इसकी पुष्टि कर सकता है।",
+    "यह पुष्टि समाप्त हो गई है। कमांड फिर चलाएँ।",
+    "कार्रवाई रोकी गई: सर्वर, मॉडरेटर या आवश्यक अनुमतियाँ उपलब्ध नहीं हैं।",
+    "Discord की भूमिका पदानुक्रम ने कार्रवाई रोक दी।",
+    "⏳ पुष्टि मिल गई। Yukina कार्रवाई कर रही है...",
+    "❌ कार्रवाई पूरी नहीं हो सकी। Yukina की अनुमतियाँ और भूमिका क्रम जाँचें।",
+    "कोई कारण नहीं दिया गया।"
+  ],
+  "bn-IN": [
+    "এই নিশ্চিতকরণের মেয়াদ শেষ হয়েছে বা এটি ইতিমধ্যে ব্যবহৃত হয়েছে। কমান্ডটি আবার চালান।",
+    "শুধু যিনি অনুরোধটি শুরু করেছেন তিনিই নিশ্চিত করতে পারবেন।",
+    "নিশ্চিতকরণের মেয়াদ শেষ হয়েছে। কমান্ডটি আবার চালান।",
+    "কাজটি আটকে দেওয়া হয়েছে: সার্ভার, মডারেটর বা প্রয়োজনীয় অনুমতি আর উপলভ্য নেই।",
+    "Discord-এর রোলের স্তরবিন্যাসের কারণে কাজটি আটকে গেছে।",
+    "⏳ নিশ্চিতকরণ পাওয়া গেছে। Yukina কাজটি সম্পন্ন করছে...",
+    "❌ কাজটি সম্পন্ন করা যায়নি। Yukina-এর অনুমতি ও রোলের স্তর পরীক্ষা করুন।",
+    "কোনো কারণ দেওয়া হয়নি।"
+  ],
+  "nl-NL": [
+    "Deze bevestiging is verlopen of al gebruikt. Voer de opdracht opnieuw uit.",
+    "Alleen degene die dit verzoek startte kan het bevestigen.",
+    "Deze bevestiging is verlopen. Voer de opdracht opnieuw uit.",
+    "Actie geblokkeerd: server, moderator of vereiste machtigingen zijn niet meer beschikbaar.",
+    "Actie geblokkeerd door de Discord-rollenhiërarchie.",
+    "⏳ Bevestiging ontvangen. Yukina voert de actie uit...",
+    "❌ De actie kon niet worden voltooid. Controleer Yukina's machtigingen en rollenhiërarchie.",
+    "Geen reden opgegeven."
+  ],
+  "pl-PL": [
+    "To potwierdzenie wygasło lub zostało już użyte. Uruchom polecenie ponownie.",
+    "Tylko osoba, która rozpoczęła to żądanie, może je potwierdzić.",
+    "Potwierdzenie wygasło. Uruchom polecenie ponownie.",
+    "Działanie zablokowane: serwer, moderator lub wymagane uprawnienia są niedostępne.",
+    "Działanie zablokowane przez hierarchię ról Discorda.",
+    "⏳ Potwierdzenie otrzymane. Yukina wykonuje działanie...",
+    "❌ Nie udało się wykonać działania. Sprawdź uprawnienia i hierarchię ról Yukiny.",
+    "Nie podano powodu."
+  ],
+  "tr-TR": [
+    "Bu onayın süresi doldu veya zaten kullanıldı. Komutu yeniden çalıştır.",
+    "Bu isteği yalnızca başlatan kişi onaylayabilir.",
+    "Bu onayın süresi doldu. Komutu yeniden çalıştır.",
+    "İşlem engellendi: sunucu, moderatör veya gerekli izinler artık kullanılamıyor.",
+    "İşlem Discord rol hiyerarşisi tarafından engellendi.",
+    "⏳ Onay alındı. Yukina işlemi gerçekleştiriyor...",
+    "❌ İşlem tamamlanamadı. Yukina'nın izinlerini ve rol hiyerarşisini kontrol et.",
+    "Sebep belirtilmedi."
+  ],
+  "uk-UA": [
+    "Термін дії підтвердження минув або його вже використано. Запустіть команду знову.",
+    "Підтвердити запит може лише той, хто його створив.",
+    "Термін дії підтвердження минув. Запустіть команду знову.",
+    "Дію заблоковано: сервер, модератор або потрібні дозволи більше недоступні.",
+    "Дію заблоковано ієрархією ролей Discord.",
+    "⏳ Підтвердження отримано. Yukina виконує дію...",
+    "❌ Не вдалося завершити дію. Перевірте дозволи та ієрархію ролей Yukina.",
+    "Причину не вказано."
+  ],
+  "vi-VN": [
+    "Xác nhận này đã hết hạn hoặc đã được sử dụng. Hãy chạy lại lệnh.",
+    "Chỉ người tạo yêu cầu mới có thể xác nhận.",
+    "Xác nhận này đã hết hạn. Hãy chạy lại lệnh.",
+    "Hành động bị chặn: máy chủ, người kiểm duyệt hoặc quyền cần thiết không còn khả dụng.",
+    "Hành động bị chặn bởi thứ bậc vai trò Discord.",
+    "⏳ Đã nhận xác nhận. Yukina đang thực hiện...",
+    "❌ Không thể hoàn tất hành động. Hãy kiểm tra quyền và thứ bậc vai trò của Yukina.",
+    "Không có lý do được cung cấp."
+  ],
+  "th-TH": [
+    "การยืนยันนี้หมดอายุหรือถูกใช้ไปแล้ว โปรดเรียกใช้คำสั่งอีกครั้ง",
+    "เฉพาะผู้เริ่มคำขอนี้เท่านั้นที่ยืนยันได้",
+    "การยืนยันนี้หมดอายุแล้ว โปรดเรียกใช้คำสั่งอีกครั้ง",
+    "ระงับการดำเนินการ: เซิร์ฟเวอร์ ผู้ดูแล หรือสิทธิ์ที่จำเป็นไม่พร้อมใช้งาน",
+    "ลำดับบทบาทของ Discord ขัดขวางการดำเนินการ",
+    "⏳ ได้รับการยืนยันแล้ว Yukina กำลังดำเนินการ...",
+    "❌ ดำเนินการไม่สำเร็จ โปรดตรวจสอบสิทธิ์และลำดับบทบาทของ Yukina",
+    "ไม่ได้ระบุเหตุผล"
+  ],
+  "id-ID": [
+    "Konfirmasi ini kedaluwarsa atau sudah digunakan. Jalankan perintah lagi.",
+    "Hanya orang yang memulai permintaan ini yang dapat mengonfirmasi.",
+    "Konfirmasi ini kedaluwarsa. Jalankan perintah lagi.",
+    "Tindakan diblokir: server, moderator, atau izin yang diperlukan tidak lagi tersedia.",
+    "Tindakan diblokir oleh hierarki peran Discord.",
+    "⏳ Konfirmasi diterima. Yukina sedang menjalankan tindakan...",
+    "❌ Tindakan tidak dapat diselesaikan. Periksa izin dan hierarki peran Yukina.",
+    "Tidak ada alasan yang diberikan."
+  ],
+  "ms-MY": [
+    "Pengesahan ini telah tamat tempoh atau sudah digunakan. Jalankan perintah sekali lagi.",
+    "Hanya orang yang memulakan permintaan ini boleh mengesahkannya.",
+    "Pengesahan ini telah tamat tempoh. Jalankan perintah sekali lagi.",
+    "Tindakan disekat: pelayan, moderator atau kebenaran yang diperlukan tidak lagi tersedia.",
+    "Tindakan disekat oleh hierarki peranan Discord.",
+    "⏳ Pengesahan diterima. Yukina sedang melaksanakan tindakan...",
+    "❌ Tindakan tidak dapat diselesaikan. Semak kebenaran dan hierarki peranan Yukina.",
+    "Tiada sebab diberikan."
+  ],
+  "sv-SE": [
+    "Den här bekräftelsen har löpt ut eller redan använts. Kör kommandot igen.",
+    "Endast personen som startade begäran kan bekräfta den.",
+    "Bekräftelsen har löpt ut. Kör kommandot igen.",
+    "Åtgärden blockerades: servern, moderatorn eller nödvändiga behörigheter är inte längre tillgängliga.",
+    "Åtgärden blockerades av Discords rollhierarki.",
+    "⏳ Bekräftelse mottagen. Yukina utför åtgärden...",
+    "❌ Åtgärden kunde inte slutföras. Kontrollera Yukinas behörigheter och rollhierarki.",
+    "Ingen anledning angavs."
+  ],
+  "da-DK": [
+    "Denne bekræftelse er udløbet eller allerede brugt. Kør kommandoen igen.",
+    "Kun personen, der startede anmodningen, kan bekræfte den.",
+    "Bekræftelsen er udløbet. Kør kommandoen igen.",
+    "Handlingen blev blokeret: serveren, moderatoren eller nødvendige tilladelser er ikke længere tilgængelige.",
+    "Handlingen blev blokeret af Discords rollehierarki.",
+    "⏳ Bekræftelse modtaget. Yukina udfører handlingen...",
+    "❌ Handlingen kunne ikke fuldføres. Kontrollér Yukinas tilladelser og rollehierarki.",
+    "Ingen årsag angivet."
+  ],
+  "fi-FI": [
+    "Tämä vahvistus on vanhentunut tai jo käytetty. Suorita komento uudelleen.",
+    "Vain pyynnön aloittanut henkilö voi vahvistaa sen.",
+    "Vahvistus on vanhentunut. Suorita komento uudelleen.",
+    "Toiminto estettiin: palvelin, valvoja tai tarvittavat oikeudet eivät ole enää käytettävissä.",
+    "Discordin roolihierarkia esti toiminnon.",
+    "⏳ Vahvistus vastaanotettu. Yukina suorittaa toimintoa...",
+    "❌ Toimintoa ei voitu suorittaa. Tarkista Yukinan oikeudet ja roolihierarkia.",
+    "Syytä ei annettu."
+  ]
+};
+for (const [locale, values] of Object.entries(INTERACTIONS)) CATALOG[locale] = Object.freeze({...CATALOG[locale], ...Object.fromEntries(INTERACTION_KEYS.map((key,index)=>[key,values[index]]))});
+
 function getMessage(language, key, variables = {}) {
   const template = CATALOG[language]?.[key] || CATALOG["pt-BR"][key] || key;
   return template.replace(/\{(count|channel)\}/g, (_, name) => String(variables[name] ?? ""));
