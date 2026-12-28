@@ -32,8 +32,8 @@ module.exports = {
     const mode = match[1], token = match[2];
     const item = command._pending.get(token);
     const language = await languageSystem.getUserLanguage(interaction.user.id);
-    const t = key => moderationLocale.getMessage(language, key);
-    if (!item) return interaction.update({ content: t("modConfirmUsed"), components: [] });
+    const tr = key => moderationLocale.getMessage(language, key);
+    if (!item) return interaction.update({ content: tr("modConfirmUsed"), components: [] });
     if (interaction.user.id !== item.moderatorId) return interaction.reply({ content: t("modConfirmOwner"), flags: MessageFlags.Ephemeral });
     if (Date.now() - item.createdAt > 5 * 60 * 1000) {
       command._pending.delete(token);
