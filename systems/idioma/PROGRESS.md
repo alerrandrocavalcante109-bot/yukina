@@ -344,3 +344,13 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação sintática por compilação JavaScript de moderation.js e dos dois handlers. Catálogo carregado isoladamente: 25 locales e 15 chaves totais (7 base + 8 novas); amostra japonesa verificada.
 - Ainda pendente: textos públicos de resultado (silencioso/normal), mensagens de validação nos comandos, labels de botões e metadados Slash; verificar ainda o comportamento do agendamento de desbanimento após reinicialização. Não foram executados testes de runtime Discord/MongoDB nem deploy Render.
 - Commits: c77d29b074a738374a3ea40e387b9325bae8addc, 2e98551c8ad540fe70754b6af721cb8d2bf0f0b6, 87a122fbc4d68d2ca1c5b6f1f706e9b69af14b5c.
+
+
+## Continuidade da moderação — banimento e expulsão (29/12/2026)
+- Reconsultados o acompanhamento, os dois comandos, os dois handlers de botão e o catálogo atual antes da edição.
+- Detectado e corrigido bug real em `components/buttons/banir-membro.js`: o handler declarava `tr`, mas chamava `t` em vários ramos, causando ReferenceError ao interagir. Todos esses usos passaram a consultar o helper existente.
+- Criadas quatro mensagens finais manuais (`banSilentResult`, `banPublicResult`, `kickSilentResult`, `kickPublicResult`) nos 25 idiomas, reutilizando `moderation.js`; handlers de banimento e expulsão passaram a usar o idioma individual do usuário para os anúncios finais.
+- Preservados custom IDs, janela de confirmação, verificações de permissão/hierarquia, ação de banir/expulsar e referências de resposta.
+- Commits: `18ee2405ffdc305da88ad77478c50ed400c05d2d` (catálogo), `332eb3416944d1110b54104aedaadd756154c6fc` (handler ban), `9a0b3e349cf2c0ad0b7c004c7b066d95c4bcae89` (handler kick).
+- Validação: sintaxe JS compilada para catálogo, comandos e handlers; catálogo executado isoladamente, 25 localidades e as quatro chaves presentes em todas. Não foram executados testes de runtime Discord/MongoDB nem deploy Render.
+- Ainda pendente: textos fixos dos comandos de banir/expulsar (permissões, autoban, hierarquia, usuário ausente, duração, uso e conteúdo de confirmação), labels dos botões, metadados Slash, recuperação de banimentos temporários após reinício e fluxos de desbanimento; revisar a cobertura completa dos componentes e demais comandos.
