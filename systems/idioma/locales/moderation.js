@@ -738,6 +738,38 @@ const INTERACTIONS = {
 };
 for (const [locale, values] of Object.entries(INTERACTIONS)) CATALOG[locale] = Object.freeze({...CATALOG[locale], ...Object.fromEntries(INTERACTION_KEYS.map((key,index)=>[key,values[index]]))});
 
+
+// Mensagens finais dos fluxos de banimento e expulsão.
+const RESULT_KEYS = ["banSilentResult","banPublicResult","kickSilentResult","kickPublicResult"];
+const RESULTS = {
+"pt-BR":["❄️ O banimento foi aplicado discretamente, sem anúncio público.","🌸 O banimento foi aplicado. Que a tranquilidade e o respeito prevaleçam na comunidade.","❄️ A expulsão foi realizada discretamente, sem anúncio público.","🌸 O membro foi expulso do servidor. Que a tranquilidade e o respeito prevaleçam na comunidade."],
+"en-US":["❄️ The ban was applied discreetly, without a public announcement.","🌸 The ban was applied. May peace and respect prevail in the community.","❄️ The kick was carried out discreetly, without a public announcement.","🌸 The member was removed from the server. May peace and respect prevail in the community."],
+"es-ES":["❄️ El bloqueo se aplicó discretamente, sin anuncio público.","🌸 El bloqueo se aplicó. Que prevalezcan la tranquilidad y el respeto en la comunidad.","❄️ La expulsión se realizó discretamente, sin anuncio público.","🌸 El miembro fue expulsado del servidor. Que prevalezcan la tranquilidad y el respeto."],
+"fr-FR":["❄️ Le bannissement a été appliqué discrètement, sans annonce publique.","🌸 Le bannissement a été appliqué. Que le calme et le respect règnent dans la communauté.","❄️ L’expulsion a été effectuée discrètement, sans annonce publique.","🌸 Le membre a été expulsé du serveur. Que le calme et le respect règnent."],
+"ja-JP":["❄️ 公開告知なしで、非公開のままBANを実行しました。","🌸 BANを実行しました。コミュニティに平穏と敬意が保たれますように。","❄️ 公開告知なしで、非公開のままメンバーを追放しました。","🌸 メンバーをサーバーから追放しました。平穏と敬意が保たれますように。"],
+"de-DE":["❄️ Der Bann wurde diskret und ohne öffentliche Ankündigung durchgeführt.","🌸 Der Bann wurde durchgeführt. Mögen Ruhe und Respekt in der Community bestehen bleiben.","❄️ Der Kick wurde diskret und ohne öffentliche Ankündigung durchgeführt.","🌸 Das Mitglied wurde vom Server entfernt. Mögen Ruhe und Respekt bestehen bleiben."],
+"it-IT":["❄️ Il ban è stato applicato in modo discreto, senza annuncio pubblico.","🌸 Il ban è stato applicato. Che tranquillità e rispetto prevalgano nella comunità.","❄️ L'espulsione è avvenuta in modo discreto, senza annuncio pubblico.","🌸 Il membro è stato espulso dal server. Che prevalgano tranquillità e rispetto."],
+"ko-KR":["❄️ 공개 안내 없이 조용히 차단을 적용했습니다.","🌸 차단이 적용되었습니다. 커뮤니티에 평온과 존중이 함께하길 바랍니다.","❄️ 공개 안내 없이 조용히 추방했습니다.","🌸 멤버가 서버에서 추방되었습니다. 평온과 존중이 함께하길 바랍니다."],
+"zh-CN":["❄️ 已静默封禁该用户，未发布公开公告。","🌸 封禁已执行。愿社区保持平和与尊重。","❄️ 已静默踢出该成员，未发布公开公告。","🌸 该成员已被移出服务器。愿社区保持平和与尊重。"],
+"zh-TW":["❄️ 已靜默封鎖該使用者，未發布公開公告。","🌸 封鎖已執行。願社群保持平和與尊重。","❄️ 已靜默踢出該成員，未發布公開公告。","🌸 該成員已被移出伺服器。願社群保持平和與尊重。"],
+"ru-RU":["❄️ Блокировка выполнена скрытно, без публичного объявления.","🌸 Блокировка применена. Пусть в сообществе царят спокойствие и уважение.","❄️ Исключение выполнено скрытно, без публичного объявления.","🌸 Участник исключён с сервера. Пусть сохраняются спокойствие и уважение."],
+"ar-SA":["❄️ تم تنفيذ الحظر بسرية دون إعلان عام.","🌸 تم تنفيذ الحظر. نتمنى أن يسود الهدوء والاحترام في المجتمع.","❄️ تم الطرد بسرية دون إعلان عام.","🌸 تمت إزالة العضو من الخادم. نتمنى استمرار الهدوء والاحترام."],
+"hi-IN":["❄️ बिना सार्वजनिक घोषणा के प्रतिबंध चुपचाप लागू किया गया।","🌸 प्रतिबंध लागू कर दिया गया। समुदाय में शांति और सम्मान बना रहे।","❄️ बिना सार्वजनिक घोषणा के सदस्य को चुपचाप हटाया गया।","🌸 सदस्य को सर्वर से हटा दिया गया। समुदाय में शांति और सम्मान बना रहे।"],
+"bn-IN":["❄️ কোনো প্রকাশ্য ঘোষণা ছাড়াই নীরবে নিষেধাজ্ঞা কার্যকর হয়েছে।","🌸 নিষেধাজ্ঞা কার্যকর হয়েছে। সম্প্রদায়ে শান্তি ও সম্মান বজায় থাকুক।","❄️ কোনো প্রকাশ্য ঘোষণা ছাড়াই সদস্যকে নীরবে বহিষ্কার করা হয়েছে।","🌸 সদস্যকে সার্ভার থেকে বহিষ্কার করা হয়েছে। শান্তি ও সম্মান বজায় থাকুক।"],
+"nl-NL":["❄️ De ban is discreet uitgevoerd, zonder openbare aankondiging.","🌸 De ban is uitgevoerd. Mogen rust en respect in de community blijven bestaan.","❄️ De verwijdering is discreet uitgevoerd, zonder openbare aankondiging.","🌸 Het lid is van de server verwijderd. Mogen rust en respect blijven bestaan."],
+"pl-PL":["❄️ Ban został nałożony dyskretnie, bez publicznego ogłoszenia.","🌸 Ban został nałożony. Niech w społeczności panują spokój i szacunek.","❄️ Wyrzucenie odbyło się dyskretnie, bez publicznego ogłoszenia.","🌸 Członek został usunięty z serwera. Niech panują spokój i szacunek."],
+"tr-TR":["❄️ Yasaklama, herkese açık duyuru yapılmadan sessizce uygulandı.","🌸 Yasaklama uygulandı. Toplulukta huzur ve saygı hâkim olsun.","❄️ Üyeyi atma işlemi herkese açık duyuru olmadan yapıldı.","🌸 Üye sunucudan çıkarıldı. Toplulukta huzur ve saygı hâkim olsun."],
+"uk-UA":["❄️ Блокування виконано непублічно, без оголошення.","🌸 Блокування застосовано. Нехай у спільноті панують спокій і повага.","❄️ Виключення виконано непублічно, без оголошення.","🌸 Учасника виключено із сервера. Нехай панують спокій і повага."],
+"vi-VN":["❄️ Lệnh cấm đã được thực hiện kín đáo, không có thông báo công khai.","🌸 Lệnh cấm đã được áp dụng. Mong cộng đồng luôn bình yên và tôn trọng nhau.","❄️ Việc đuổi thành viên được thực hiện kín đáo, không có thông báo công khai.","🌸 Thành viên đã bị đuổi khỏi máy chủ. Mong cộng đồng luôn bình yên và tôn trọng nhau."],
+"th-TH":["❄️ ดำเนินการแบนอย่างเงียบ ๆ โดยไม่มีประกาศสาธารณะ","🌸 ดำเนินการแบนแล้ว ขอให้ชุมชนคงไว้ซึ่งความสงบและความเคารพ","❄️ นำสมาชิกออกอย่างเงียบ ๆ โดยไม่มีประกาศสาธารณะ","🌸 นำสมาชิกออกจากเซิร์ฟเวอร์แล้ว ขอให้ชุมชนสงบและเคารพกัน"],
+"id-ID":["❄️ Pemblokiran dilakukan secara diam-diam tanpa pengumuman publik.","🌸 Pemblokiran telah diterapkan. Semoga ketenangan dan rasa hormat terjaga di komunitas.","❄️ Pengusiran dilakukan secara diam-diam tanpa pengumuman publik.","🌸 Anggota telah dikeluarkan dari server. Semoga ketenangan dan rasa hormat terjaga."],
+"ms-MY":["❄️ Sekatan dilaksanakan secara senyap tanpa pengumuman awam.","🌸 Sekatan telah dilaksanakan. Semoga keamanan dan rasa hormat kekal dalam komuniti.","❄️ Penyingkiran dilaksanakan secara senyap tanpa pengumuman awam.","🌸 Ahli telah disingkirkan daripada pelayan. Semoga keamanan dan rasa hormat kekal."],
+"sv-SE":["❄️ Bannlysningen genomfördes diskret utan offentligt meddelande.","🌸 Bannlysningen är genomförd. Må lugn och respekt råda i gemenskapen.","❄️ Uteslutningen genomfördes diskret utan offentligt meddelande.","🌸 Medlemmen har tagits bort från servern. Må lugn och respekt råda."],
+"da-DK":["❄️ Udelukkelsen blev udført diskret uden offentlig meddelelse.","🌸 Udelukkelsen er gennemført. Må ro og respekt præge fællesskabet.","❄️ Fjernelsen blev udført diskret uden offentlig meddelelse.","🌸 Medlemmet er fjernet fra serveren. Må ro og respekt præge fællesskabet."],
+"fi-FI":["❄️ Porttikielto toteutettiin huomaamattomasti ilman julkista ilmoitusta.","🌸 Porttikielto on asetettu. Olkoon yhteisössä rauha ja kunnioitus.","❄️ Poistaminen tehtiin huomaamattomasti ilman julkista ilmoitusta.","🌸 Jäsen poistettiin palvelimelta. Olkoon yhteisössä rauha ja kunnioitus."]
+};
+for (const [locale, values] of Object.entries(RESULTS)) CATALOG[locale] = Object.freeze({...CATALOG[locale], ...Object.fromEntries(RESULT_KEYS.map((key,index)=>[key,values[index]]))});
+
 function getMessage(language, key, variables = {}) {
   const template = CATALOG[language]?.[key] || CATALOG["pt-BR"][key] || key;
   return template.replace(/\{(count|channel)\}/g, (_, name) => String(variables[name] ?? ""));
