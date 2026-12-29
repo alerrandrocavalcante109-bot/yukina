@@ -34,30 +34,28 @@ module.exports = {
     const language = await languageSystem.getUserLanguage(interaction.user.id);
     const tr = key => moderationLocale.getMessage(language, key);
     if (!item) return interaction.update({ content: tr("modConfirmUsed"), components: [] });
-    if (interaction.user.id !== item.moderatorId) return interaction.reply({ content: t("modConfirmOwner"), flags: MessageFlags.Ephemeral });
+    if (interaction.user.id !== item.moderatorId) return interaction.reply({ content: tr("modConfirmOwner"), flags: MessageFlags.Ephemeral });
     if (Date.now() - item.createdAt > 5 * 60 * 1000) {
       command._pending.delete(token);
-      return interaction.update({ content: t("modConfirmExpired"), components: [] });
+      return interaction.update({ content: tr("modConfirmExpired"), components: [] });
     }
     const guild = await interaction.client.guilds.fetch(item.guildId).catch(() => null);
     const moderator = guild && await guild.members.fetch(item.moderatorId).catch(() => null);
     const botMember = guild && (guild.members.me || await guild.members.fetchMe().catch(() => null));
     if (!guild || !moderator || !moderator.permissions.has(PermissionFlagsBits.BanMembers) || !botMember?.permissions.has(PermissionFlagsBits.BanMembers)) {
       command._pending.delete(token);
-      return interaction.update({ content: t("modActionUnavailable"), components: [] });
+      return interaction.update({ content: tr("modActionUnavailable"), components: [] });
     }
     const targetMember = await guild.members.fetch(item.targetId).catch(() => null);
     if (targetMember && (targetMember.id === guild.ownerId || (moderator.id !== guild.ownerId && targetMember.roles.highest.position >= moderator.roles.highest.position) || targetMember.roles.highest.position >= botMember.roles.highest.position)) {
       command._pending.delete(token);
-      return interaction.update({ content: t("modHierarchyBlocked"), components: [] });
+      return interaction.update({ content: tr("modHierarchyBlocked"), components: [] });
     }
-    await interaction.update({ content: t("modProcessing"), components: [] });
+    await interaction.update({ content: tr("modProcessing"), components: [] });
     try {
       await guild.members.ban(item.targetId, { reason: (item.reason + " | Staff: " + moderator.user.tag + " (" + moderator.id + ")").slice(0, 500) });
       scheduleUnban(guild, item.targetId, item.durationMs);
-      const resultMessage = mode === "silencioso"
-        ? "❄️ A decisão foi executada discretamente. O usuário foi banido do servidor sem um anúncio público, mantendo a discrição da equipe de moderação e a organização da comunidade."
-        : "🌸 O julgamento foi concluído. A decisão da moderação foi aplicada e o usuário foi banido do servidor. Que a tranquilidade e o respeito continuem prevalecendo em nossa comunidade.";
+      const resultMessage = moderationLocale.getMessage(language, mode === "silencioso" ? "banSilentResult" : "banPublicResult");
       await interaction.channel.send({
         content: resultMessage,
         reply: { messageReference: interaction.message.id },
@@ -65,7 +63,7 @@ module.exports = {
       });
     } catch (error) {
       console.error("[Banir membro] Falha ao banir:", error);
-      await interaction.followUp({ content: t("modActionFailed"), flags: MessageFlags.Ephemeral });
+      await interaction.followUp({ content: tr("modActionFailed"), flags: MessageFlags.Ephemeral });
     } finally {
       command._pending.delete(token);
     }
