@@ -354,3 +354,13 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Commits: `18ee2405ffdc305da88ad77478c50ed400c05d2d` (catálogo), `332eb3416944d1110b54104aedaadd756154c6fc` (handler ban), `9a0b3e349cf2c0ad0b7c004c7b066d95c4bcae89` (handler kick).
 - Validação: sintaxe JS compilada para catálogo, comandos e handlers; catálogo executado isoladamente, 25 localidades e as quatro chaves presentes em todas. Não foram executados testes de runtime Discord/MongoDB nem deploy Render.
 - Ainda pendente: textos fixos dos comandos de banir/expulsar (permissões, autoban, hierarquia, usuário ausente, duração, uso e conteúdo de confirmação), labels dos botões, metadados Slash, recuperação de banimentos temporários após reinício e fluxos de desbanimento; revisar a cobertura completa dos componentes e demais comandos.
+
+
+## Histórico desta etapa — limpeza de mensagens
+- Reconsultados o acompanhamento e os arquivos atuais de moderação antes da alteração. A árvore atual não contém comando de desbanimento separado; não foi criado um arquivo presumido.
+- Adicionadas seis mensagens manuais de validação/permissão/limite/erro do comando `commands/clear.js` ao catálogo `locales/moderation.js`, cobrindo os 25 idiomas.
+- Integrado o comando para usar essas chaves em vez de respostas fixas em português. Removida uma propriedade `userId` duplicada no objeto de chamada (sem mudança de valor/comportamento).
+- Preservados os limites de 2–100 mensagens, janela de 14 dias, temporização de confirmação, aliases e permissões.
+- Validação estática: compilação/sintaxe JavaScript dos dois arquivos e verificação de 25 localidades × 6 mensagens. Não houve teste de runtime/Discord/MongoDB nem confirmação de deploy Render.
+- Commits: `d054a69b75a31cb6cabee127981f68c7024ee8b3` e `6b95d08a0a60e69e5a996d87b1f4705a568735f3`.
+- Pendências do conjunto: descrição/opções Slash de `/limpar chat` ainda em português; fluxo completo de banir/expulsar ainda contém textos fixos e labels sem localização; auditoria dos demais comandos permanece aberta.
