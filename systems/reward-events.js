@@ -3,7 +3,7 @@ const { EmbedBuilder } = require("discord.js");
 const LORITTA = "297153970613387264";
 const DISBOARD = "302050872383242240";
 const COOLDOWN = 2 * 60 * 60 * 1000;
-const DEFAULT_MESSAGE = "🔔 O comando **bump** está disponível! Use </bump:947088344167366698> e ajude a comunidade a crescer! {cargo}";
+const DEFAULT_MESSAGE = "✦ **UM NOVO BUMP ESTÁ DISPONÍVEL** ✦\n\nO tempo de espera chegou ao fim. Está na hora de impulsionar nossa comunidade mais uma vez!\n\n✧ Utilize {comando} e faça seu bump.\n\nSua participação fortalece nossa comunidade e mantém tudo em movimento. 🌙\n\n{cargo}";
 let client, dbPromise;
 async function db() {
   if (!dbPromise) {
