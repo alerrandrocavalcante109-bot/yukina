@@ -68,6 +68,19 @@ function render(template, guild, config) {
   const vals={servidor:guild.name,canal:"<#"+config.channelId+">",cargo:config.roleId?"<@&"+config.roleId+">":"",comando:"/bump"};
   return String(template || DEFAULT_MESSAGE).replace(/\{(servidor|canal|cargo|comando)\}/g,(_,k)=>vals[k]);
 }
+async function sendWithRetry(channel, payload, label) {
+  let lastError;
+  for (let attempt=1; attempt<=3; attempt++) {
+    try {
+      return await channel.send(payload);
+    } catch (error) {
+      lastError=error;
+      console.error("[Bump] Falha ao enviar " + label + " (tentativa " + attempt + "/3):", error.message);
+      if (attempt < 3) await new Promise(resolve=>setTimeout(resolve, 1000 * attempt));
+    }
+  }
+  throw lastError;
+}
 function install(bot) {
   bot.on("messageCreate", async m => {
     if (!m.guildId || !m.author?.bot) return;
@@ -96,7 +109,7 @@ function install(bot) {
                   {name:"⏳ PRÓXIMA OPORTUNIDADE",value:"Um novo bump estará disponível em **2 horas**.",inline:true}
                 )
                 .setFooter({text:"Yukina • Sua presença faz a diferença"});
-              await channel.send({embeds:[embed],allowedMentions:{parse:[],users:[String(userId)]}});
+              await sendWithRetry(channel,{embeds:[embed],allowedMentions:{parse:[],users:[String(userId)]}},"confirmação do bump");
             }
           }
         }
@@ -122,7 +135,7 @@ function install(bot) {
             .setTitle("🔔 BUMP DISPONÍVEL!")
             .setDescription(render(c.message,guild,c))
             .setFooter({text:"Yukina • Lembrete de bump"});
-          await channel.send({embeds:[embed],allowedMentions:{parse:[],roles:c.mentionRole && c.roleId?[c.roleId]:[]}});
+          await sendWithRetry(channel,{embeds:[embed],allowedMentions:{parse:[],roles:c.mentionRole && c.roleId?[c.roleId]:[]}},"lembrete de bump");
           await col.updateOne({_id:c._id,lease:token},{$set:{reminded:true},$unset:{lease:"",leaseUntil:""}});
         } catch(e) { console.error("[Bump] Lembrete:",e.message); }
       }
