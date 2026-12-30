@@ -89,13 +89,13 @@ function install(bot) {
               const amount=config.amount ?? 50000;
               const embed=new EmbedBuilder()
                 .setColor(0x8B5CF6)
-                .setTitle("✦ BUMP CONFIRMADO!")
-                .setDescription("<@" + userId + ">, seu bump foi registrado com sucesso!\n\nObrigado por ajudar a divulgar nossa comunidade! 🌙")
+                .setTitle("✦ BUMP REALIZADO COM SUCESSO ✦")
+                .setDescription("<@" + userId + ">, sua contribuição foi registrada e reconhecida!\n\nGraças a você, nossa comunidade ganha mais visibilidade e continua crescendo. Receba nosso agradecimento por fazer parte desse movimento. 🌙")
                 .addFields(
-                  {name:"💰 Recompensa recebida",value:"**" + amount.toLocaleString("pt-BR") + " Kizunas**",inline:true},
-                  {name:"⏳ Próximo bump",value:"Estará disponível novamente em **2 horas**.",inline:true}
+                  {name:"✧ RECOMPENSA CONCEDIDA",value:"**+" + amount.toLocaleString("pt-BR") + " Kizunas**",inline:true},
+                  {name:"⏳ PRÓXIMA OPORTUNIDADE",value:"Um novo bump estará disponível em **2 horas**.",inline:true}
                 )
-                .setFooter({text:"Yukina • Sistema de recompensas"});
+                .setFooter({text:"Yukina • Sua presença faz a diferença"});
               await channel.send({embeds:[embed],allowedMentions:{parse:[],users:[String(userId)]}});
             }
           }
