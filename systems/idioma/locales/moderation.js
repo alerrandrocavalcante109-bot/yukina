@@ -770,6 +770,212 @@ const RESULTS = {
 };
 for (const [locale, values] of Object.entries(RESULTS)) CATALOG[locale] = Object.freeze({...CATALOG[locale], ...Object.fromEntries(RESULT_KEYS.map((key,index)=>[key,values[index]]))});
 
+
+const CLEAR_KEYS = ["clearAmountInvalid","clearBotPermission","clearTooFew","clearTooFewDeleted","clearExpired","clearFailed"];
+const CLEAR_MESSAGES = {
+  "pt-BR": [
+    "❄️ Informe uma quantidade entre **2 e 100 mensagens**.",
+    "🫧 Preciso da permissão **Gerenciar mensagens** neste canal.",
+    "🫧 Encontrei menos de 2 mensagens anteriores, recentes e que podem ser apagadas. Mensagens com mais de 14 dias são preservadas.",
+    "🫧 Encontrei menos de 2 mensagens anteriores recentes que podem ser apagadas. Mensagens com mais de 14 dias são preservadas.",
+    "❄️ Algumas mensagens selecionadas ultrapassaram o limite de **14 dias** e não podem ser excluídas pelo Discord.\n\n🌸 Por segurança, elas foram preservadas. Apenas mensagens dentro do prazo permitido foram removidas.",
+    "🫧 Não consegui limpar o chat. Verifique minhas permissões e tente novamente."
+  ],
+  "en-US": [
+    "❄️ Enter an amount between **2 and 100 messages**.",
+    "🫧 I need the **Manage Messages** permission in this channel.",
+    "🫧 I found fewer than 2 recent previous messages that can be deleted. Messages older than 14 days are preserved.",
+    "🫧 Fewer than 2 recent previous messages can be deleted. Messages older than 14 days are preserved.",
+    "❄️ Some selected messages are older than **14 days** and can no longer be deleted by Discord.\n\n🌸 They were preserved for safety. Only messages within the allowed period were removed.",
+    "🫧 I couldn't clear the chat. Check my permissions and try again."
+  ],
+  "es-ES": [
+    "❄️ Indica una cantidad entre **2 y 100 mensajes**.",
+    "🫧 Necesito el permiso **Gestionar mensajes** en este canal.",
+    "🫧 Encontré menos de 2 mensajes anteriores recientes que se puedan borrar. Se conservan los mensajes de más de 14 días.",
+    "🫧 Hay menos de 2 mensajes recientes que se puedan borrar. Se conservan los mensajes de más de 14 días.",
+    "❄️ Algunos mensajes seleccionados superan los **14 días** y Discord ya no permite eliminarlos.\n\n🌸 Se conservaron por seguridad. Solo se borraron los mensajes dentro del plazo permitido.",
+    "🫧 No pude limpiar el chat. Comprueba mis permisos e inténtalo de nuevo."
+  ],
+  "fr-FR": [
+    "❄️ Indiquez un nombre entre **2 et 100 messages**.",
+    "🫧 J’ai besoin de la permission **Gérer les messages** dans ce salon.",
+    "🫧 J’ai trouvé moins de 2 messages récents pouvant être supprimés. Les messages de plus de 14 jours sont conservés.",
+    "🫧 Moins de 2 messages récents peuvent être supprimés. Les messages de plus de 14 jours sont conservés.",
+    "❄️ Certains messages sélectionnés datent de plus de **14 jours** et ne peuvent plus être supprimés par Discord.\n\n🌸 Ils ont été conservés par sécurité. Seuls les messages dans le délai autorisé ont été supprimés.",
+    "🫧 Impossible de nettoyer le salon. Vérifiez mes permissions et réessayez."
+  ],
+  "ja-JP": [
+    "❄️ **2～100件**のメッセージ数を指定してください。",
+    "🫧 このチャンネルで**メッセージの管理**権限が必要です。",
+    "🫧 削除可能な最近のメッセージが2件未満です。14日を超えたメッセージは保持されます。",
+    "🫧 削除可能な最近のメッセージが2件未満です。14日を超えたメッセージは保持されます。",
+    "❄️ 選択したメッセージの一部は**14日以上**経過しており、Discordでは削除できません。\n\n🌸 安全のため保持しました。許可期間内のメッセージのみ削除しました。",
+    "🫧 チャットを削除できませんでした。権限を確認して再試行してください。"
+  ],
+  "de-DE": [
+    "❄️ Gib eine Anzahl zwischen **2 und 100 Nachrichten** an.",
+    "🫧 Ich benötige in diesem Kanal die Berechtigung **Nachrichten verwalten**.",
+    "🫧 Ich habe weniger als 2 aktuelle, löschbare Nachrichten gefunden. Nachrichten älter als 14 Tage bleiben erhalten.",
+    "🫧 Weniger als 2 aktuelle Nachrichten können gelöscht werden. Nachrichten älter als 14 Tage bleiben erhalten.",
+    "❄️ Einige ausgewählte Nachrichten sind älter als **14 Tage** und können von Discord nicht mehr gelöscht werden.\n\n🌸 Sie wurden aus Sicherheitsgründen beibehalten. Nur Nachrichten innerhalb der Frist wurden entfernt.",
+    "🫧 Der Chat konnte nicht geleert werden. Prüfe meine Berechtigungen und versuche es erneut."
+  ],
+  "it-IT": [
+    "❄️ Indica una quantità tra **2 e 100 messaggi**.",
+    "🫧 In questo canale mi serve il permesso **Gestire i messaggi**.",
+    "🫧 Ho trovato meno di 2 messaggi recenti eliminabili. I messaggi più vecchi di 14 giorni vengono conservati.",
+    "🫧 Meno di 2 messaggi recenti possono essere eliminati. Quelli più vecchi di 14 giorni vengono conservati.",
+    "❄️ Alcuni messaggi selezionati hanno più di **14 giorni** e Discord non consente più di eliminarli.\n\n🌸 Sono stati conservati per sicurezza. Sono stati rimossi solo i messaggi entro il limite consentito.",
+    "🫧 Non sono riuscita a pulire la chat. Controlla i miei permessi e riprova."
+  ],
+  "ko-KR": [
+    "❄️ **2~100개** 사이의 메시지 수를 입력해 주세요.",
+    "🫧 이 채널에서 **메시지 관리** 권한이 필요합니다.",
+    "🫧 삭제할 수 있는 최근 메시지가 2개 미만입니다. 14일이 지난 메시지는 보존됩니다.",
+    "🫧 삭제 가능한 최근 메시지가 2개 미만입니다. 14일이 지난 메시지는 보존됩니다.",
+    "❄️ 선택한 메시지 중 일부는 **14일**이 지나 Discord에서 더 이상 삭제할 수 없습니다.\n\n🌸 안전을 위해 보존했습니다. 허용 기간 내 메시지만 삭제했습니다.",
+    "🫧 채팅을 정리하지 못했습니다. 권한을 확인하고 다시 시도해 주세요."
+  ],
+  "zh-CN": [
+    "❄️ 请输入 **2 到 100 条消息**之间的数量。",
+    "🫧 我需要此频道的**管理消息**权限。",
+    "🫧 找到的可删除近期消息不足 2 条。超过 14 天的消息会保留。",
+    "🫧 可删除的近期消息不足 2 条。超过 14 天的消息会保留。",
+    "❄️ 部分所选消息已超过 **14 天**，Discord 不再允许删除。\n\n🌸 为安全起见，这些消息已保留。仅删除了期限内的消息。",
+    "🫧 无法清理聊天。请检查我的权限后重试。"
+  ],
+  "zh-TW": [
+    "❄️ 請輸入 **2 到 100 則訊息**之間的數量。",
+    "🫧 我需要此頻道的**管理訊息**權限。",
+    "🫧 找到可刪除的近期訊息少於 2 則。超過 14 天的訊息會保留。",
+    "🫧 可刪除的近期訊息少於 2 則。超過 14 天的訊息會保留。",
+    "❄️ 部分選取的訊息已超過 **14 天**，Discord 不再允許刪除。\n\n🌸 為安全起見，這些訊息已保留。僅刪除了期限內的訊息。",
+    "🫧 無法清理聊天。請檢查我的權限後再試一次。"
+  ],
+  "ru-RU": [
+    "❄️ Укажите количество от **2 до 100 сообщений**.",
+    "🫧 Мне нужно право **Управление сообщениями** в этом канале.",
+    "🫧 Найдено менее 2 недавних сообщений, доступных для удаления. Сообщения старше 14 дней сохраняются.",
+    "🫧 Можно удалить менее 2 недавних сообщений. Сообщения старше 14 дней сохраняются.",
+    "❄️ Некоторые выбранные сообщения старше **14 дней**, поэтому Discord больше не позволяет их удалить.\n\n🌸 Они сохранены в целях безопасности. Удалены только сообщения в допустимый срок.",
+    "🫧 Не удалось очистить чат. Проверьте мои разрешения и попробуйте снова."
+  ],
+  "ar-SA": [
+    "❄️ أدخل عددًا بين **2 و100 رسالة**.",
+    "🫧 أحتاج إلى صلاحية **إدارة الرسائل** في هذه القناة.",
+    "🫧 عثرت على أقل من رسالتين حديثتين قابلتين للحذف. ستُحفظ الرسائل الأقدم من 14 يومًا.",
+    "🫧 يتوفر أقل من رسالتين حديثتين للحذف. ستُحفظ الرسائل الأقدم من 14 يومًا.",
+    "❄️ بعض الرسائل المحددة أقدم من **14 يومًا** ولم يعد Discord يسمح بحذفها.\n\n🌸 تم الاحتفاظ بها حفاظًا على السلامة. حُذفت الرسائل الواقعة ضمن المدة المسموحة فقط.",
+    "🫧 تعذر تنظيف الدردشة. تحقق من أذوناتي وحاول مجددًا."
+  ],
+  "hi-IN": [
+    "❄️ **2 से 100 संदेशों** के बीच संख्या दर्ज करें।",
+    "🫧 इस चैनल में मुझे **Manage Messages** अनुमति चाहिए।",
+    "🫧 हटाए जा सकने वाले हाल के संदेश 2 से कम मिले। 14 दिन से पुराने संदेश सुरक्षित रखे जाते हैं।",
+    "🫧 हटाने योग्य हाल के संदेश 2 से कम हैं। 14 दिन से पुराने संदेश सुरक्षित रखे जाते हैं।",
+    "❄️ चुने गए कुछ संदेश **14 दिन** से पुराने हैं और Discord अब उन्हें हटाने की अनुमति नहीं देता।\n\n🌸 सुरक्षा के लिए उन्हें सुरक्षित रखा गया। केवल अनुमत अवधि के संदेश हटाए गए।",
+    "🫧 चैट साफ़ नहीं कर सकी। मेरी अनुमतियाँ जाँचें और फिर प्रयास करें।"
+  ],
+  "bn-IN": [
+    "❄️ **২ থেকে ১০০টি বার্তার** মধ্যে একটি সংখ্যা দিন।",
+    "🫧 এই চ্যানেলে আমার **Manage Messages** অনুমতি প্রয়োজন।",
+    "🫧 মুছে ফেলার উপযোগী সাম্প্রতিক বার্তা ২টির কম পাওয়া গেছে। ১৪ দিনের বেশি পুরোনো বার্তা রাখা হয়।",
+    "🫧 মুছে ফেলার উপযোগী সাম্প্রতিক বার্তা ২টির কম। ১৪ দিনের বেশি পুরোনো বার্তা রাখা হয়।",
+    "❄️ নির্বাচিত কিছু বার্তা **১৪ দিনের** বেশি পুরোনো, তাই Discord সেগুলো আর মুছতে দেয় না।\n\n🌸 নিরাপত্তার জন্য সেগুলো রাখা হয়েছে। অনুমোদিত সময়ের বার্তাগুলোই শুধু মুছে ফেলা হয়েছে।",
+    "🫧 চ্যাট পরিষ্কার করা যায়নি। আমার অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।"
+  ],
+  "nl-NL": [
+    "❄️ Geef een aantal tussen **2 en 100 berichten** op.",
+    "🫧 Ik heb de machtiging **Berichten beheren** nodig in dit kanaal.",
+    "🫧 Ik vond minder dan 2 recente berichten die verwijderd kunnen worden. Berichten ouder dan 14 dagen blijven bewaard.",
+    "🫧 Er kunnen minder dan 2 recente berichten worden verwijderd. Berichten ouder dan 14 dagen blijven bewaard.",
+    "❄️ Sommige geselecteerde berichten zijn ouder dan **14 dagen** en kunnen niet meer door Discord worden verwijderd.\n\n🌸 Ze zijn voor de veiligheid behouden. Alleen berichten binnen de toegestane termijn zijn verwijderd.",
+    "🫧 Het chatkanaal kon niet worden opgeschoond. Controleer mijn machtigingen en probeer het opnieuw."
+  ],
+  "pl-PL": [
+    "❄️ Podaj liczbę od **2 do 100 wiadomości**.",
+    "🫧 Potrzebuję uprawnienia **Zarządzanie wiadomościami** na tym kanale.",
+    "🫧 Znaleziono mniej niż 2 niedawne wiadomości możliwe do usunięcia. Wiadomości starsze niż 14 dni są zachowywane.",
+    "🫧 Można usunąć mniej niż 2 niedawne wiadomości. Wiadomości starsze niż 14 dni są zachowywane.",
+    "❄️ Niektóre wybrane wiadomości mają ponad **14 dni** i Discord nie pozwala już ich usuwać.\n\n🌸 Zostały zachowane ze względów bezpieczeństwa. Usunięto tylko wiadomości mieszczące się w dozwolonym terminie.",
+    "🫧 Nie udało się wyczyścić czatu. Sprawdź moje uprawnienia i spróbuj ponownie."
+  ],
+  "tr-TR": [
+    "❄️ **2 ile 100 mesaj** arasında bir sayı gir.",
+    "🫧 Bu kanalda **Mesajları Yönet** iznine ihtiyacım var.",
+    "🫧 Silinebilecek 2'den az yeni mesaj bulundu. 14 günden eski mesajlar korunur.",
+    "🫧 Silinebilecek yeni mesaj sayısı 2'den az. 14 günden eski mesajlar korunur.",
+    "❄️ Seçilen bazı mesajlar **14 günden** eski ve Discord artık bunların silinmesine izin vermiyor.\n\n🌸 Güvenlik için korundular. Yalnızca izin verilen süre içindeki mesajlar silindi.",
+    "🫧 Sohbeti temizleyemedim. İzinlerimi kontrol edip tekrar dene."
+  ],
+  "uk-UA": [
+    "❄️ Укажіть кількість від **2 до 100 повідомлень**.",
+    "🫧 Мені потрібен дозвіл **Керування повідомленнями** в цьому каналі.",
+    "🫧 Знайдено менше ніж 2 недавні повідомлення, які можна видалити. Повідомлення старші за 14 днів зберігаються.",
+    "🫧 Можна видалити менше ніж 2 недавні повідомлення. Повідомлення старші за 14 днів зберігаються.",
+    "❄️ Деякі вибрані повідомлення старші за **14 днів**, і Discord більше не дозволяє їх видаляти.\n\n🌸 Їх збережено з міркувань безпеки. Видалено лише повідомлення в межах дозволеного строку.",
+    "🫧 Не вдалося очистити чат. Перевірте мої дозволи та спробуйте ще раз."
+  ],
+  "vi-VN": [
+    "❄️ Nhập số lượng từ **2 đến 100 tin nhắn**.",
+    "🫧 Tôi cần quyền **Quản lý tin nhắn** trong kênh này.",
+    "🫧 Tìm thấy ít hơn 2 tin nhắn gần đây có thể xóa. Tin nhắn cũ hơn 14 ngày sẽ được giữ lại.",
+    "🫧 Có ít hơn 2 tin nhắn gần đây có thể xóa. Tin nhắn cũ hơn 14 ngày sẽ được giữ lại.",
+    "❄️ Một số tin nhắn được chọn đã quá **14 ngày** và Discord không còn cho phép xóa.\n\n🌸 Chúng được giữ lại để đảm bảo an toàn. Chỉ tin nhắn trong thời hạn cho phép mới bị xóa.",
+    "🫧 Không thể dọn dẹp cuộc trò chuyện. Hãy kiểm tra quyền của tôi rồi thử lại."
+  ],
+  "th-TH": [
+    "❄️ โปรดระบุจำนวนระหว่าง **2 ถึง 100 ข้อความ**",
+    "🫧 ฉันต้องมีสิทธิ์ **จัดการข้อความ** ในช่องนี้",
+    "🫧 พบข้อความล่าสุดที่ลบได้ไม่ถึง 2 ข้อความ ข้อความที่เกิน 14 วันจะถูกเก็บไว้",
+    "🫧 มีข้อความล่าสุดที่ลบได้ไม่ถึง 2 ข้อความ ข้อความที่เกิน 14 วันจะถูกเก็บไว้",
+    "❄️ ข้อความที่เลือกบางส่วนมีอายุเกิน **14 วัน** และ Discord ไม่อนุญาตให้ลบแล้ว\n\n🌸 เก็บข้อความเหล่านั้นไว้เพื่อความปลอดภัย ลบเฉพาะข้อความที่ยังอยู่ในช่วงเวลาที่อนุญาต",
+    "🫧 ไม่สามารถล้างแชตได้ โปรดตรวจสอบสิทธิ์ของฉันแล้วลองอีกครั้ง"
+  ],
+  "id-ID": [
+    "❄️ Masukkan jumlah antara **2 dan 100 pesan**.",
+    "🫧 Aku memerlukan izin **Kelola Pesan** di kanal ini.",
+    "🫧 Ditemukan kurang dari 2 pesan terbaru yang dapat dihapus. Pesan yang lebih lama dari 14 hari akan disimpan.",
+    "🫧 Kurang dari 2 pesan terbaru dapat dihapus. Pesan yang lebih lama dari 14 hari akan disimpan.",
+    "❄️ Beberapa pesan yang dipilih berusia lebih dari **14 hari** dan Discord tidak lagi mengizinkan penghapusannya.\n\n🌸 Pesan tersebut disimpan demi keamanan. Hanya pesan dalam batas waktu yang dihapus.",
+    "🫧 Aku tidak dapat membersihkan obrolan. Periksa izinku lalu coba lagi."
+  ],
+  "ms-MY": [
+    "❄️ Masukkan jumlah antara **2 hingga 100 mesej**.",
+    "🫧 Saya memerlukan kebenaran **Urus Mesej** dalam saluran ini.",
+    "🫧 Kurang daripada 2 mesej terkini yang boleh dipadam ditemui. Mesej melebihi 14 hari akan dikekalkan.",
+    "🫧 Kurang daripada 2 mesej terkini boleh dipadam. Mesej melebihi 14 hari akan dikekalkan.",
+    "❄️ Sesetengah mesej yang dipilih melebihi **14 hari** dan Discord tidak lagi membenarkan pemadamannya.\n\n🌸 Mesej tersebut dikekalkan demi keselamatan. Hanya mesej dalam tempoh yang dibenarkan dipadam.",
+    "🫧 Saya tidak dapat membersihkan sembang. Semak kebenaran saya dan cuba lagi."
+  ],
+  "sv-SE": [
+    "❄️ Ange ett antal mellan **2 och 100 meddelanden**.",
+    "🫧 Jag behöver behörigheten **Hantera meddelanden** i den här kanalen.",
+    "🫧 Jag hittade färre än 2 nya meddelanden som kan tas bort. Meddelanden äldre än 14 dagar sparas.",
+    "🫧 Färre än 2 nya meddelanden kan tas bort. Meddelanden äldre än 14 dagar sparas.",
+    "❄️ Vissa valda meddelanden är äldre än **14 dagar** och Discord tillåter inte längre att de tas bort.\n\n🌸 De sparades av säkerhetsskäl. Endast meddelanden inom den tillåtna tidsgränsen togs bort.",
+    "🫧 Jag kunde inte rensa chatten. Kontrollera mina behörigheter och försök igen."
+  ],
+  "da-DK": [
+    "❄️ Angiv et antal mellem **2 og 100 beskeder**.",
+    "🫧 Jeg skal have tilladelsen **Administrer beskeder** i denne kanal.",
+    "🫧 Jeg fandt færre end 2 nyere beskeder, der kan slettes. Beskeder ældre end 14 dage bevares.",
+    "🫧 Færre end 2 nyere beskeder kan slettes. Beskeder ældre end 14 dage bevares.",
+    "❄️ Nogle valgte beskeder er ældre end **14 dage**, og Discord tillader ikke længere, at de slettes.\n\n🌸 De blev bevaret af sikkerhedshensyn. Kun beskeder inden for den tilladte periode blev slettet.",
+    "🫧 Jeg kunne ikke rydde chatten. Kontrollér mine tilladelser, og prøv igen."
+  ],
+  "fi-FI": [
+    "❄️ Anna määrä väliltä **2–100 viestiä**.",
+    "🫧 Tarvitsen tässä kanavassa **Viestien hallinta** -oikeuden.",
+    "🫧 Löysin alle 2 tuoretta viestiä, jotka voidaan poistaa. Yli 14 päivää vanhat viestit säilytetään.",
+    "🫧 Poistettavia tuoreita viestejä on alle 2. Yli 14 päivää vanhat viestit säilytetään.",
+    "❄️ Osa valituista viesteistä on yli **14 päivää** vanhoja, eikä Discord enää salli niiden poistamista.\n\n🌸 Ne säilytettiin turvallisuussyistä. Vain sallitun ajan sisällä olevat viestit poistettiin.",
+    "🫧 En voinut tyhjentää keskustelua. Tarkista oikeuteni ja yritä uudelleen."
+  ]
+};
+for (const [locale, values] of Object.entries(CLEAR_MESSAGES)) CATALOG[locale] = Object.freeze({...CATALOG[locale], ...Object.fromEntries(CLEAR_KEYS.map((key,index)=>[key,values[index]]))});
+
 function getMessage(language, key, variables = {}) {
   const template = CATALOG[language]?.[key] || CATALOG["pt-BR"][key] || key;
   return template.replace(/\{(count|channel)\}/g, (_, name) => String(variables[name] ?? ""));
