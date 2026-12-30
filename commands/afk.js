@@ -10,7 +10,7 @@ function tr(language, key, variables) { return afkLocale.getMessage(language, ke
 const DATA_FILE = path.join(process.cwd(), "data", "afk-status.json");
 
 const AFK_DISCORD_LOCALES = {
-  "pt-BR":"pt-BR","en-US":"en-US","es-ES":"es-ES","fr-FR":"fr","ja-JP":"ja","de-DE":"de","it-IT":"it","ko-KR":"ko","zh-CN":"zh-CN","zh-TW":"zh-TW","ru-RU":"ru","ar-SA":"ar","hi-IN":"hi","nl-NL":"nl","pl-PL":"pl","tr-TR":"tr","uk-UA":"uk","vi-VN":"vi","th-TH":"th","id-ID":"id","sv-SE":"sv-SE","da-DK":"da","fi-FI":"fi"
+  "pt-BR":"pt-BR","en-US":"en-US","es-ES":"es-ES","fr-FR":"fr","ja-JP":"ja","de-DE":"de","it-IT":"it","ko-KR":"ko","zh-CN":"zh-CN","zh-TW":"zh-TW","ru-RU":"ru","hi-IN":"hi","nl-NL":"nl","pl-PL":"pl","tr-TR":"tr","uk-UA":"uk","vi-VN":"vi","th-TH":"th","id-ID":"id","sv-SE":"sv-SE","da-DK":"da","fi-FI":"fi"
 };
 const AFK_DESCRIPTIONS = {
   "pt-BR":["Ative ou gerencie sua ausência.","Ative o estado de ausência.","Motivo da ausência (opcional)."],
@@ -24,7 +24,6 @@ const AFK_DESCRIPTIONS = {
   "zh-CN":["启用或管理你的离开状态。","启用离开状态。","离开原因（可选）。"],
   "zh-TW":["啟用或管理你的離開狀態。","啟用離開狀態。","離開原因（選填）。"],
   "ru-RU":["Включите или настройте статус отсутствия.","Включить статус отсутствия.","Причина отсутствия (необязательно)."],
-  "ar-SA":["فعّل حالة الغياب أو أدرها.","فعّل حالة الغياب.","سبب الغياب (اختياري)."],
   "hi-IN":["अपनी अनुपस्थिति स्थिति चालू या प्रबंधित करें।","अनुपस्थिति स्थिति चालू करें।","अनुपस्थिति का कारण (वैकल्पिक)।"],
   "nl-NL":["Activeer of beheer je afwezigheidsstatus.","Activeer je afwezigheidsstatus.","Reden van afwezigheid (optioneel)."],
   "pl-PL":["Włącz lub zarządzaj statusem nieobecności.","Włącz status nieobecności.","Powód nieobecności (opcjonalnie)."],
