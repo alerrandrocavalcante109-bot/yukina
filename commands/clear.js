@@ -39,11 +39,11 @@ async function clearMessages({ guild, channel, member, amount, invocationMessage
   }
 
   if (!Number.isInteger(amount) || amount < MIN_MESSAGES || amount > MAX_MESSAGES) {
-    return sendTemporaryReply(reply, "❄️ Informe uma quantidade entre **2 e 100 mensagens**.");
+    return sendTemporaryReply(reply, t("clearAmountInvalid"));
   }
 
   if (!await canBotManageMessages(guild, channel)) {
-    return sendTemporaryReply(reply, "🫧 Preciso da permissão **Gerenciar mensagens** neste canal.");
+    return sendTemporaryReply(reply, t("clearBotPermission"));
   }
 
   try {
@@ -69,22 +69,22 @@ async function clearMessages({ guild, channel, member, amount, invocationMessage
     ).first(amount);
 
     if (eligible.length < MIN_MESSAGES) {
-      return sendTemporaryReply(reply, "🫧 Encontrei menos de 2 mensagens anteriores, recentes e que podem ser apagadas. Mensagens com mais de 14 dias são preservadas.");
+      return sendTemporaryReply(reply, t("clearTooFew"));
     }
 
     const deleted = await channel.bulkDelete(eligible, true);
     if (deleted.size < MIN_MESSAGES) {
-      return sendTemporaryReply(reply, "🫧 Encontrei menos de 2 mensagens anteriores recentes que podem ser apagadas. Mensagens com mais de 14 dias são preservadas.");
+      return sendTemporaryReply(reply, t("clearTooFewDeleted"));
     }
 
     if (expired.length > 0) {
-      return sendTemporaryReply(reply, "❄️ Algumas mensagens que você selecionou ultrapassaram o limite de **14 dias** e não podem mais ser excluídas pelo Discord.\n\n🌸 Por segurança, essas mensagens foram preservadas. Apenas mensagens dentro do prazo permitido foram removidas.");
+      return sendTemporaryReply(reply, t("clearExpired"));
     }
 
     return sendTemporaryReply(reply, t("clearSuccess", { count: deleted.size }));
   } catch (error) {
     console.error("[Yukina limpar] Falha ao apagar mensagens:", error);
-    return sendTemporaryReply(reply, "🫧 Não consegui limpar o chat. Verifique minhas permissões e tente novamente.");
+    return sendTemporaryReply(reply, t("clearFailed"));
   }
 }
 
@@ -142,7 +142,6 @@ module.exports = {
       channel: message.channel,
       member: message.member,
       amount,
-      userId: message.author.id,
       userId: message.author.id,
       invocationMessageId: message.id,
       reply: content => message.reply(content)
