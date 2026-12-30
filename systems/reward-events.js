@@ -1,4 +1,5 @@
 const { MongoClient } = require("mongodb");
+const { EmbedBuilder } = require("discord.js");
 const LORITTA = "297153970613387264";
 const DISBOARD = "302050872383242240";
 const COOLDOWN = 2 * 60 * 60 * 1000;
@@ -78,7 +79,27 @@ function install(bot) {
         if(p) await reward("loritta",m,p.giverId,p.userId);
       } else if(m.author.id===DISBOARD && isBump(content)) {
         const userId=bumpUser(m);
-        if(userId) { const paid=await reward("bump",m,String(userId)); console.log("[Bump] Resultado:",m.id,userId,paid); }
+        if(userId) {
+          const paid=await reward("bump",m,String(userId));
+          console.log("[Bump] Resultado:",m.id,userId,paid);
+          if(paid) {
+            const config=await (await db()).collection("bump_configs").findOne({guildId:m.guildId,enabled:true,channelId:m.channelId});
+            const channel=await bot.channels.fetch(m.channelId);
+            if(config && channel?.isTextBased()) {
+              const amount=config.amount ?? 50000;
+              const embed=new EmbedBuilder()
+                .setColor(0x8B5CF6)
+                .setTitle("✦ BUMP CONFIRMADO!")
+                .setDescription("<@" + userId + ">, seu bump foi registrado com sucesso!\n\nObrigado por ajudar a divulgar nossa comunidade! 🌙")
+                .addFields(
+                  {name:"💰 Recompensa recebida",value:"**" + amount.toLocaleString("pt-BR") + " Kizunas**",inline:true},
+                  {name:"⏳ Próximo bump",value:"Estará disponível novamente em **2 horas**.",inline:true}
+                )
+                .setFooter({text:"Yukina • Sistema de recompensas"});
+              await channel.send({embeds:[embed],allowedMentions:{parse:[],users:[String(userId)]}});
+            }
+          }
+        }
         else console.warn("[Bump] Confirmação sem usuário identificável:",m.id,JSON.stringify(content));
       }
     } catch(e) { console.error("[Recompensas]",e); }
@@ -96,7 +117,12 @@ function install(bot) {
         try {
           const guild=await bot.guilds.fetch(c.guildId), channel=await guild.channels.fetch(c.channelId);
           if(!channel?.isTextBased()) throw new Error("Canal inválido");
-          await channel.send({content:render(c.message,guild,c),allowedMentions:{parse:[],roles:c.mentionRole && c.roleId?[c.roleId]:[]}});
+          const embed=new EmbedBuilder()
+            .setColor(0x8B5CF6)
+            .setTitle("🔔 BUMP DISPONÍVEL!")
+            .setDescription(render(c.message,guild,c))
+            .setFooter({text:"Yukina • Lembrete de bump"});
+          await channel.send({embeds:[embed],allowedMentions:{parse:[],roles:c.mentionRole && c.roleId?[c.roleId]:[]}});
           await col.updateOne({_id:c._id,lease:token},{$set:{reminded:true},$unset:{lease:"",leaseUntil:""}});
         } catch(e) { console.error("[Bump] Lembrete:",e.message); }
       }
