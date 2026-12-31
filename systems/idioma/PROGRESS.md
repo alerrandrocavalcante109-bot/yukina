@@ -364,3 +364,12 @@ Para cada lote: conferir os 25 códigos de idioma, placeholders, imports/caminho
 - Validação estática: compilação/sintaxe JavaScript dos dois arquivos e verificação de 25 localidades × 6 mensagens. Não houve teste de runtime/Discord/MongoDB nem confirmação de deploy Render.
 - Commits: `d054a69b75a31cb6cabee127981f68c7024ee8b3` e `6b95d08a0a60e69e5a996d87b1f4705a568735f3`.
 - Pendências do conjunto: descrição/opções Slash de `/limpar chat` ainda em português; fluxo completo de banir/expulsar ainda contém textos fixos e labels sem localização; auditoria dos demais comandos permanece aberta.
+
+
+## Auditoria atual de banir/expulsar — 31/12/2026
+- Reconsultados o progresso e os arquivos atuais na branch main: `commands/banir-membro.js`, `commands/expulsar-membro.js`, `commands/clear.js`, `systems/idioma/locales/moderation.js` e `systems/idioma/index.js`.
+- Confirmado que os handlers externos dos botões receberam traduções, mas os comandos de entrada ainda contêm textos fixos em português: permissão, auto-alvo, dono do servidor, hierarquia, usuário ausente/banido, validação de duração, uso do prefixo, motivo padrão e corpo da confirmação. Os labels dos botões também são estáticos.
+- Os metadados Slash de banir/expulsar permanecem apenas em português. `clear.js` também mantém descrição, subcomando e opção em português.
+- Não foram feitas alterações nos comandos nesta etapa: o catálogo atual usa uma estrutura combinada de chaves e listas e precisa ser estendido com verificação de todos os 25 idiomas antes de integrar novas mensagens; não é seguro substituir textos por chaves presumidas.
+- Próximo trabalho: acrescentar chaves explícitas para validações e confirmação de banir/expulsar, com tradução manual real nos 25 idiomas; depois integrar os comandos e localizar metadados Slash aceitos pelo Discord. Não marcar esses fluxos como concluídos.
+- Nenhum teste de runtime/Discord/MongoDB ou deploy Render foi executado nesta etapa.
