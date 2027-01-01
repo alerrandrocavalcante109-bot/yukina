@@ -861,6 +861,89 @@ async function panelApi(req, res, url) {
   }
 
 
+  // Logs do serviço Yukina no Render — acesso exclusivo ao proprietário.
+  if (url.pathname === "/api/owner/render-logs") {
+    if (req.method !== "GET") return sendJson(res, 405, { detail: "Use GET para consultar os logs." });
+    try {
+      const auth = String(req.headers.authorization || "");
+      const accessToken = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+      if (!accessToken) return sendJson(res, 401, { detail: "Entre com sua conta Discord." });
+      const ownerResponse = await fetch("https://discord.com/api/users/@me", {
+        headers: { Authorization: "Bearer " + accessToken, Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000)
+      });
+      const owner = ownerResponse.ok ? await ownerResponse.json().catch(() => null) : null;
+      if (!owner?.id) return sendJson(res, 401, { detail: "Sua sessão do Discord expirou. Entre novamente." });
+      const configuredOwnerId = String(process.env.OWNER_USER_ID || "1533034328928555141").trim();
+      if (String(owner.id) !== configuredOwnerId) return sendJson(res, 403, { detail: "Esta área é exclusiva do proprietário da Yukina." });
+
+      const renderKey = String(process.env.RENDER_API_KEY || "").trim();
+      const renderOwnerId = String(process.env.RENDER_OWNER_ID || "").trim();
+      const renderServiceId = String(process.env.RENDER_SERVICE_ID || "").trim();
+      if (!renderKey || !renderOwnerId || !renderServiceId) {
+        return sendJson(res, 503, { detail: "Configure RENDER_API_KEY, RENDER_OWNER_ID e RENDER_SERVICE_ID nas variáveis privadas do serviço Yukina no Render." });
+      }
+
+      const allowedHours = new Set(["1", "6", "24", "168"]);
+      const hours = allowedHours.has(String(url.searchParams.get("hours") || "6"))
+        ? Number(url.searchParams.get("hours") || "6") : 6;
+      const requestedLevel = String(url.searchParams.get("level") || "").toLowerCase();
+      const allowedLevels = new Set(["debug", "info", "notice", "warning", "error", "critical", "alert", "emergency"]);
+      const params = new URLSearchParams({
+        ownerId: renderOwnerId,
+        startTime: new Date(Date.now() - hours * 60 * 60 * 1000).toISOString(),
+        endTime: new Date().toISOString(),
+        direction: "backward",
+        limit: "100",
+        type: "app"
+      });
+      params.append("resource", renderServiceId);
+      if (allowedLevels.has(requestedLevel)) params.append("level", requestedLevel);
+
+      const renderResponse = await fetch("https://api.render.com/v1/logs?" + params.toString(), {
+        headers: { Authorization: "Bearer " + renderKey, Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000)
+      });
+      const payload = await renderResponse.json().catch(() => ({}));
+      if (!renderResponse.ok) {
+        console.error("[Render Logs] API recusou a consulta:", renderResponse.status);
+        const status = renderResponse.status === 401 || renderResponse.status === 403 ? 502 : renderResponse.status;
+        return sendJson(res, status, {
+          detail: renderResponse.status === 401 || renderResponse.status === 403
+            ? "O Render recusou a chave ou as permissões de leitura de logs."
+            : renderResponse.status === 404
+              ? "Serviço ou workspace não encontrado. Confira RENDER_SERVICE_ID e RENDER_OWNER_ID."
+              : "Não foi possível consultar os logs do Render (HTTP " + renderResponse.status + ")."
+        });
+      }
+      const logs = Array.isArray(payload.logs) ? payload.logs.map(item => {
+        const labels = Array.isArray(item.labels) ? item.labels : [];
+        const label = name => labels.find(entry => entry?.name === name)?.value || "";
+        return {
+          id: String(item.id || ""),
+          timestamp: String(item.timestamp || ""),
+          message: String(item.message || ""),
+          level: label("level") || "info",
+          type: label("type") || "app",
+          instance: label("instance")
+        };
+      }) : [];
+      return sendJson(res, 200, {
+        ok: true,
+        service: "Yukina",
+        hours,
+        logs,
+        hasMore: Boolean(payload.hasMore),
+        fetchedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("[Render Logs] Falha ao consultar logs:", error?.message || error);
+      return sendJson(res, 502, { detail: "A Yukina não conseguiu consultar a API do Render. Tente novamente." });
+    }
+  }
+
   // Área administrativa exclusiva do proprietário da Yukina.
   if (url.pathname === "/api/owner/economy") {
     if (!["GET", "POST"].includes(req.method)) return sendJson(res, 405, { detail: "Use GET ou POST." });
