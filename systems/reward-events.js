@@ -20,7 +20,15 @@ async function db() {
   return dbPromise;
 }
 function parseRep(content) {
-  const m = String(content || "").match(/<@!?(\d+)>\s+deu uma reputa(?:ç|c)[aã]o para\s+<@!?(\d+)>/iu);
+  const text = String(content || "").replace(/\\s+/g, " ").trim();
+  // A resposta da Loritta pode ser disparada por comando slash ou por prefixo.
+  // Só reconhecemos a confirmação emitida pela própria Loritta, nunca a mensagem de comando do usuário.
+  const patterns = [
+    /<@!?(\\d+)>\\s+deu\\s+(?:uma\\s+)?(?:\\+?1\\s+)?reputa(?:ç|c)[aã]o\\s+para\\s+<@!?(\\d+)>/iu,
+    /<@!?(\\d+)>\\s+(?:has\\s+)?(?:given|gave)\\s+(?:a\\s+)?reputation\\s+to\\s+<@!?(\\d+)>/iu
+  ];
+  let m = null;
+  for (const pattern of patterns) { m = text.match(pattern); if (m) break; }
   if (!m || m[1] === m[2]) return null;
   return { giverId:m[1], userId:m[2] };
 }
@@ -89,7 +97,25 @@ function install(bot) {
       if(m.author.id===DISBOARD) console.log("[DISBOARD] Mensagem recebida:",m.id,JSON.stringify(content), "interação:",m.interactionMetadata?.user?.id || m.interaction?.user?.id || "ausente", "menções:", [...m.mentions.users.keys()]);
       if(m.author.id===LORITTA) {
         const p=parseRep(content);
-        if(p) await reward("loritta",m,p.giverId,p.userId);
+        if (p) {
+          // A recompensa pertence a quem RECEBEU a reputação; o autor da rep fica como giverId.
+          const paid = await reward("loritta", m, p.userId, p.giverId);
+          console.log("[Loritta] Resultado:", m.id, "servidor:", m.guildId, "quem deu:", p.giverId, "quem recebeu:", p.userId, "pago:", paid);
+          if (paid) {
+            const channel = await bot.channels.fetch(m.channelId).catch(() => null);
+            if (channel?.isTextBased() && channel.send) {
+              const embed = new EmbedBuilder()
+                .setColor(0x8B5CF6)
+                .setTitle("✦ REPUTAÇÃO RECONHECIDA ✦")
+                .setDescription("<@" + p.userId + ">, sua reputação foi confirmada pela Loritta e sua recompensa foi registrada! 🌙")
+                .addFields({ name: "✧ RECOMPENSA CONCEDIDA", value: "**+10.000 Kizunas**", inline: true })
+                .setFooter({ text: "Yukina • Recompensas da comunidade" });
+              await sendWithRetry(channel, { embeds: [embed], allowedMentions: { parse: [], users: [p.userId] } }, "confirmação da reputação");
+            }
+          }
+        } else {
+          console.log("[Loritta] Mensagem recebida sem formato de reputação reconhecido:", m.id, JSON.stringify(content));
+        }
       } else if(m.author.id===DISBOARD && isBump(content)) {
         const userId=bumpUser(m);
         if(userId) {
