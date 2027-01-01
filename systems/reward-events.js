@@ -20,12 +20,12 @@ async function db() {
   return dbPromise;
 }
 function parseRep(content) {
-  const text = String(content || "").replace(/\\s+/g, " ").trim();
+  const text = String(content || "").replace(/\s+/g, " ").trim();
   // A resposta da Loritta pode ser disparada por comando slash ou por prefixo.
   // Só reconhecemos a confirmação emitida pela própria Loritta, nunca a mensagem de comando do usuário.
   const patterns = [
-    /<@!?(\\d+)>\\s+deu\\s+(?:uma\\s+)?(?:\\+?1\\s+)?reputa(?:ç|c)[aã]o\\s+para\\s+<@!?(\\d+)>/iu,
-    /<@!?(\\d+)>\\s+(?:has\\s+)?(?:given|gave)\\s+(?:a\\s+)?reputation\\s+to\\s+<@!?(\\d+)>/iu
+    /<@!?(\d+)>\s+deu\s+(?:uma\s+)?(?:\+?1\s+)?reputa(?:ç|c)[aã]o\s+para\s+<@!?(\d+)>/iu,
+    /<@!?(\d+)>\s+(?:has\s+)?(?:given|gave)\s+(?:a\s+)?reputation\s+to\s+<@!?(\d+)>/iu
   ];
   let m = null;
   for (const pattern of patterns) { m = text.match(pattern); if (m) break; }
