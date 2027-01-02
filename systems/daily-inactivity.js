@@ -150,6 +150,18 @@ async function processUser(client, db, vipCollection, userId, now) {
     state.chargeAt = migratedChargeAt;
   }
 
+  // Migra cobranças feitas pela versão anterior para evitar cobrar duas vezes no mesmo dia.
+  if (state.chargedAt && !state.lastChargedDay) {
+    const previousChargeDay = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date(state.chargedAt));
+    await states.updateOne(
+      { guildId: GUILD_ID, userId: userKey, lastClaimAt, lastChargedDay: { $exists: false } },
+      { $set: { lastChargedDay: previousChargeDay, updatedAt: now } }
+    );
+    state.lastChargedDay = previousChargeDay;
+  }
+
   const balanceDoc = await balances.findOne({ userId: userKey });
   const balance = Math.max(0, Number(balanceDoc?.balance) || 0);
 
