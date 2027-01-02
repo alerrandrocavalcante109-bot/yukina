@@ -89,7 +89,7 @@ async function sendChargeNotice(client, userId, balanceBefore, fee, rate, planKe
   await user.send({
     content:
       "❄️ **Taxa de inatividade aplicada**\n\n" +
-      "Como você permaneceu 3 dias sem coletar o **/daily**, a Yukina aplicou a taxa única deste período.\n\n" +
+      "Como você permaneceu 3 dias sem coletar o **/daily**, a Yukina aplicou a taxa diária deste período de inatividade.\n\n" +
       "💰 **Saldo anterior:** " + Math.floor(balanceBefore).toLocaleString("pt-BR") + " KZ\n" +
       "📉 **Taxa efetiva:** " + (rate * 100).toLocaleString("pt-BR", { maximumFractionDigits: 3 }) + "%\n" +
       "🪙 **KZ descontadas:** " + Math.floor(fee).toLocaleString("pt-BR") + " KZ\n" +
@@ -126,6 +126,7 @@ async function processUser(client, db, vipCollection, userId, now) {
           chargeAt: schedule.chargeAt,
           warningSentAt: null,
           chargedAt: null,
+          lastChargedDay: null,
           fee: null,
           updatedAt: now,
         },
@@ -149,10 +150,22 @@ async function processUser(client, db, vipCollection, userId, now) {
     state.chargeAt = migratedChargeAt;
   }
 
+  // Migra cobranças feitas pela versão anterior para evitar cobrar duas vezes no mesmo dia.
+  if (state.chargedAt && !state.lastChargedDay) {
+    const previousChargeDay = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date(state.chargedAt));
+    await states.updateOne(
+      { guildId: GUILD_ID, userId: userKey, lastClaimAt, lastChargedDay: { $exists: false } },
+      { $set: { lastChargedDay: previousChargeDay, updatedAt: now } }
+    );
+    state.lastChargedDay = previousChargeDay;
+  }
+
   const balanceDoc = await balances.findOne({ userId: userKey });
   const balance = Math.max(0, Number(balanceDoc?.balance) || 0);
 
-  if (now < new Date(state.warningAt) || state.chargedAt) return;
+  if (now < new Date(state.warningAt)) return;
 
   if (!state.warningSentAt && balance >= 100_000) {
     try {
@@ -173,15 +186,17 @@ async function processUser(client, db, vipCollection, userId, now) {
     }
   }
 
-  if (state.chargedAt || !state.warningSentAt || now < new Date(state.chargeAt)) return;
+  if (!state.warningSentAt || now < new Date(state.chargeAt)) return;
+  const chargeDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  if (state.lastChargedDay === chargeDay) return;
 
   const freshBalanceDoc = await balances.findOne({ userId: userKey });
   const freshBalance = Math.max(0, Number(freshBalanceDoc?.balance) || 0);
   const baseRate = getBaseRate(freshBalance);
   if (!baseRate) {
     await states.updateOne(
-      { guildId: GUILD_ID, userId: userKey, lastClaimAt, chargedAt: null },
-      { $set: { chargedAt: now, fee: 0, updatedAt: now } }
+      { guildId: GUILD_ID, userId: userKey, lastClaimAt, lastChargedDay: { $ne: chargeDay } },
+      { $set: { lastChargedDay: chargeDay, lastChargedAt: now, fee: 0, updatedAt: now } }
     );
     return;
   }
@@ -200,8 +215,8 @@ async function processUser(client, db, vipCollection, userId, now) {
 
   if (fee <= 0) {
     await states.updateOne(
-      { guildId: GUILD_ID, userId: userKey, lastClaimAt, chargedAt: null },
-      { $set: { chargedAt: now, fee: 0, baseRate, effectiveRate, planKey: planKey || null, updatedAt: now } }
+      { guildId: GUILD_ID, userId: userKey, lastClaimAt, lastChargedDay: { $ne: chargeDay } },
+      { $set: { lastChargedDay: chargeDay, lastChargedAt: now, fee: 0, baseRate, effectiveRate, planKey: planKey || null, updatedAt: now } }
     );
     return;
   }
@@ -213,8 +228,8 @@ async function processUser(client, db, vipCollection, userId, now) {
   try {
     await session.withTransaction(async () => {
       const reservation = await states.updateOne(
-        { guildId: GUILD_ID, userId: userKey, lastClaimAt, chargedAt: null },
-        { $set: { chargedAt: now, fee, baseRate, effectiveRate, planKey: planKey || null, updatedAt: now } },
+        { guildId: GUILD_ID, userId: userKey, lastClaimAt, lastChargedDay: { $ne: chargeDay } },
+        { $set: { lastChargedDay: chargeDay, lastChargedAt: now, fee, baseRate, effectiveRate, planKey: planKey || null, updatedAt: now } },
         { session }
       );
       if (!reservation.modifiedCount) return;
@@ -237,7 +252,7 @@ async function processUser(client, db, vipCollection, userId, now) {
   } catch (error) {
     console.warn("[Daily Inatividade] Taxa aplicada, mas não foi possível enviar DM para " + userKey + ":", error?.message || error);
   }
-  console.log("[Daily Inatividade] Taxa única aplicada a " + userKey + ": " + fee + " KZ.");
+  console.log("[Daily Inatividade] Taxa diária aplicada a " + userKey + ": " + fee + " KZ.");
 }
 
 async function run(client) {
@@ -278,5 +293,5 @@ module.exports = function startDailyInactivity(client) {
   void run(client);
   const timer = setInterval(() => void run(client), CHECK_INTERVAL);
   timer.unref?.();
-  console.log("[Daily Inatividade] Aviso às 12:00 e cobrança única à meia-noite (America/Sao_Paulo), após pelo menos 72h de inatividade.");
+  console.log("[Daily Inatividade] Aviso às 12:00 e cobrança diária à meia-noite (America/Sao_Paulo), após pelo menos 72h de inatividade.");
 };
